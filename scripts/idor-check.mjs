@@ -220,7 +220,13 @@ const bodies = {
   },
   "PATCH /v1/projects/{project_id}/comments/{comment_id}": { body: "diubah penyerang" },
   "POST /v1/projects/{project_id}/comments/{comment_id}/replies": { body: "balasan penyerang" },
-  "PUT /v1/projects/{project_id}/comments/{comment_id}/resolution": { resolved: true }
+  "PUT /v1/projects/{project_id}/comments/{comment_id}/resolution": { resolved: true },
+  "POST /v1/projects/{project_id}/zotero/sync": {
+    path: "pustaka.bib",
+    library_type: "group",
+    library_id: 1
+  },
+  "POST /v1/projects/{project_id}/zotero/unlink": { path: "pustaka.bib" }
 };
 
 // Operations a read-only member may legitimately perform with a non-GET verb.

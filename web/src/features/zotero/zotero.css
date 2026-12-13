@@ -1,0 +1,85 @@
+/* Naskah FSTI: Zotero integration. */
+
+.zotero-copy {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.zotero-muted {
+  color: var(--toss-text-muted);
+  font-size: 12px;
+}
+
+.zotero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.zotero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.zotero-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zotero-error {
+  margin: 6px 0 0;
+  color: var(--toss-danger, #b91c1c);
+  font-size: 12px;
+}
+
+.zotero-warning {
+  margin: 6px 0 0;
+  color: #b45309;
+  font-size: 12px;
+}
+
+.zotero-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.zotero-links {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zotero-links li {
+  padding: 8px;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: var(--toss-radius-control);
+}
+
+.zotero-links li > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.zotero-links small {
+  color: var(--toss-text-muted);
+}
+
+.zotero-link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}

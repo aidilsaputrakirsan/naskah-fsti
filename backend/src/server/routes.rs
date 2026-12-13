@@ -285,6 +285,32 @@ pub(super) fn build_router() -> Router<AppState> {
             "/v1/projects/{project_id}/comments/{comment_id}/resolution",
             put(resolve_project_comment),
         )
+        .route(
+            "/v1/auth/me/zotero",
+            get(crate::references::get_my_zotero)
+                .put(crate::references::connect_my_zotero)
+                .delete(crate::references::disconnect_my_zotero),
+        )
+        .route(
+            "/v1/auth/me/zotero/libraries",
+            get(crate::references::list_my_zotero_libraries),
+        )
+        .route(
+            "/v1/auth/me/zotero/libraries/{library_type}/{library_id}/collections",
+            get(crate::references::list_my_zotero_collections),
+        )
+        .route(
+            "/v1/projects/{project_id}/zotero/links",
+            get(crate::references::list_project_zotero_links),
+        )
+        .route(
+            "/v1/projects/{project_id}/zotero/sync",
+            post(crate::references::sync_project_zotero),
+        )
+        .route(
+            "/v1/projects/{project_id}/zotero/unlink",
+            post(crate::references::unlink_project_zotero),
+        )
         .route("/v1/projects/{project_id}/tree", get(get_project_tree))
         .route("/v1/projects/{project_id}/files", post(create_project_file))
         .route(

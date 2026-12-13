@@ -1925,6 +1925,306 @@
         }
       }
     },
+    "/v1/auth/me/zotero": {
+      "get": {
+        "tags": [
+          "references"
+        ],
+        "operationId": "get_my_zotero",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoteroConnectionStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "references"
+        ],
+        "operationId": "connect_my_zotero",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectZoteroInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoteroConnectionStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "references"
+        ],
+        "operationId": "disconnect_my_zotero",
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/me/zotero/libraries": {
+      "get": {
+        "tags": [
+          "references"
+        ],
+        "operationId": "list_my_zotero_libraries",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoteroLibraryListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/me/zotero/libraries/{library_type}/{library_id}/collections": {
+      "parameters": [
+        {
+          "name": "library_type",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "library_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "references"
+        ],
+        "operationId": "list_my_zotero_collections",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoteroCollectionListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/zotero/links": {
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "references"
+        ],
+        "operationId": "list_project_zotero_links",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectZoteroLinkListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/zotero/sync": {
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "references"
+        ],
+        "operationId": "sync_project_zotero",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncProjectZoteroInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectZoteroLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/zotero/unlink": {
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "references"
+        ],
+        "operationId": "unlink_project_zotero",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlinkProjectZoteroInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project_id}/comments": {
       "parameters": [
         {
@@ -6154,6 +6454,18 @@
           }
         }
       },
+      "ConnectZoteroInput": {
+        "type": "object",
+        "required": [
+          "api_key"
+        ],
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "description": "Zotero API key with read access, from zotero.org/settings/keys."
+          }
+        }
+      },
       "CreateBuiltinTemplateProjectInput": {
         "type": "object",
         "required": [
@@ -9029,6 +9341,82 @@
           "latex"
         ]
       },
+      "ProjectZoteroLink": {
+        "type": "object",
+        "description": "A project .bib file generated from a Zotero library or collection.",
+        "required": [
+          "path",
+          "library_type",
+          "library_id",
+          "library_name",
+          "last_synced_at",
+          "entry_count"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "library_type": {
+            "type": "string",
+            "description": "`user` or `group`."
+          },
+          "library_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "library_name": {
+            "type": "string"
+          },
+          "collection_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collection_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "linked_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "last_synced_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "last_synced_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entry_count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProjectZoteroLinkListResponse": {
+        "type": "object",
+        "required": [
+          "links"
+        ],
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectZoteroLink"
+            }
+          }
+        }
+      },
       "ProviderBrand": {
         "type": "string",
         "enum": [
@@ -9767,6 +10155,35 @@
           }
         }
       },
+      "SyncProjectZoteroInput": {
+        "type": "object",
+        "required": [
+          "path",
+          "library_type",
+          "library_id"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Project path of the .bib file to (re)generate."
+          },
+          "library_type": {
+            "type": "string",
+            "description": "`user` or `group`."
+          },
+          "library_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "collection_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Limit the file to one collection; omit for the whole library."
+          }
+        }
+      },
       "TemplateGalleryItem": {
         "type": "object",
         "required": [
@@ -9962,6 +10379,17 @@
           },
           "permission": {
             "$ref": "#/components/schemas/ProjectPermission"
+          }
+        }
+      },
+      "UnlinkProjectZoteroInput": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
           }
         }
       },
@@ -10251,6 +10679,112 @@
             "$ref": "#/components/schemas/ProjectRole"
           }
         }
+      },
+      "ZoteroCollectionListResponse": {
+        "type": "object",
+        "required": [
+          "collections"
+        ],
+        "properties": {
+          "collections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoteroCollectionSummary"
+            }
+          }
+        }
+      },
+      "ZoteroCollectionSummary": {
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parent_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ZoteroConnectionStatus": {
+        "type": "object",
+        "required": [
+          "available",
+          "connected"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False when the server has no ZOTERO_API_KEY_ENCRYPTION_KEY."
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "zotero_user_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "zotero_username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "connected_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ZoteroLibraryListResponse": {
+        "type": "object",
+        "required": [
+          "libraries"
+        ],
+        "properties": {
+          "libraries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoteroLibrarySummary"
+            }
+          }
+        }
+      },
+      "ZoteroLibrarySummary": {
+        "type": "object",
+        "required": [
+          "library_type",
+          "library_id",
+          "name"
+        ],
+        "properties": {
+          "library_type": {
+            "type": "string",
+            "description": "`user` or `group`."
+          },
+          "library_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -10272,6 +10806,9 @@
     },
     {
       "name": "templates"
+    },
+    {
+      "name": "references"
     },
     {
       "name": "experience"

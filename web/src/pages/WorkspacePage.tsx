@@ -43,6 +43,7 @@ import {
   useProjectComments,
   type CommentDraft
 } from "@/features/comments";
+import { useZoteroAvailable, zoteroSettingsSection } from "@/features/zotero";
 import {
   type AuthUser,
   type AnonymousMode,
@@ -1203,6 +1204,19 @@ function ResolvedWorkspacePage({
     [sendCursor]
   );
 
+  // Naskah FSTI: Zotero section in project settings, for signed-in members
+  // when the server has the integration enabled.
+  const zoteroAvailable = useZoteroAvailable(featureAvailability.projectAccess && !!authUser);
+  const zoteroSection = zoteroSettingsSection({
+    available: zoteroAvailable,
+    projectId,
+    canWrite: !!canWrite,
+    existingPaths: Object.keys(docs),
+    onSynced: () => void refreshProjectData(),
+    locale,
+    t
+  });
+
   // Naskah FSTI: compare the selected snapshot with the live workspace and
   // restore files from it.
   const [revisionCompareView, setRevisionCompareView] = useState<"changes" | "content">("changes");
@@ -1691,7 +1705,10 @@ function ResolvedWorkspacePage({
                 projection={workspaceProjection}
                 sessionActor={sessionActor}
                 refreshProjects={refreshProjects}
-                optionalSections={assistantSettingsSection ? [assistantSettingsSection] : []}
+                optionalSections={[
+                  ...(assistantSettingsSection ? [assistantSettingsSection] : []),
+                  ...(zoteroSection ? [zoteroSection] : [])
+                ]}
                 preferredSection={preferredSettingsSection}
                 t={t}
               />

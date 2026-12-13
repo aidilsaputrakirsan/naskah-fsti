@@ -473,6 +473,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         versioning,
         processing,
         drain: drain.clone(),
+        zotero: crate::references::ZoteroConfig::from_environment(&|name| env::var(name).ok())
+            .map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message))?,
     };
     let port = env::var("CORE_API_PORT")
         .ok()

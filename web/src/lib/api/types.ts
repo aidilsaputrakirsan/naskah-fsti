@@ -195,3 +195,10 @@ export type RealtimeWorkspaceChangeScope =
 export type ProjectComment = ApiSchema<"ProjectComment">;
 export type ProjectCommentListResponse = ApiSchema<"ProjectCommentListResponse">;
 export type CreateProjectCommentInput = ApiSchema<"CreateProjectCommentInput">;
+
+// Naskah FSTI: Zotero integration.
+export type ZoteroConnectionStatus = ApiSchema<"ZoteroConnectionStatus">;
+export type ZoteroLibrarySummary = ApiSchema<"ZoteroLibrarySummary">;
+export type ZoteroCollectionSummary = ApiSchema<"ZoteroCollectionSummary">;
+export type ProjectZoteroLink = ApiSchema<"ProjectZoteroLink">;
+export type SyncProjectZoteroInput = ApiSchema<"SyncProjectZoteroInput">;

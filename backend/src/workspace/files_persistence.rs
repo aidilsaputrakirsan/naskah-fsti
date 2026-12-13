@@ -134,6 +134,21 @@ pub(crate) async fn move_subtree(
     .execute(&mut *connection)
     .await?
     .rows_affected();
+    // Naskah FSTI: a Zotero-linked .bib keeps its link when it moves.
+    sqlx::query(
+        "update project_zotero_links
+         set path = case
+             when path = $2 then $3
+             else $3 || substring(path from char_length($2) + 1)
+         end
+         where project_id = $1
+           and (path = $2 or left(path, char_length($2) + 1) = $2 || '/')",
+    )
+    .bind(project_id)
+    .bind(from_path)
+    .bind(to_path)
+    .execute(&mut *connection)
+    .await?;
     // Naskah FSTI: comment threads follow their document when it moves.
     sqlx::query(
         "update comments

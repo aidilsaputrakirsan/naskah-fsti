@@ -20,6 +20,7 @@ mod files_http;
 mod files_persistence;
 mod http_error;
 mod import_assets;
+mod integration_documents;
 mod pdf_artifacts;
 mod pdf_artifacts_http;
 mod pdf_artifacts_persistence;
@@ -112,6 +113,7 @@ pub(crate) use import_assets::{
     stage_workspace_import_assets, StageWorkspaceImportAssetsError, StagedWorkspaceImportAssets,
     WorkspaceImportAsset,
 };
+pub(crate) use integration_documents::write_integration_text_document;
 pub(crate) use pdf_artifacts::PdfArtifact;
 pub(crate) use pdf_artifacts_http::{
     download_latest_project_pdf_artifact, upload_project_pdf_artifact, UploadPdfArtifactInput,

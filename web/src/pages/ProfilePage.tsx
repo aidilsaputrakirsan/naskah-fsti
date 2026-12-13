@@ -1,4 +1,5 @@
 import { AccountDataCard } from "@/features/account/AccountDataCard";
+import { ZoteroAccountCard } from "@/features/zotero/ZoteroAccountCard";
 import { StorageUsageCard } from "@/features/storage/StorageUsageCard";
 import {
   useMutation,
@@ -327,6 +328,8 @@ export function ProfilePage({
         ) : null}
 
         {account ? <StorageUsageCard locale={locale} t={t} /> : null}
+
+        {account ? <ZoteroAccountCard t={t} /> : null}
 
         {account ? <AccountDataCard email={account.email} t={t} /> : null}
 

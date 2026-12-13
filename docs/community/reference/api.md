@@ -260,6 +260,21 @@ carries `can_edit`, `can_delete`, and `can_resolve` for the caller. Audit events
 (`comment.thread.create`, `comment.reply.create`, `comment.thread.resolve`,
 `comment.thread.reopen`, `comment.delete`) record ids only, never the text.
 
+## Zotero (Naskah FSTI)
+
+Enabled when the deployment sets `ZOTERO_API_KEY_ENCRYPTION_KEY`. The API key
+is checked against Zotero, stored encrypted per account, and never returned.
+
+- `GET|PUT|DELETE /v1/auth/me/zotero`: connection status (`available` is false when the server has no key), connect with `{api_key}`, disconnect
+- `GET /v1/auth/me/zotero/libraries`: the personal library and Zotero groups of the caller
+- `GET /v1/auth/me/zotero/libraries/{library_type}/{library_id}/collections`
+- `GET /v1/projects/{project_id}/zotero/links`: linked .bib files (Read)
+- `POST /v1/projects/{project_id}/zotero/sync`: `{path, library_type, library_id, collection_key?}` (re)writes the .bib file from Zotero with the caller's key (Write); a personal library can only be synced by its owner
+- `POST /v1/projects/{project_id}/zotero/unlink`: `{path}` removes the link and keeps the file (Write)
+
+Exports are limited to 5000 items and 8 MiB per sync. Audit events:
+`zotero.connect`, `zotero.disconnect`, `zotero.sync`, `zotero.unlink`.
+
 ## Sharing, roles, templates, and organizations
 
 - `GET|POST /v1/projects/{project_id}/roles`

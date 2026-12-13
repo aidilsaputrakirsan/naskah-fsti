@@ -132,6 +132,7 @@ mod collaboration;
 mod experience;
 mod external_repositories;
 mod processing;
+mod references;
 mod runtime;
 mod templates;
 mod versioning;
@@ -193,6 +194,14 @@ pub use external_repositories::ExternalGitCheckpointResponse;
         workspace::update_admin_storage_quota,
         workspace::create_project,
         workspace::rename_project,
+        references::get_my_zotero,
+        references::connect_my_zotero,
+        references::disconnect_my_zotero,
+        references::list_my_zotero_libraries,
+        references::list_my_zotero_collections,
+        references::list_project_zotero_links,
+        references::sync_project_zotero,
+        references::unlink_project_zotero,
         workspace::list_project_comments,
         workspace::create_project_comment,
         workspace::update_project_comment,
@@ -296,6 +305,7 @@ pub use external_repositories::ExternalGitCheckpointResponse;
         (name = "versioning"),
         (name = "external-repositories"),
         (name = "templates"),
+        (name = "references"),
         (name = "experience"),
         (name = "runtime"),
         (name = "document-processing")

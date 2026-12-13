@@ -27,3 +27,9 @@ Template memakai Liberation Serif. Ukuran dan lebar hurufnya sama dengan Times N
 ## Lampiran berkas
 
 Unggah foto, tangkapan layar bukti luaran, atau PDF surat yang sudah ditandatangani ke proyek, lalu sisipkan dengan `#image("nama-berkas.png")`.
+
+## Zotero
+
+Hubungkan akun Zotero di **Profil → Zotero**: buat API key di zotero.org dengan akses baca ke pustaka Anda (dan grup, bila dipakai), lalu tempel di sana. Key disimpan terenkripsi di server dan tidak pernah ditampilkan lagi.
+
+Di proyek, buka **Pengaturan → Zotero**, pilih pustaka dan (bila perlu) koleksi, tentukan nama file `.bib`, lalu klik **Tautkan dan tarik dari Zotero**. Setelah menambah rujukan di Zotero, klik **Sinkronkan**. File itu ditulis ulang setiap sinkronisasi, jadi ubah rujukan di Zotero, bukan di file. Untuk tim, pakai grup Zotero: semua anggota proyek yang punya akses tulis dan ikut grup itu bisa menyinkronkan. Pustaka pribadi hanya bisa disinkronkan pemiliknya.

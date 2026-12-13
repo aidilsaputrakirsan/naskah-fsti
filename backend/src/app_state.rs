@@ -31,6 +31,8 @@ pub(crate) struct AppState {
     pub versioning: VersioningContext,
     pub processing: DocumentProcessingContext,
     pub drain: DrainSignal,
+    /// Naskah FSTI: Zotero integration, absent when not configured.
+    pub zotero: Option<crate::references::ZoteroConfig>,
 }
 
 impl AppState {

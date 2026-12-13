@@ -17,6 +17,7 @@ mod object_storage;
 mod process_lifecycle;
 pub mod protocol;
 mod protocol_compatibility;
+mod references;
 mod server;
 mod templates;
 mod text_enum;

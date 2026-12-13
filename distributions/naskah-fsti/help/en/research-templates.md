@@ -27,3 +27,9 @@ The templates use Liberation Serif, which has the same metrics as Times New Roma
 ## Attachments
 
 Upload photos, screenshots of output evidence, or signed PDF letters to the project and insert them with `#image("file-name.png")`.
+
+## Zotero
+
+Connect your Zotero account in **Profile → Zotero**: create an API key at zotero.org with read access to your library (and groups, if you use them) and paste it there. The key is stored encrypted on the server and never shown again.
+
+In a project, open **Settings → Zotero**, choose a library and optionally a collection, name the `.bib` file, and click **Link and pull from Zotero**. After adding references in Zotero, click **Sync**. The file is rewritten on every sync, so edit references in Zotero, not in the file. For a team, use a Zotero group: every project member with write access who belongs to the group can sync. A personal library can only be synced by its owner.

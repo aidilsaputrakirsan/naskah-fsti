@@ -69,6 +69,12 @@ defaults to 30. The platform termination grace period must exceed it.
   campus role. Units are binary, and `0` or `unlimited` removes the limit. An
   invalid value stops the server at startup. Site administrators override
   the quota per account in Admin → Accounts and storage.
+- Naskah FSTI: `ZOTERO_API_KEY_ENCRYPTION_KEY` (base64 of 32 random bytes,
+  e.g. `openssl rand -base64 32`) turns on the Zotero integration and encrypts
+  each account's Zotero API key with AES-256-GCM. Without it, Zotero is
+  hidden. Rotating it makes stored keys unreadable, so users must reconnect.
+  `ZOTERO_API_URL` overrides `https://api.zotero.org` for tests only. The
+  server needs outbound HTTPS to Zotero.
 - Naskah FSTI: `AUTH_RATE_LIMIT_PER_MINUTE` (default `20`, `0` disables)
   limits sign-in attempts per client IP; `RATE_LIMIT_TRUST_FORWARDED_FOR=true`
   takes the client from `X-Forwarded-For` and is only safe behind a proxy

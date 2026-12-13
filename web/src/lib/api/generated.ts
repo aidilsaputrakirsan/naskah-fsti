@@ -284,6 +284,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/me/zotero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_my_zotero"];
+        put: operations["connect_my_zotero"];
+        post?: never;
+        delete: operations["disconnect_my_zotero"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/me/zotero/libraries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_my_zotero_libraries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/me/zotero/libraries/{library_type}/{library_id}/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
+                library_type: string;
+            };
+            cookie?: never;
+        };
+        get: operations["list_my_zotero_collections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/oidc/callback": {
         parameters: {
             query?: never;
@@ -1696,6 +1747,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{project_id}/zotero/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get: operations["list_project_zotero_links"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{project_id}/zotero/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sync_project_zotero"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{project_id}/zotero/unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unlink_project_zotero"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/realtime/auth/{project_id}": {
         parameters: {
             query?: never;
@@ -1999,6 +2104,10 @@ export interface components {
         ClientExportFormat: "pdf";
         CommentBodyInput: {
             body: string;
+        };
+        ConnectZoteroInput: {
+            /** @description Zotero API key with read access, from zotero.org/settings/keys. */
+            api_key: string;
         };
         CreateBuiltinTemplateProjectInput: {
             name: string;
@@ -2733,6 +2842,28 @@ export interface components {
         };
         /** @enum {string} */
         ProjectType: "typst" | "latex";
+        /** @description A project .bib file generated from a Zotero library or collection. */
+        ProjectZoteroLink: {
+            collection_key?: string | null;
+            collection_name?: string | null;
+            /** Format: int32 */
+            entry_count: number;
+            /** Format: date-time */
+            last_synced_at: string;
+            /** Format: uuid */
+            last_synced_by?: string | null;
+            /** Format: int64 */
+            library_id: number;
+            library_name: string;
+            /** @description `user` or `group`. */
+            library_type: string;
+            /** Format: uuid */
+            linked_by?: string | null;
+            path: string;
+        };
+        ProjectZoteroLinkListResponse: {
+            links: components["schemas"]["ProjectZoteroLink"][];
+        };
         /** @enum {string} */
         ProviderBrand: "identity" | "github" | "gitlab" | "gitea" | "forgejo" | "codeberg";
         ProviderInstanceId: string;
@@ -2921,6 +3052,16 @@ export interface components {
             /** Format: int64 */
             used_bytes: number;
         };
+        SyncProjectZoteroInput: {
+            /** @description Limit the file to one collection; omit for the whole library. */
+            collection_key?: string | null;
+            /** Format: int64 */
+            library_id: number;
+            /** @description `user` or `group`. */
+            library_type: string;
+            /** @description Project path of the .bib file to (re)generate. */
+            path: string;
+        };
         TemplateGalleryItem: {
             accent_color: string;
             can_edit: boolean;
@@ -2974,6 +3115,9 @@ export interface components {
             /** Format: uuid */
             session_id: string;
             session_token: string;
+        };
+        UnlinkProjectZoteroInput: {
+            path: string;
         };
         UpdateCommentResolutionInput: {
             resolved: boolean;
@@ -3045,6 +3189,34 @@ export interface components {
             role: components["schemas"]["ProjectRole"];
             /** Format: uuid */
             user_id: string;
+        };
+        ZoteroCollectionListResponse: {
+            collections: components["schemas"]["ZoteroCollectionSummary"][];
+        };
+        ZoteroCollectionSummary: {
+            key: string;
+            name: string;
+            parent_key?: string | null;
+        };
+        ZoteroConnectionStatus: {
+            /** @description False when the server has no ZOTERO_API_KEY_ENCRYPTION_KEY. */
+            available: boolean;
+            connected: boolean;
+            /** Format: date-time */
+            connected_at?: string | null;
+            /** Format: int64 */
+            zotero_user_id?: number | null;
+            zotero_username?: string | null;
+        };
+        ZoteroLibraryListResponse: {
+            libraries: components["schemas"]["ZoteroLibrarySummary"][];
+        };
+        ZoteroLibrarySummary: {
+            /** Format: int64 */
+            library_id: number;
+            /** @description `user` or `group`. */
+            library_type: string;
+            name: string;
         };
     };
     responses: never;
@@ -3654,6 +3826,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StorageUsage"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_my_zotero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZoteroConnectionStatus"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    connect_my_zotero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectZoteroInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZoteroConnectionStatus"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    disconnect_my_zotero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_my_zotero_libraries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZoteroLibraryListResponse"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_my_zotero_collections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                library_id: string;
+                library_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZoteroCollectionListResponse"];
                 };
             };
             /** @description Error response */
@@ -6935,6 +7257,105 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProjectTreeResponse"];
                 };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_project_zotero_links: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectZoteroLinkListResponse"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    sync_project_zotero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncProjectZoteroInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectZoteroLink"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    unlink_project_zotero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnlinkProjectZoteroInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error response */
             default: {
