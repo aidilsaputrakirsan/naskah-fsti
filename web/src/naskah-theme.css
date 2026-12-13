@@ -34,6 +34,11 @@ html[nve-theme~="light"] {
   --toss-radius-panel: 8px;
   --toss-radius-card: 10px;
 
+  /* Remaining upstream blue accents (menu indicator, links) follow the brand. */
+  --nve-sys-accent-secondary-background: var(--toss-brand-primary);
+  --nve-sys-text-link-color: var(--toss-brand-strong);
+  --nve-sys-status-running-color: var(--toss-brand-strong);
+
   /* One soft elevation for cards; overlays keep upstream depth. */
   --toss-shadow-surface: 0 1px 2px rgb(16 24 20 / 5%);
 }
@@ -60,6 +65,26 @@ html .ui-textarea > textarea {
 /* Accented cards: neutral top edge, no colored stripe. */
 html .ui-card.is-accented {
   border-top: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+/* Page headings: one consistent text-only style (no tinted icon box). */
+html .ui-page-heading.has-icon {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+html .ui-page-heading-icon {
+  display: none;
+}
+
+html .ui-page-heading-title-row h1 {
+  font-size: 1.5rem;
+  font-weight: var(--toss-font-weight-semibold);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+html .ui-page-heading-copy p {
+  font-size: var(--toss-font-size-label);
 }
 
 /* ── 2. Flat surfaces ──────────────────────────────────────────────────── */

@@ -1,0 +1,66 @@
+/* Naskah FSTI top-bar account menu. */
+
+.naskah-account-trigger {
+  --padding: 0 var(--toss-space-sm) 0 4px;
+  --gap: 8px;
+  --font-weight: var(--toss-font-weight-medium);
+}
+
+.naskah-account-avatar {
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--toss-brand-contrast);
+  background: var(--toss-brand-primary);
+  font-size: 11px;
+  font-weight: var(--toss-font-weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.naskah-account-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.naskah-account-dropdown {
+  --width: 240px;
+}
+
+.naskah-account-header {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 8px;
+}
+
+.naskah-account-header strong {
+  color: var(--toss-text-emphasis);
+  font-size: var(--toss-font-size-label);
+}
+
+.naskah-account-header span {
+  overflow: hidden;
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.naskah-account-section {
+  display: block;
+  padding: 6px 12px 2px;
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+  font-weight: var(--toss-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 720px) {
+  .naskah-account-name {
+    display: none;
+  }
+}

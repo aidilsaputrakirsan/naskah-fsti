@@ -651,6 +651,7 @@ export const idMessages: Record<string, string> = {
   "language.label": "Bahasa",
   "language.english": "English",
   "language.indonesian": "Bahasa Indonesia",
+  "account.menu": "Menu akun",
   "footer.label": "Situs",
   "footer.copyright": "© {year} Naskah FSTI ITK",
   "footer.about": "Tentang",

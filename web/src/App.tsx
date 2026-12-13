@@ -56,6 +56,7 @@ import {
 import { clearProjectSnapshotCaches } from "@/lib/projectCache";
 import { StatusPage } from "@/pages/StatusPage";
 import { NaskahFooter } from "@/components/NaskahFooter";
+import { NaskahAccountMenu } from "@/components/NaskahAccountMenu";
 import { ProcessingTaskCenter } from "@/pages/processing/ProcessingTaskCenter";
 import { useProjectCatalog } from "@/projects/projectCatalog";
 
@@ -194,23 +195,6 @@ function PageContentSkeleton({ label }: { label: string }) {
       <div className="app-boot__line app-boot__line--body" aria-hidden />
       <div className="app-boot__line app-boot__line--body-short" aria-hidden />
     </div>
-  );
-}
-
-function TopbarAccountControls({
-  displayName,
-  onLogout,
-  t
-}: {
-  displayName: string;
-  onLogout: () => Promise<void>;
-  t: Translator;
-}) {
-  return (
-    <>
-      <span className="topbar-account-name">{displayName}</span>
-      <UiButton onClick={() => void onLogout()}>{t("nav.logout")}</UiButton>
-    </>
   );
 }
 
@@ -570,7 +554,6 @@ export function App() {
                     <>
                       <TopbarLink to="/projects">{t("nav.projects")}</TopbarLink>
                       <TopbarLink to="/gallery">{t("nav.gallery")}</TopbarLink>
-                      <TopbarLink to="/profile">{t("nav.profile")}</TopbarLink>
                       {hasAdminAccess && <TopbarLink to="/admin">{t("nav.admin")}</TopbarLink>}
                     </>
                   ) : routeHandle.page !== "home" ? (
@@ -709,10 +692,13 @@ export function App() {
               >
                 <CircleHelp size={17} aria-hidden />
               </UiIconButton>
-              <LocaleSwitcher locale={locale} onChange={changeLocale} t={t} />
+              {!authUser && <LocaleSwitcher locale={locale} onChange={changeLocale} t={t} />}
               {authUser ? (
-                <TopbarAccountControls
+                <NaskahAccountMenu
                   displayName={authUser.display_name}
+                  email={authUser.email}
+                  locale={locale}
+                  onLocaleChange={changeLocale}
                   onLogout={handleLogout}
                   t={t}
                 />
