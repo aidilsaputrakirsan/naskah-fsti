@@ -54,7 +54,7 @@
     "katex": "^0.17.0",
     "lucide-react": "^1.24.0",
     "nanotar": "0.3.0",
-    "pdfjs-dist": "^6.1.200",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-markdown": "^10.1.0",
