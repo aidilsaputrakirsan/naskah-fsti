@@ -242,6 +242,24 @@ Revision IDs are local Git commit OIDs. Revision document responses support
 incremental anchors used by the workspace to avoid retransferring unchanged
 files/assets when moving between nearby history states.
 
+## Line comments (Naskah FSTI)
+
+Signed-in project members, read-only reviewers included, can read and write
+comments. Share-link guests without an account cannot. A thread is anchored to
+a line of a text document by its path, line number, and the line's text at the
+time; the browser uses that text to find the line again after edits.
+
+- `GET|POST /v1/projects/{project_id}/comments`: list every thread and reply, or start a thread
+- `POST /v1/projects/{project_id}/comments/{comment_id}/replies`: reply; replies always attach to the thread root
+- `PATCH|DELETE /v1/projects/{project_id}/comments/{comment_id}`: edit (author only) or delete (author or project manager); deleting a thread deletes its replies
+- `PUT /v1/projects/{project_id}/comments/{comment_id}/resolution`: resolve or reopen a thread; thread author or anyone with Write
+
+Threads follow their document when it is moved or renamed. They stay when the
+document is deleted, so a restored file gets its discussion back. Each response
+carries `can_edit`, `can_delete`, and `can_resolve` for the caller. Audit events
+(`comment.thread.create`, `comment.reply.create`, `comment.thread.resolve`,
+`comment.thread.reopen`, `comment.delete`) record ids only, never the text.
+
 ## Sharing, roles, templates, and organizations
 
 - `GET|POST /v1/projects/{project_id}/roles`

@@ -147,6 +147,14 @@ const invite = await expectOk(
   })
 );
 const invitationId = invite.invitation?.id;
+const thread = await expectOk(
+  "comment thread",
+  call("POST", `/v1/projects/${P}/comments`, {
+    token: owner.token,
+    body: { document_path: entryPath, line_number: 1, quoted_text: "", body: "Catatan pemilik" }
+  })
+);
+const commentId = thread.id;
 const before = await snapshot();
 
 const ids = {
@@ -158,6 +166,7 @@ const ids = {
   org_id: randomUUID(),
   user_id: reader.userId,
   invitation_id: invitationId,
+  comment_id: commentId,
   group_name: "idor-group",
   path: entryPath,
   rest: "info/refs"
@@ -203,7 +212,15 @@ const bodies = {
   "POST /v1/projects/{project_id}/pdf-artifacts": { content_base64: "JVBERi0xLjQK", content_type: "application/pdf" },
   "POST /v1/projects/{project_id}/builds": {},
   "POST /v1/projects/{project_id}/exports/pptx": {},
-  "POST /v1/projects/{project_id}/export-events": { format: "pdf" }
+  "POST /v1/projects/{project_id}/export-events": { format: "pdf" },
+  "POST /v1/projects/{project_id}/comments": {
+    document_path: entryPath,
+    line_number: 1,
+    body: "komentar penyerang"
+  },
+  "PATCH /v1/projects/{project_id}/comments/{comment_id}": { body: "diubah penyerang" },
+  "POST /v1/projects/{project_id}/comments/{comment_id}/replies": { body: "balasan penyerang" },
+  "PUT /v1/projects/{project_id}/comments/{comment_id}/resolution": { resolved: true }
 };
 
 // Operations a read-only member may legitimately perform with a non-GET verb.
@@ -214,7 +231,11 @@ const readerAllowedWrites = new Set([
   // Reports a PDF the member compiled in the browser; it only writes audit.
   "POST /v1/projects/{project_id}/export-events",
   "POST /v1/projects/{project_id}/builds",
-  "POST /v1/projects/{project_id}/exports/pptx"
+  "POST /v1/projects/{project_id}/exports/pptx",
+  // Reviewers with read access may start comment threads and reply. Editing,
+  // resolving or deleting someone else's comment stays refused.
+  "POST /v1/projects/{project_id}/comments",
+  "POST /v1/projects/{project_id}/comments/{comment_id}/replies"
 ]);
 
 const operations = [];
@@ -320,7 +341,12 @@ async function snapshot() {
   const roles = await call("GET", `/v1/projects/${P}/roles`, { token: owner.token });
   const links = await call("GET", `/v1/projects/${P}/share-links`, { token: owner.token });
   const invitations = await call("GET", `/v1/projects/${P}/invitations`, { token: owner.token });
+  const comments = await call("GET", `/v1/projects/${P}/comments`, { token: owner.token });
+  const ownerThread = (comments.json?.comments ?? []).find((item) => item.id === commentId);
   return {
+    owner_thread: ownerThread
+      ? `${ownerThread.body}|${ownerThread.resolved_at ?? "open"}|${ownerThread.edited_at ?? "-"}`
+      : "missing",
     name: mine?.name,
     archived: mine?.archived,
     is_template: mine?.is_template,

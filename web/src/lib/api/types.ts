@@ -190,3 +190,8 @@ export type RealtimeWorkspaceChangedPayload =
   ApiSchema<"RealtimeWorkspaceChangedPayload">;
 export type RealtimeWorkspaceChangeScope =
   ApiSchema<"RealtimeWorkspaceChangeScope">;
+
+// Naskah FSTI: line comment threads.
+export type ProjectComment = ApiSchema<"ProjectComment">;
+export type ProjectCommentListResponse = ApiSchema<"ProjectCommentListResponse">;
+export type CreateProjectCommentInput = ApiSchema<"CreateProjectCommentInput">;

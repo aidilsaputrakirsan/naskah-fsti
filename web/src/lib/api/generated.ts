@@ -909,6 +909,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{project_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get: operations["list_project_comments"];
+        put?: never;
+        post: operations["create_project_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{project_id}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_project_comment"];
+        options?: never;
+        head?: never;
+        patch: operations["update_project_comment"];
+        trace?: never;
+    };
+    "/v1/projects/{project_id}/comments/{comment_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reply_project_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{project_id}/comments/{comment_id}/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["resolve_project_comment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{project_id}/copy": {
         parameters: {
             query?: never;
@@ -1922,6 +1997,9 @@ export interface components {
         CampusRole: "dosen" | "staf" | "mahasiswa";
         /** @enum {string} */
         ClientExportFormat: "pdf";
+        CommentBodyInput: {
+            body: string;
+        };
         CreateBuiltinTemplateProjectInput: {
             name: string;
         };
@@ -1962,6 +2040,17 @@ export interface components {
             label: string;
             token: string;
             token_prefix: string;
+        };
+        CreateProjectCommentInput: {
+            body: string;
+            document_path: string;
+            /**
+             * Format: int32
+             * @description 1-based line number in the document.
+             */
+            line_number: number;
+            /** @description Text of the line when the comment was written, used to find it again. */
+            quoted_text?: string | null;
         };
         CreateProjectCopyInput: {
             name: string;
@@ -2509,6 +2598,38 @@ export interface components {
         ProjectAssetListResponse: {
             assets: components["schemas"]["ProjectAsset"][];
         };
+        /** @description One comment as returned to a project member, with what the viewer may do. */
+        ProjectComment: {
+            /** @description Absent when the author deleted their account. */
+            author_name?: string | null;
+            /** Format: uuid */
+            author_user_id?: string | null;
+            body: string;
+            can_delete: boolean;
+            can_edit: boolean;
+            can_resolve: boolean;
+            /** Format: date-time */
+            created_at: string;
+            document_path?: string | null;
+            /** Format: date-time */
+            edited_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            line_number?: number | null;
+            /**
+             * Format: uuid
+             * @description Root comment of the thread; absent on the root itself.
+             */
+            parent_id?: string | null;
+            quoted_text?: string | null;
+            /** Format: date-time */
+            resolved_at?: string | null;
+            resolved_by_name?: string | null;
+        };
+        ProjectCommentListResponse: {
+            comments: components["schemas"]["ProjectComment"][];
+        };
         ProjectExportEventInput: {
             format: components["schemas"]["ClientExportFormat"];
         };
@@ -2853,6 +2974,9 @@ export interface components {
             /** Format: uuid */
             session_id: string;
             session_token: string;
+        };
+        UpdateCommentResolutionInput: {
+            resolved: boolean;
         };
         UpdateDocumentInput: {
             content: string;
@@ -4949,6 +5073,210 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProcessingJob"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_project_comments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectCommentListResponse"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_project_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectCommentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectComment"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_project_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_project_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentBodyInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectComment"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    reply_project_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentBodyInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectComment"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    resolve_project_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCommentResolutionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectComment"];
                 };
             };
             /** @description Error response */

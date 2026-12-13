@@ -134,6 +134,21 @@ pub(crate) async fn move_subtree(
     .execute(&mut *connection)
     .await?
     .rows_affected();
+    // Naskah FSTI: comment threads follow their document when it moves.
+    sqlx::query(
+        "update comments
+         set document_path = case
+             when document_path = $2 then $3
+             else $3 || substring(document_path from char_length($2) + 1)
+         end
+         where project_id = $1
+           and (document_path = $2 or left(document_path, char_length($2) + 1) = $2 || '/')",
+    )
+    .bind(project_id)
+    .bind(from_path)
+    .bind(to_path)
+    .execute(&mut *connection)
+    .await?;
     let asset_count = move_asset_subtree(connection, project_id, from_path, to_path).await?;
     Ok(FileMutationCounts {
         directories,

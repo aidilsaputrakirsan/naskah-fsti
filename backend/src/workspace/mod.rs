@@ -5,6 +5,8 @@ mod activity;
 mod assets_http;
 mod assets_persistence;
 mod collaboration_projection;
+mod comments;
+mod comments_http;
 mod content;
 mod content_generation;
 mod document_mutations;
@@ -70,6 +72,12 @@ pub(crate) use assets_http::{
 pub(crate) use collaboration_projection::{
     lock_project_collaboration_document, project_collaboration_document, CollaborationContributor,
     CollaborationProjectionError, CollaborationProjectionOutcome, ProjectCollaborationDocument,
+};
+pub(crate) use comments::{ProjectComment, ProjectCommentListResponse};
+pub(crate) use comments_http::{
+    create_project_comment, delete_project_comment, list_project_comments, reply_project_comment,
+    resolve_project_comment, update_project_comment, CommentBodyInput, CreateProjectCommentInput,
+    UpdateCommentResolutionInput,
 };
 pub(crate) use content::{
     load_project_content_asset_bytes, load_project_content_snapshot,

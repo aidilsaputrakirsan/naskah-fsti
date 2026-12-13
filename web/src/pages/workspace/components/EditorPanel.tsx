@@ -4,6 +4,7 @@ import "@/pages/workspace/editor.css";
 import { UnsupportedFilePane } from "@/pages/workspace/components/UnsupportedFilePane";
 import { MonitorSmartphone, UsersRound } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
+import type { Extension } from "@codemirror/state";
 import type { Translator } from "@/lib/i18n";
 
 type RemoteCursor = {
@@ -54,6 +55,7 @@ export function EditorPanel({
   onReconnectNow,
   activePathExistsInTree,
   editorOverride,
+  editorExtensions,
   panelStyle,
   t
 }: {
@@ -90,6 +92,8 @@ export function EditorPanel({
   onReconnectNow: () => void;
   activePathExistsInTree: boolean;
   editorOverride: ReactNode;
+  /** Naskah FSTI: extra extensions for the live editor (comment gutter). */
+  editorExtensions?: Extension[];
   panelStyle: CSSProperties;
   t: Translator;
 }) {
@@ -163,6 +167,7 @@ export function EditorPanel({
               remoteCursors={remoteCursors}
               jumpTo={jumpTarget}
               onJumpHandled={onJumpHandled}
+              extraExtensions={editorExtensions}
             />
           </div>
         ) : (

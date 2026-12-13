@@ -231,6 +231,7 @@ account.json   Data akun dan pemakaian penyimpanan Anda.\n\
 projects.json  Semua proyek yang bisa Anda buka, beserta peran Anda.\n\
 projects/      Berkas terkini setiap proyek milik Anda, satu ZIP per proyek.\n\
 activity.json  Tindakan yang tercatat di log audit atas nama akun Anda.\n\
+comments.json  Komentar yang Anda tulis, termasuk di proyek orang lain.\n\
 \n\
 Proyek milik orang lain hanya didaftar, tidak disertakan; minta salinannya ke pemiliknya.\n";
 
@@ -260,6 +261,9 @@ pub(crate) async fn export_my_data(
     let activity = events_by_actor(&state.db, user_id, MAX_EXPORTED_EVENTS)
         .await
         .map_err(|error| internal("Failed to load activity", error))?;
+    let authored_comments = super::comments::list_authored_comments(&state.db, user_id)
+        .await
+        .map_err(|error| internal("Failed to load comments", error))?;
 
     // Build the ZIP in an anonymous temporary file, so a large export never has
     // to fit in memory; the file disappears when it is dropped.
@@ -311,6 +315,10 @@ pub(crate) async fn export_my_data(
         (
             "activity.json",
             serde_json::to_vec_pretty(&activity).map_err(|error| zip_error(&error))?,
+        ),
+        (
+            "comments.json",
+            serde_json::to_vec_pretty(&authored_comments).map_err(|error| zip_error(&error))?,
         ),
         ("README.txt", EXPORT_README.as_bytes().to_vec()),
     ] {

@@ -19,3 +19,11 @@ Periksa status repositori dan waktu sinkronisasi terakhir sebelum menganggap Git
 Buka panel **Riwayat** untuk melihat snapshot proyek. Klik sebuah snapshot, lalu pilih **Perubahan** untuk membandingkannya dengan versi saat ini. Baris merah hanya ada di snapshot, baris hijau ditambahkan setelahnya. Daftar di atas perbandingan menunjukkan setiap file yang berubah, dihapus, atau dibuat sejak snapshot itu. Pilih **Isi snapshot** untuk membaca file persis seperti saat snapshot dibuat.
 
 Anggota dengan akses tulis dapat memakai **Pulihkan file ini** atau **Pulihkan semua**. Sebelum menimpa apa pun, Naskah menyimpan snapshot versi saat ini dengan nama "Sebelum pemulihan …", sehingga pemulihan bisa dibatalkan dari riwayat. File yang dibuat setelah snapshot tidak ikut dihapus.
+
+## Komentar per baris
+
+Klik margin di samping nomor baris (muncul tanda **+**) untuk mengomentari baris itu, atau buka panel **Komentar** lalu pilih **Komentari baris kursor**. Baris yang punya komentar terbuka diberi tanda oranye; klik tandanya untuk membuka utasnya.
+
+Semua anggota yang masuk dengan akun, termasuk peninjau dengan akses baca, bisa menulis dan membalas komentar. Pembuat utas dan anggota dengan akses tulis bisa menandai utas **Selesai** atau **Buka lagi**. Komentar hanya bisa diubah oleh penulisnya, dan dihapus oleh penulisnya atau pengelola proyek.
+
+Komentar mengikuti barisnya saat teks di atasnya bertambah atau berkurang. Bila baris itu diubah, utas diberi label "Baris sudah berubah" dan tetap tersimpan. Komentar dari anggota lain muncul dalam beberapa detik.

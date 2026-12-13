@@ -202,6 +202,9 @@ export function useWorkspaceSourceNavigation(
   return {
     jumpTarget,
     clearJumpTarget: () => setJumpTarget(null),
+    // Naskah FSTI: comment threads jump to their line.
+    revealSourceLine: (path: string, line: number) =>
+      revealEditorPosition(normalizePath(path), Math.max(1, line), 1, true),
     resolveSourceClickToPreview,
     handlePreviewPositionClick,
     jumpToDiagnostic

@@ -1,13 +1,14 @@
 use super::ApiErrorResponse;
 use crate::workspace::{
-    AdminStorageUser, AdminStorageUserListResponse, CreateDocumentInput, CreateProjectCopyInput,
-    CreateProjectFileInput, CreateProjectInput, DeleteAccountInput, Document, DocumentsResponse,
-    MoveProjectFileInput, PdfArtifact, Project, ProjectAsset, ProjectAssetContentResponse,
-    ProjectAssetListResponse, ProjectExportEventInput, ProjectListResponse, ProjectSettings,
-    ProjectTreeResponse, StorageQuotaSetting, StorageUsage, UpdateDocumentInput,
-    UpdateProjectArchivedInput, UpdateProjectEntryFileInput, UpdateProjectLatexEngineInput,
-    UpdateProjectNameInput, UploadAssetInput, UploadPdfArtifactInput, UploadProjectThumbnailInput,
-    UpsertDocumentByPathInput,
+    AdminStorageUser, AdminStorageUserListResponse, CommentBodyInput, CreateDocumentInput,
+    CreateProjectCommentInput, CreateProjectCopyInput, CreateProjectFileInput, CreateProjectInput,
+    DeleteAccountInput, Document, DocumentsResponse, MoveProjectFileInput, PdfArtifact, Project,
+    ProjectAsset, ProjectAssetContentResponse, ProjectAssetListResponse, ProjectComment,
+    ProjectCommentListResponse, ProjectExportEventInput, ProjectListResponse, ProjectSettings,
+    ProjectTreeResponse, StorageQuotaSetting, StorageUsage, UpdateCommentResolutionInput,
+    UpdateDocumentInput, UpdateProjectArchivedInput, UpdateProjectEntryFileInput,
+    UpdateProjectLatexEngineInput, UpdateProjectNameInput, UploadAssetInput,
+    UploadPdfArtifactInput, UploadProjectThumbnailInput, UpsertDocumentByPathInput,
 };
 
 json_operation!(
@@ -296,4 +297,57 @@ binary_operation!(
     "/v1/auth/me/export",
     "workspace",
     "application/zip"
+);
+
+// Naskah FSTI: line comment threads.
+json_operation!(
+    list_project_comments,
+    get,
+    "/v1/projects/{project_id}/comments",
+    "workspace",
+    200,
+    ProjectCommentListResponse
+);
+json_operation!(
+    create_project_comment,
+    post,
+    "/v1/projects/{project_id}/comments",
+    "workspace",
+    CreateProjectCommentInput,
+    200,
+    ProjectComment
+);
+json_operation!(
+    update_project_comment,
+    patch,
+    "/v1/projects/{project_id}/comments/{comment_id}",
+    "workspace",
+    CommentBodyInput,
+    200,
+    ProjectComment
+);
+empty_operation!(
+    delete_project_comment,
+    delete,
+    "/v1/projects/{project_id}/comments/{comment_id}",
+    "workspace",
+    204
+);
+json_operation!(
+    reply_project_comment,
+    post,
+    "/v1/projects/{project_id}/comments/{comment_id}/replies",
+    "workspace",
+    CommentBodyInput,
+    200,
+    ProjectComment
+);
+json_operation!(
+    resolve_project_comment,
+    put,
+    "/v1/projects/{project_id}/comments/{comment_id}/resolution",
+    "workspace",
+    UpdateCommentResolutionInput,
+    200,
+    ProjectComment
 );

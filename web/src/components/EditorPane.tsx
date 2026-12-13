@@ -24,7 +24,7 @@ import {
   type ViewUpdate,
   WidgetType
 } from "@codemirror/view";
-import { RangeSetBuilder } from "@codemirror/state";
+import { RangeSetBuilder, type Extension } from "@codemirror/state";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { tags } from "@lezer/highlight";
 import { minimalTextChange } from "@/lib/editorSync";
@@ -233,6 +233,8 @@ type Props = {
   jumpTo?: { line: number; column: number; token: number } | null;
   onJumpHandled?: () => void;
   editorInstanceKey?: string;
+  /** Naskah FSTI: extra editor extensions, e.g. the comment gutter. Keep stable. */
+  extraExtensions?: Extension[];
 };
 
 export function EditorPane({
@@ -248,7 +250,8 @@ export function EditorPane({
   remoteCursors = [],
   jumpTo,
   onJumpHandled,
-  editorInstanceKey
+  editorInstanceKey,
+  extraExtensions
 }: Props) {
   const editorRef = useRef<EditorView | null>(null);
   const onDeltaRef = useRef<Props["onDelta"]>(onDelta);
@@ -389,8 +392,9 @@ export function EditorPane({
       remoteCursorPlugin
     ];
     if (lineWrap) base.push(EditorView.lineWrapping);
+    if (extraExtensions) base.push(...extraExtensions);
     return base;
-  }, [changeListener, cursorListener, language, lineWrap, saveKeymap, sourceClickHandler, typstLanguage]);
+  }, [changeListener, cursorListener, extraExtensions, language, lineWrap, saveKeymap, sourceClickHandler, typstLanguage]);
 
   useEffect(() => {
     if (language !== "typst") return;

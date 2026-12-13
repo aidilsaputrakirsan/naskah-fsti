@@ -33,6 +33,17 @@ import {
   latexTypstHelpWorkspacePanel
 } from "@/features/latexTypstHelp";
 import {
+  COMMENTS_PANEL_ID,
+  CommentMarkerStore,
+  CommentsPanel,
+  commentGutterExtension,
+  commentLineMarkers,
+  commentsWorkspacePanel,
+  placeCommentThreads,
+  useProjectComments,
+  type CommentDraft
+} from "@/features/comments";
+import {
   type AuthUser,
   type AnonymousMode,
   type OrganizationMembership,
@@ -582,6 +593,7 @@ function ResolvedWorkspacePage({
   const {
     jumpTarget,
     clearJumpTarget,
+    revealSourceLine,
     resolveSourceClickToPreview,
     handlePreviewPositionClick,
     jumpToDiagnostic
@@ -1122,6 +1134,75 @@ function ResolvedWorkspacePage({
     },
     [activeLiveDocReady, createRevision, sendSyncSnapshot, t]
   );
+  // Naskah FSTI: line comment threads. Signed-in members only; the gutter
+  // follows the live document and is hidden while a revision is open.
+  const commentsEnabled = featureAvailability.projectAccess && !!authUser;
+  const commentsPanelActive = effectiveAuxiliaryPanel === COMMENTS_PANEL_ID;
+  const projectComments = useProjectComments(projectId, commentsEnabled);
+  const [commentDraft, setCommentDraft] = useState<CommentDraft | null>(null);
+  const [focusedCommentThreadId, setFocusedCommentThreadId] = useState<string | null>(null);
+  const commentCursorLineRef = useRef<number | null>(null);
+  const commentMarkerStore = useMemo(() => new CommentMarkerStore(), []);
+  const commentText = !isRevisionMode && isActiveEditableTextDoc ? editorDocumentText : null;
+  const placedCommentThreads = useMemo(
+    () => commentText === null
+      ? []
+      : placeCommentThreads(projectComments.threads, activePath, commentText),
+    [activePath, commentText, projectComments.threads]
+  );
+  useEffect(() => {
+    commentMarkerStore.set(commentLineMarkers(placedCommentThreads));
+  }, [commentMarkerStore, placedCommentThreads]);
+  const openCommentThreads = projectComments.threads.filter((thread) => !thread.root.resolved_at).length;
+  const commentsControl = commentsEnabled
+    ? commentsWorkspacePanel(commentsPanelActive, openCommentThreads, t)
+    : null;
+  const startCommentDraft = useCallback(
+    (line: number) => {
+      if (commentText === null) return;
+      const lines = commentText.split("\n");
+      const lineNumber = Math.min(Math.max(1, line), Math.max(1, lines.length));
+      setFocusedCommentThreadId(null);
+      setCommentDraft({
+        path: activePath,
+        line: lineNumber,
+        quotedText: lines[lineNumber - 1] ?? ""
+      });
+    },
+    [activePath, commentText]
+  );
+  const commentLineClickRef = useRef<(line: number, hasThreads: boolean) => void>(() => undefined);
+  commentLineClickRef.current = (line, hasThreads) => {
+    openPanel(COMMENTS_PANEL_ID);
+    if (hasThreads) {
+      const thread = placedCommentThreads.find((item) => item.currentLine === line);
+      setCommentDraft(null);
+      setFocusedCommentThreadId(thread?.root.id ?? null);
+      return;
+    }
+    startCommentDraft(line);
+  };
+  const commentEditorExtensions = useMemo(
+    () => commentsEnabled
+      ? [
+          commentGutterExtension({
+            store: commentMarkerStore,
+            canAdd: true,
+            labels: { thread: t("comments.gutterThread"), add: t("comments.gutterAdd") },
+            onLineClick: (line, hasThreads) => commentLineClickRef.current(line, hasThreads)
+          })
+        ]
+      : undefined,
+    [commentMarkerStore, commentsEnabled, t]
+  );
+  const handleEditorCursorChange = useCallback(
+    (cursor: { line: number; column: number }) => {
+      commentCursorLineRef.current = cursor.line;
+      sendCursor(cursor);
+    },
+    [sendCursor]
+  );
+
   // Naskah FSTI: compare the selected snapshot with the live workspace and
   // restore files from it.
   const [revisionCompareView, setRevisionCompareView] = useState<"changes" | "content">("changes");
@@ -1260,6 +1341,7 @@ function ResolvedWorkspacePage({
             revisionsAvailable={featureAvailability.revisions}
             optionalAuxiliaryPanels={[
               ...(assistantPanelControl ? [assistantPanelControl] : []),
+              ...(commentsControl ? [commentsControl] : []),
               latexTypstHelpControl
             ]}
             collapsePanelsIntoMenu={collapsePanelToggles}
@@ -1367,7 +1449,7 @@ function ResolvedWorkspacePage({
               docText={editorDocumentText}
               onEditorDelta={handleEditorDelta}
               onSave={saveActiveDocumentNow}
-              onCursorChange={sendCursor}
+              onCursorChange={handleEditorCursorChange}
               onSourceClick={handleTypstSourceClick}
               readOnly={
                 isRevisionMode ||
@@ -1414,6 +1496,7 @@ function ResolvedWorkspacePage({
                   t={t}
                 />
               ) : null}
+              editorExtensions={isRevisionMode ? undefined : commentEditorExtensions}
               panelStyle={
                 effectiveShowPreviewPanel
                   ? { flex: `${editorRatio} 1 0`, minWidth: 320 }
@@ -1510,6 +1593,35 @@ function ResolvedWorkspacePage({
                 t={t}
               />
             </div>
+          </>
+        )}
+
+        {commentsEnabled && commentsPanelActive && (
+          <>
+            {!singlePanelMode && (
+              <div
+                className="panel-resizer"
+                onMouseDown={beginHorizontalResize(resizeAuxiliaryPanel)}
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={t("comments.resize")}
+              />
+            )}
+            <CommentsPanel
+              width={auxiliaryPanelWidth}
+              controller={projectComments}
+              activePath={activePath}
+              activeText={commentText}
+              canComment={commentsEnabled && !isRevisionMode}
+              getCursorLine={() => commentCursorLineRef.current}
+              draft={commentDraft}
+              onStartDraft={startCommentDraft}
+              onCancelDraft={() => setCommentDraft(null)}
+              focusedThreadId={focusedCommentThreadId}
+              onReveal={(path, line) => revealSourceLine(path, line)}
+              locale={locale}
+              t={t}
+            />
           </>
         )}
 
