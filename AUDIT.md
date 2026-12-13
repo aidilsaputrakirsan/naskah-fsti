@@ -94,11 +94,11 @@ epoch* sehingga koneksi lama diputus/di-reauthorize (`:719`). Update dipersist s
 ### 2.1 Ringkasan temuan
 | ID | Tingkat | Temuan | Lokasi |
 |---|---|---|---|
-| H1 | **Tinggi** | Stored XSS via `content_type` aset yang dikendalikan klien | `workspace/assets_http.rs:28-33, 152-168` |
-| H2 | **Tinggi** | Promosi admin & identitas OIDC tanpa verifikasi email | `access/oidc_protocol.rs` (`identity_profile`), `access/federated_account.rs:80`, `access/local_account/registration.rs:197` |
+| H1 | ✅ Diperbaiki `99e3b46` (Tinggi) | Stored XSS via `content_type` aset yang dikendalikan klien | `workspace/assets_http.rs:28-33, 152-168` |
+| H2 | ✅ Diperbaiki `e7711dc` (Tinggi) | Promosi admin & identitas OIDC tanpa verifikasi email | `access/oidc_protocol.rs` (`identity_profile`), `access/federated_account.rs:80`, `access/local_account/registration.rs:197` |
 | H3 | **Tinggi** | `pdfjs-dist` rentan eksekusi JS dari PDF berbahaya | `web/package.json` |
 | M1 | Sedang | Tidak ada rate limit sama sekali (login, API, WS, upload) | seluruh `server/` |
-| M2 | **Tinggi** (lihat §7) | WebSocket tidak memeriksa header `Origin`; cookie tanpa prefix `__Host-` | `collaboration/websocket.rs`, `access/session_http.rs` |
+| M2 | ✅ Diperbaiki `b76b054` (Tinggi, lihat §7) | WebSocket tidak memeriksa header `Origin`; cookie tanpa prefix `__Host-` | `collaboration/websocket.rs`, `access/session_http.rs` |
 | M3 | Sedang | Site admin bisa menambahkan dirinya ke organisasi yang punya akses proyek | `access/organization_http.rs` |
 | M4 | Sedang | Default produksi terbuka: registrasi lokal ON, `COOKIE_SECURE=false` | baseline migration, `.env.example` |
 | M5 | Sedang | Tidak ada kuota penyimpanan per user | – |
@@ -187,6 +187,19 @@ startup). L2 tidak berarti karena ID proyek UUIDv4. L3: tambahkan PKCE dan ambil
 - **Secret di repo:** tidak ditemukan `.env`, private key, atau token di seluruh riwayat
   git. `.env.example` hanya berisi kredensial dev (`minioadmin`, `typst/typst`), yang
   wajib diganti di produksi.
+
+### 2.5 Status perbaikan (13 Des 2026)
+Diverifikasi ulang di localhost dengan database bersih setelah ketiga perbaikan:
+
+| Temuan | Verifikasi runtime setelah perbaikan |
+|---|---|
+| H1 | Upload `text/html` → `/raw` menjadi `application/octet-stream` + `Content-Disposition: attachment` + CSP `sandbox` |
+| H2 | Registrasi lokal memakai email di `BOOTSTRAP_ADMIN_EMAILS` **tidak** menjadi site admin (tabel keanggotaan kosong, API admin 403). OIDC tanpa `email_verified=true` ditolak (test unit). |
+| M2 | Upgrade WebSocket dan POST dengan `Origin` subdomain lain atau `null` → 403. Same-origin tetap 101/200. GET lintas-origin tidak terpengaruh. |
+| Regresi | Uji IDOR 61 operasi tetap 0 bocor. `cargo test`: 265 lulus. `clippy -D warnings` bersih. |
+
+Belum diperbaiki: **H3** (`pdfjs-dist`), M1 (rate limit), M3, M4 (konfigurasi produksi),
+M5 (kuota), L1–L5, dan `cargo update`.
 
 ### 2.4 Hasil uji runtime (localhost, 13 Des 2026)
 Skenario: akun lokal sintetis **A** (pemilik), **B** (dosen lain), **ADMIN**
