@@ -50,7 +50,10 @@ login methods. A federated login method is the tuple:
 (authority_kind, authority_id, subject)
 ```
 
-Generic OIDC uses normalized issuer as the authority ID. External login uses
+Generic OIDC uses normalized issuer as the authority ID. An OIDC login is
+rejected unless the verified ID token carries a non-empty `email` with
+`email_verified=true`; the display name comes from the `name` claim, then
+`preferred_username`. External login uses
 the stable provider instance ID. The full tuple maps to exactly one platform
 account, and one account may bind at most one subject for an authority.
 
@@ -108,8 +111,10 @@ revokes its temporary guest sessions in the template-status transaction.
 
 The service does not create a default administrator or print a password on
 startup. `BOOTSTRAP_ADMIN_EMAILS` is a comma-separated allowlist: when a
-matching user successfully registers or signs in, that account is promoted to
-site administrator. Production deployments should set the allowlist before the
+matching user successfully signs in with a verified email, that account is
+promoted to site administrator. Local registration cannot prove email
+ownership, so it claims a bootstrap address only when
+`AUTH_BOOTSTRAP_ADMIN_VIA_LOCAL_REGISTRATION=true` (development only). Production deployments should set the allowlist before the
 first intended administrator authenticates, then manage access through normal
 policy.
 

@@ -1,7 +1,8 @@
 //! Local account registration workflow and policy.
 
 use super::super::account_policy::{
-    bootstrap_admin_email_matches, is_valid_email, is_valid_username, normalize_username,
+    is_valid_email, is_valid_username, local_registration_bootstrap_admin_matches,
+    normalize_username,
 };
 use super::super::organization::grant_site_admin_membership;
 use super::{password, persistence};
@@ -99,7 +100,7 @@ pub(super) async fn register(
         .await
         .map_err(RegisterLocalAccountError::PasswordHash)?;
     let prepared = PreparedLocalRegistration {
-        bootstrap_admin: bootstrap_admin_email_matches(&registration.email),
+        bootstrap_admin: local_registration_bootstrap_admin_matches(&registration.email),
         email: registration.email,
         username: registration.username,
         display_name: registration.display_name,

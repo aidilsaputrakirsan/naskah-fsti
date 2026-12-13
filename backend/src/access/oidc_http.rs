@@ -99,6 +99,12 @@ fn oidc_protocol_error(protocol_error: OidcProtocolError) -> ApiError {
             "OIDC ID token verification failed",
             true,
         ),
+        OidcProtocolError::UnverifiedEmail => (
+            StatusCode::FORBIDDEN,
+            ApiErrorCode::Forbidden,
+            "Your account email address is missing or not verified by the identity provider",
+            false,
+        ),
     };
     let response = ApiError::new(status, code, message);
     if log_failure {

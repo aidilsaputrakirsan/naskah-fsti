@@ -273,9 +273,13 @@ deployment-managed policy.
 The service does not create a default administrator or print a one-time
 password. Before the intended administrator first signs in or registers, set
 `BOOTSTRAP_ADMIN_EMAILS` to a comma-separated list of exact email addresses.
-Each matching account is promoted after successful authentication. Remove the
-bootstrap value after verifying administrator access if ongoing promotion is
-not desired.
+Each matching account is promoted after successful authentication with a
+verified email: OIDC ID tokens must carry `email_verified=true`, and external
+provider logins use the provider-verified email. Local registration does not
+verify email ownership and therefore never claims a bootstrap address unless
+`AUTH_BOOTSTRAP_ADMIN_VIA_LOCAL_REGISTRATION=true` is set, which is intended only
+for development without an identity provider. Remove the bootstrap value after
+verifying administrator access if ongoing promotion is not desired.
 
 Document Processing is optional. Core reads lowercase identities, token-file
 references, and exact operation/processor-contract allowlists from the

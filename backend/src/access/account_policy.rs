@@ -129,6 +129,23 @@ pub(crate) fn bootstrap_admin_email_matches(email: &str) -> bool {
         .is_some_and(|configured| email_list_contains(&configured, email))
 }
 
+/// Local registration does not prove ownership of an email address, so it may only
+/// claim a bootstrap administrator email when the operator explicitly opts in
+/// (development setups without an identity provider).
+pub(crate) fn local_registration_bootstrap_admin_matches(email: &str) -> bool {
+    local_bootstrap_opt_in(
+        env::var("AUTH_BOOTSTRAP_ADMIN_VIA_LOCAL_REGISTRATION")
+            .ok()
+            .as_deref(),
+    ) && bootstrap_admin_email_matches(email)
+}
+
+fn local_bootstrap_opt_in(configured: Option<&str>) -> bool {
+    configured
+        .map(str::trim)
+        .is_some_and(|value| value == "1" || value.eq_ignore_ascii_case("true"))
+}
+
 fn email_list_contains(configured: &str, email: &str) -> bool {
     configured
         .split(',')
@@ -139,7 +156,18 @@ fn email_list_contains(configured: &str, email: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{email_list_contains, is_valid_email, is_valid_username};
+    use super::{email_list_contains, is_valid_email, is_valid_username, local_bootstrap_opt_in};
+
+    #[test]
+    fn local_registration_bootstrap_requires_explicit_opt_in() {
+        assert!(!local_bootstrap_opt_in(None));
+        assert!(!local_bootstrap_opt_in(Some("")));
+        assert!(!local_bootstrap_opt_in(Some("false")));
+        assert!(!local_bootstrap_opt_in(Some("yes")));
+        assert!(local_bootstrap_opt_in(Some("true")));
+        assert!(local_bootstrap_opt_in(Some(" TRUE ")));
+        assert!(local_bootstrap_opt_in(Some("1")));
+    }
 
     #[test]
     fn account_identifier_validation_handles_short_and_unicode_input() {

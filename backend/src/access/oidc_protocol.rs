@@ -57,6 +57,8 @@ pub(crate) enum OidcProtocolError {
         #[source]
         source: openidconnect::ClaimsVerificationError,
     },
+    #[error("OIDC ID token has no verified email address")]
+    UnverifiedEmail,
 }
 
 pub(crate) struct OidcConfiguration {
@@ -160,7 +162,7 @@ pub(crate) async fn authenticate_callback(
 ) -> Result<AuthenticatedOidcIdentity, OidcProtocolError> {
     let verified_tokens =
         exchange_verified_tokens(configuration, authorization_code, nonce).await?;
-    Ok(resolve_identity(configuration, verified_tokens))
+    resolve_identity(configuration, verified_tokens)
 }
 
 async fn exchange_verified_tokens(
@@ -197,40 +199,46 @@ async fn exchange_verified_tokens(
 fn resolve_identity(
     configuration: &OidcConfiguration,
     verified_tokens: VerifiedOidcTokens,
-) -> AuthenticatedOidcIdentity {
+) -> Result<AuthenticatedOidcIdentity, OidcProtocolError> {
     let issuer = verified_tokens.claims.issuer().url().to_string();
     let subject = verified_tokens.claims.subject().as_str().to_string();
-    let profile = identity_profile(&verified_tokens.claims, &subject);
+    let profile = identity_profile(&verified_tokens.claims)?;
     let groups =
         extract_groups_from_id_token(verified_tokens.raw_id_token, &configuration.groups_claim);
-    AuthenticatedOidcIdentity {
+    Ok(AuthenticatedOidcIdentity {
         email: profile.email,
         display_name: profile.display_name,
         subject,
         issuer,
         username_seed: profile.username_seed,
         groups,
-    }
+    })
 }
 
-fn identity_profile(claims: &CoreIdTokenClaims, subject: &str) -> IdentityProfile {
-    let email = claims
-        .email()
-        .map(|value| value.to_string())
-        .unwrap_or_else(|| format!("{subject}@oidc.local"));
-    let display_name = claims
-        .preferred_username()
-        .map(|value| value.to_string())
-        .unwrap_or_else(|| "OIDC User".to_string());
-    let username_seed = claims
-        .preferred_username()
-        .map(|value| value.to_string())
+/// Account identity, admin bootstrap and (later) domain policy all key on the email
+/// address, so an ID token must carry an email the provider asserts as verified.
+fn identity_profile(claims: &CoreIdTokenClaims) -> Result<IdentityProfile, OidcProtocolError> {
+    let email = verified_email(
+        claims.email().map(|value| value.as_str()),
+        claims.email_verified(),
+    )
+    .ok_or(OidcProtocolError::UnverifiedEmail)?;
+    let preferred_username = claims.preferred_username().map(|value| value.as_str());
+    let display_name = display_name(
+        claims
+            .name()
+            .and_then(|name| name.get(None))
+            .map(|value| value.as_str()),
+        preferred_username,
+    );
+    let username_seed = preferred_username
+        .map(str::to_string)
         .unwrap_or_else(|| username_seed_from_email(&email));
-    IdentityProfile {
+    Ok(IdentityProfile {
         email,
         display_name,
         username_seed,
-    }
+    })
 }
 
 async fn discover_provider(
@@ -250,6 +258,21 @@ async fn discover_provider(
     Ok((provider_metadata, http_client, redirect_uri))
 }
 
+fn verified_email(email: Option<&str>, email_verified: Option<bool>) -> Option<String> {
+    let email = email.map(str::trim).filter(|value| !value.is_empty())?;
+    (email_verified == Some(true)).then(|| email.to_string())
+}
+
+fn display_name(name: Option<&str>, preferred_username: Option<&str>) -> String {
+    [name, preferred_username]
+        .into_iter()
+        .flatten()
+        .map(str::trim)
+        .find(|value| !value.is_empty())
+        .unwrap_or("OIDC User")
+        .to_string()
+}
+
 fn username_seed_from_email(email: &str) -> String {
     email
         .split('@')
@@ -262,7 +285,29 @@ fn username_seed_from_email(email: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::username_seed_from_email;
+    use super::{display_name, username_seed_from_email, verified_email};
+
+    #[test]
+    fn only_present_and_verified_emails_are_accepted() {
+        assert_eq!(
+            verified_email(Some("dosen@lecturer.itk.ac.id"), Some(true)).as_deref(),
+            Some("dosen@lecturer.itk.ac.id")
+        );
+        assert_eq!(
+            verified_email(Some("dosen@lecturer.itk.ac.id"), Some(false)),
+            None
+        );
+        assert_eq!(verified_email(Some("dosen@lecturer.itk.ac.id"), None), None);
+        assert_eq!(verified_email(None, Some(true)), None);
+        assert_eq!(verified_email(Some("  "), Some(true)), None);
+    }
+
+    #[test]
+    fn display_name_prefers_the_name_claim() {
+        assert_eq!(display_name(Some("Dosen ITK"), Some("dosen")), "Dosen ITK");
+        assert_eq!(display_name(Some(" "), Some("dosen")), "dosen");
+        assert_eq!(display_name(None, None), "OIDC User");
+    }
 
     #[test]
     fn username_seed_prefers_the_email_local_part() {
