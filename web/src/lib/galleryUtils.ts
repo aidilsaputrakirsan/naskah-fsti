@@ -34,8 +34,10 @@ export function filterGalleryTemplates(
       const haystack = [
         template.name.en,
         template.name["zh-CN"],
+        template.name.id ?? "",
         template.description.en,
         template.description["zh-CN"],
+        template.description.id ?? "",
         template.category,
         template.owner_display_name ?? "",
         ...template.tags

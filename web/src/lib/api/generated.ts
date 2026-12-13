@@ -2058,6 +2058,11 @@ export interface components {
         };
         LocalizedText: {
             en: string;
+            /**
+             * @description Indonesian (Naskah FSTI). Optional so upstream distributions stay valid;
+             *     clients fall back to `en` when it is absent.
+             */
+            id?: string | null;
             "zh-CN": string;
         };
         LocalLoginInput: {

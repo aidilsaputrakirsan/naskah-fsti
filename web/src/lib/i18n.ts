@@ -1,13 +1,18 @@
 import type { ApiErrorCode } from "@/lib/api/types";
+import { idClientErrorMessages, idMessages, idServerErrorMessages } from "@/lib/i18n.id";
 
-export type UiLocale = "en" | "zh-CN";
+export type UiLocale = "id" | "en" | "zh-CN";
 export type TranslationValues = Record<string, string | number>;
 export type Translator = (key: string, values?: TranslationValues) => string;
 
-const DEFAULT_LOCALE: UiLocale = "en";
+// Naskah FSTI: Indonesian is the default UI language.
+const DEFAULT_LOCALE: UiLocale = "id";
+/** Locales offered in the language switcher (zh-CN stays available in code). */
+export const SWITCHER_LOCALES: readonly UiLocale[] = ["id", "en"];
 export const UI_LOCALE_STORAGE_KEY = "toss.ui-locale";
 
 const messages: Record<UiLocale, Record<string, string>> = {
+  id: idMessages,
   en: {
     "brand.name": "Typst Collaboration",
     "nav.home": "Home",
@@ -663,6 +668,7 @@ const messages: Record<UiLocale, Record<string, string>> = {
     "workspace.pathPlaceholder": "Project path",
     "language.label": "Language",
     "language.english": "English",
+    "language.indonesian": "Bahasa Indonesia",
     "language.chineseSimplified": "简体中文",
     "nav.menu": "Menu",
     "nav.openMenu": "Open navigation menu",
@@ -1566,6 +1572,7 @@ const messages: Record<UiLocale, Record<string, string>> = {
     "workspace.pathPlaceholder": "项目路径",
     "language.label": "语言",
     "language.english": "English",
+    "language.indonesian": "Bahasa Indonesia",
     "language.chineseSimplified": "简体中文",
     "nav.menu": "菜单",
     "nav.openMenu": "打开导航菜单",
@@ -1823,15 +1830,13 @@ export function readStoredLocale(): UiLocale {
   if (typeof window === "undefined") return DEFAULT_LOCALE;
   try {
     const stored = window.localStorage.getItem(UI_LOCALE_STORAGE_KEY);
-    if (stored === "en" || stored === "zh-CN") return stored;
+    if (stored === "id" || stored === "en" || stored === "zh-CN") return stored;
   } catch {
     // Browser privacy settings may make localStorage unavailable.
   }
-  const langs = [window.navigator.language, ...(window.navigator.languages || [])]
-    .map((lang) => lang.toLowerCase())
-    .filter(Boolean);
-  if (langs.some((lang) => lang.startsWith("zh"))) return "zh-CN";
-  return "en";
+  // Naskah FSTI serves an Indonesian faculty: default to Indonesian regardless of
+  // the browser language; users can switch to English explicitly.
+  return DEFAULT_LOCALE;
 }
 
 export function writeStoredLocale(locale: UiLocale) {
@@ -1984,6 +1989,13 @@ const zhClientErrorMessages: Record<string, string> = {
 export function localizeClientError(locale: UiLocale, message: string) {
   const normalized = message.trim();
   if (locale === "en" || !normalized) return normalized;
+  if (locale === "id") {
+    const exactId = idClientErrorMessages[normalized];
+    if (exactId) return exactId;
+    const canvasPageId = /^Canvas context is unavailable for Typst page (\d+)$/.exec(normalized);
+    if (canvasPageId) return `Konteks Canvas tidak tersedia untuk halaman Typst ${canvasPageId[1]}`;
+    return normalized;
+  }
   const exact = zhClientErrorMessages[normalized];
   if (exact) return exact;
   const canvasPage = /^Canvas context is unavailable for Typst page (\d+)$/.exec(normalized);
@@ -2011,5 +2023,6 @@ export function localizeApiErrorDetail(
   if (messageKey) return translate(locale, messageKey);
   const normalized = detail?.trim() || "";
   if (locale === "en") return normalized || apiStatusMessage(locale, status);
-  return zhServerErrorMessages[normalized] || apiStatusMessage(locale, status);
+  const serverMessages = locale === "id" ? idServerErrorMessages : zhServerErrorMessages;
+  return serverMessages[normalized] || apiStatusMessage(locale, status);
 }

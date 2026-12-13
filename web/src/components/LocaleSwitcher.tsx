@@ -1,5 +1,11 @@
 import { UiSelect } from "@/components/ui";
-import type { Translator, UiLocale } from "@/lib/i18n";
+import { SWITCHER_LOCALES, type Translator, type UiLocale } from "@/lib/i18n";
+
+const LOCALE_LABEL_KEYS: Record<UiLocale, string> = {
+  id: "language.indonesian",
+  en: "language.english",
+  "zh-CN": "language.chineseSimplified"
+};
 
 export function LocaleSwitcher({
   locale,
@@ -12,16 +18,25 @@ export function LocaleSwitcher({
   t: Translator;
   className?: string;
 }) {
+  // zh-CN is hidden from the switcher but stays listed for a user who already
+  // stored it, so the select never shows a blank value.
+  const options = SWITCHER_LOCALES.includes(locale)
+    ? SWITCHER_LOCALES
+    : [...SWITCHER_LOCALES, locale];
   return (
     <UiSelect
       className={`locale-switcher ${className}`.trim()}
       value={locale}
-      onChange={(event) => onChange(event.target.value === "zh-CN" ? "zh-CN" : "en")}
+      onChange={(event) => {
+        const next = options.find((option) => option === event.target.value);
+        if (next) onChange(next);
+      }}
       aria-label={t("language.label")}
       title={t("language.label")}
     >
-      <option value="en">{t("language.english")}</option>
-      <option value="zh-CN">{t("language.chineseSimplified")}</option>
+      {options.map((option) => (
+        <option key={option} value={option}>{t(LOCALE_LABEL_KEYS[option])}</option>
+      ))}
     </UiSelect>
   );
 }

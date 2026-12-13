@@ -287,6 +287,16 @@ export function WorkspaceToolbar({
                 <nve-divider />
                 <nve-menu-item
                   role="menuitemradio"
+                  current={locale === "id" ? "page" : undefined}
+                  onClick={() => {
+                    closePopover(viewMenuId);
+                    onLocaleChange("id");
+                  }}
+                >
+                  <span>{t("language.indonesian")}</span>
+                </nve-menu-item>
+                <nve-menu-item
+                  role="menuitemradio"
                   current={locale === "en" ? "page" : undefined}
                   onClick={() => {
                     closePopover(viewMenuId);
@@ -294,16 +304,6 @@ export function WorkspaceToolbar({
                   }}
                 >
                   <span>{t("language.english")}</span>
-                </nve-menu-item>
-                <nve-menu-item
-                  role="menuitemradio"
-                  current={locale === "zh-CN" ? "page" : undefined}
-                  onClick={() => {
-                    closePopover(viewMenuId);
-                    onLocaleChange("zh-CN");
-                  }}
-                >
-                  <span>{t("language.chineseSimplified")}</span>
                 </nve-menu-item>
                 {accountControlsAvailable && showAccountControlsInViewMenu && (
                   <>

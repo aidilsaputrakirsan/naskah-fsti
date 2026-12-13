@@ -20,6 +20,18 @@ describe("translation catalogs", () => {
     expect(translationKeys("zh-CN")).toEqual(translationKeys("en"));
   });
 
+  it("keeps Indonesian keys aligned with English", () => {
+    expect(translationKeys("id")).toEqual(translationKeys("en"));
+  });
+
+  it("keeps every placeholder in Indonesian translations", () => {
+    const placeholders = (value: string) =>
+      (value.match(/\{[a-zA-Z0-9_]+\}/g) ?? []).sort().join(",");
+    for (const key of translationKeys("en")) {
+      expect(placeholders(translate("id", key)), key).toBe(placeholders(translate("en", key)));
+    }
+  });
+
   it("interpolates supplied values and preserves missing placeholders", () => {
     expect(
       interpolateTranslation("{first}/{second}/{missing}", {
@@ -43,10 +55,23 @@ describe("locale persistence", () => {
     expect(readStoredLocale()).toBe("en");
   });
 
-  it("detects Chinese browser locales when no preference is stored", () => {
+  it("defaults to Indonesian when no preference is stored", () => {
     vi.stubGlobal("window", {
       localStorage: { getItem: () => null },
-      navigator: { language: "zh-TW", languages: ["zh-TW", "en-US"] }
+      navigator: { language: "en-US", languages: ["en-US", "zh-TW"] }
+    });
+    expect(readStoredLocale()).toBe("id");
+  });
+
+  it("keeps a stored Indonesian or Chinese preference", () => {
+    vi.stubGlobal("window", {
+      localStorage: { getItem: () => "id" },
+      navigator: { language: "en", languages: ["en"] }
+    });
+    expect(readStoredLocale()).toBe("id");
+    vi.stubGlobal("window", {
+      localStorage: { getItem: () => "zh-CN" },
+      navigator: { language: "en", languages: ["en"] }
     });
     expect(readStoredLocale()).toBe("zh-CN");
   });
@@ -109,5 +134,21 @@ describe("localized errors", () => {
       parameterizedError
     );
     expect(localizeClientError("en", knownError)).toBe(knownError);
+    expect(localizeClientError("id", knownError)).toBe("Ekspor PDF gagal");
+    expect(localizeClientError("id", parameterizedError)).toBe(
+      "Konteks Canvas tidak tersedia untuk halaman Typst 4"
+    );
+  });
+
+  it("localizes API errors and hides unknown English details in Indonesian", () => {
+    expect(
+      localizeApiErrorDetail("id", "project_not_found", "Server wording", 404)
+    ).toBe("Proyek tidak ditemukan");
+    expect(localizeApiErrorDetail("id", null, "Token label is required", 400)).toBe(
+      "Label token wajib diisi"
+    );
+    expect(localizeApiErrorDetail("id", null, "Database exploded", 500)).toBe(
+      "Kesalahan server"
+    );
   });
 });

@@ -29,6 +29,11 @@ export const AI_ASSISTANT_PANEL_ID = "feature:ai_assistant" as const;
 
 export type AiRuntimeLocale = "en" | "zh-CN";
 
+/** The AI runtime has no Indonesian prompts yet; Indonesian UI uses English. */
+export function aiRuntimeLocale(locale: "id" | "en" | "zh-CN"): AiRuntimeLocale {
+  return locale === "zh-CN" ? "zh-CN" : "en";
+}
+
 const MAX_ID_LENGTH = 128;
 const MAX_PROMPT_LENGTH = 16_384;
 const MAX_DELTA_LENGTH = 4_096;

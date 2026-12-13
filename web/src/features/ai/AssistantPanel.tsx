@@ -47,6 +47,7 @@ import {
   type AiConversation
 } from "@/features/ai/conversationStore";
 import {
+  aiRuntimeLocale,
   type AiRuntimeManagedModelSelection,
   type AiRuntimeTokenUsage
 } from "@/features/ai/protocol";
@@ -477,7 +478,7 @@ export default function AssistantPanel({
   });
   const [runtime, setRuntime] = useState(() => ({
     generation: 0,
-    client: new AiRuntimeClient(locale, workspacePort, accountSettings.runtime)
+    client: new AiRuntimeClient(aiRuntimeLocale(locale), workspacePort, accountSettings.runtime)
   }));
   const [promptDraft, setPromptDraft] = useState("");
   const [managedModelQuery, setManagedModelQuery] = useState("");
@@ -572,7 +573,7 @@ export default function AssistantPanel({
     editReviewPending;
   const updateConversationTranscript = conversations.updateTranscript;
   const replaceRuntime = useCallback(() => {
-    const nextClient = new AiRuntimeClient(locale, workspacePort, accountSettings.runtime);
+    const nextClient = new AiRuntimeClient(aiRuntimeLocale(locale), workspacePort, accountSettings.runtime);
     const conversation = conversations.activeConversation;
     if (conversation) {
       nextClient.setConversation(
@@ -595,7 +596,7 @@ export default function AssistantPanel({
   useEffect(() => {
     appliedManagedSelection.current = null;
   }, [client]);
-  useEffect(() => client.setLocale(locale), [client, locale]);
+  useEffect(() => client.setLocale(aiRuntimeLocale(locale)), [client, locale]);
   useEffect(() => {
     if (snapshot.status === "running" || snapshot.status === "handshaking") return;
     client.setPreferences(accountSettings.runtime);

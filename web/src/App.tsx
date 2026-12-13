@@ -644,6 +644,16 @@ export function App() {
                       <nve-divider />
                       <nve-menu-item
                         role="menuitemradio"
+                        current={locale === "id" ? "page" : undefined}
+                        onClick={() => {
+                          closeMobileNavigation();
+                          changeLocale("id");
+                        }}
+                      >
+                        {t("language.indonesian")}
+                      </nve-menu-item>
+                      <nve-menu-item
+                        role="menuitemradio"
                         current={locale === "en" ? "page" : undefined}
                         onClick={() => {
                           closeMobileNavigation();
@@ -651,16 +661,6 @@ export function App() {
                         }}
                       >
                         {t("language.english")}
-                      </nve-menu-item>
-                      <nve-menu-item
-                        role="menuitemradio"
-                        current={locale === "zh-CN" ? "page" : undefined}
-                        onClick={() => {
-                          closeMobileNavigation();
-                          changeLocale("zh-CN");
-                        }}
-                      >
-                        {t("language.chineseSimplified")}
                       </nve-menu-item>
                       {authUser && (
                         <>

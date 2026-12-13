@@ -1,6 +1,6 @@
 import type { UiLocale } from "@/lib/i18n";
 
-type LocalizedText = { en: string; "zh-CN": string };
+type LocalizedText = { en: string; "zh-CN": string; id?: string | null };
 type ManagedModelProfile = {
   id: string;
   model: string;
@@ -12,7 +12,7 @@ type CatalogModel = { id: string };
 const MANAGED_MODEL_SEARCH_THRESHOLD = 8;
 
 export function localizedAiText(value: LocalizedText, locale: UiLocale) {
-  return value[locale];
+  return value[locale] || value.en;
 }
 
 export function filterManagedModelProfiles<T extends ManagedModelProfile>(
