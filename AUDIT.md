@@ -309,8 +309,10 @@ ulang hanya kalau TOSS ditinggalkan upstream.
 ---
 
 ## 6. Belum dikerjakan / pertanyaan terbuka
-1. ~~Uji runtime~~ selesai lewat API (§2.4). **Belum dicek manual di browser:** UI
-   editor, compile/preview Typst (berjalan di browser), dan sinkronisasi realtime dua tab.
+1. ~~Uji runtime~~ selesai lewat API (§2.4) dan manual di browser (13 Des 2026): login,
+   buat proyek, editor 3 panel, compile/preview Typst (daftar isi, heading bernomor,
+   rumus + referensi, tabel + caption, blok kode, `lang: "id"`), dan panel error
+   dengan lokasi baris + tombol Go. Sinkronisasi realtime dua tab belum diuji.
 2. ~~`cargo audit`, `cargo test`~~ selesai. Sisa: `scripts/ci-checks.sh` (test integrasi
    dengan DB), `npm test` web, dan pengukuran coverage.
 3. ~~Satu tenant Google Workspace?~~ Jawaban: kemungkinan besar **ya**, satu tenant.
