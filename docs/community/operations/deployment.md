@@ -235,7 +235,11 @@ production deployment must provide:
 
 - `DATABASE_URL`;
 - a high-entropy `SESSION_SECRET`;
-- `COOKIE_SECURE=true` behind HTTPS;
+- `COOKIE_SECURE=true` behind HTTPS (also switches authentication cookies to the
+  `__Host-` prefix; existing sessions must sign in again once);
+- the reverse proxy must forward the original `Host` header, because Core
+  rejects unsafe-method requests and WebSocket upgrades whose `Origin` differs
+  from `Host`;
 - `TOSS_CONFIG` if the in-image default is not used;
 - `TOSS_DEPLOYMENT_CONFIG` if `/app/config/deployment.toml` is not used;
 - persistent `DATA_DIR`/`GIT_STORAGE_PATH`;

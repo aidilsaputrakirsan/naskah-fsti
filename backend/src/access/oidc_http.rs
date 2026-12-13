@@ -12,7 +12,8 @@ use super::oidc_protocol::{
 };
 use super::oidc_state;
 use super::{
-    auth_cookie_secure, effective_auth_settings, issue_session_for_request, session_cookie,
+    auth_cookie, auth_cookie_name, auth_cookie_removal, effective_auth_settings,
+    issue_session_for_request, session_cookie,
 };
 use crate::app_state::AppState;
 use crate::audit::record_event;
@@ -21,7 +22,7 @@ use crate::protocol::ApiErrorCode;
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
-use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
+use axum_extra::extract::cookie::{Cookie, CookieJar};
 use rand::distr::{Alphanumeric, SampleString};
 use tracing::error;
 use uuid::Uuid;
@@ -208,7 +209,7 @@ async fn consume_callback_nonce(
     callback_state: &str,
 ) -> Result<String, ApiError> {
     let cookie_state = jar
-        .get("typst_oidc_state")
+        .get(&auth_cookie_name(OIDC_STATE_COOKIE))
         .map(|cookie| cookie.value())
         .unwrap_or_default();
     if callback_state.is_empty() || callback_state != cookie_state {
@@ -309,34 +310,27 @@ async fn issue_oidc_session(
     Ok(token)
 }
 
+const OIDC_STATE_COOKIE: &str = "typst_oidc_state";
+const OIDC_RETURN_TO_COOKIE: &str = "typst_oidc_return_to";
+
 fn oidc_state_cookie(state_token: String) -> Cookie<'static> {
-    Cookie::build(("typst_oidc_state", state_token))
-        .path("/")
-        .http_only(true)
-        .secure(auth_cookie_secure())
-        .same_site(SameSite::Lax)
-        .build()
+    auth_cookie(OIDC_STATE_COOKIE, state_token)
 }
 
 fn oidc_return_to_cookie(return_to: String) -> Cookie<'static> {
-    Cookie::build(("typst_oidc_return_to", return_to))
-        .path("/")
-        .http_only(true)
-        .secure(auth_cookie_secure())
-        .same_site(SameSite::Lax)
-        .build()
+    auth_cookie(OIDC_RETURN_TO_COOKIE, return_to)
 }
 
 fn callback_redirect(jar: CookieJar, session_token: String) -> Response {
     let return_to = jar
-        .get("typst_oidc_return_to")
+        .get(&auth_cookie_name(OIDC_RETURN_TO_COOKIE))
         .map(|cookie| cookie.value().to_string())
         .and_then(|value| safe_return_path(&value).map(str::to_string))
         .unwrap_or_else(|| "/".to_string());
     let session_cookie = session_cookie(session_token);
     let jar = jar
-        .remove(Cookie::from("typst_oidc_state"))
-        .remove(Cookie::from("typst_oidc_return_to"))
+        .remove(auth_cookie_removal(OIDC_STATE_COOKIE))
+        .remove(auth_cookie_removal(OIDC_RETURN_TO_COOKIE))
         .add(session_cookie);
     (jar, Redirect::to(&return_to)).into_response()
 }

@@ -1,3 +1,4 @@
+use super::session_http::{auth_cookie_name, SESSION_COOKIE};
 use super::session_persistence;
 use axum::http::{header, HeaderMap};
 use axum_extra::extract::cookie::CookieJar;
@@ -79,7 +80,7 @@ pub(crate) async fn request_user_id(
             return Ok(Some(user_id));
         }
     }
-    if let Some(token) = cookie_value(headers, "typst_session") {
+    if let Some(token) = cookie_value(headers, &auth_cookie_name(SESSION_COOKIE)) {
         if let Some(user_id) = session_user_id(db, &token).await? {
             return Ok(Some(user_id));
         }
@@ -105,7 +106,7 @@ pub(crate) async fn authenticated_user_id(
         return Ok(user_id);
     }
     if let Some(token) = jar
-        .get("typst_session")
+        .get(&auth_cookie_name(SESSION_COOKIE))
         .map(|cookie| cookie.value().to_string())
     {
         if let Some(user_id) = session_user_id(db, &token).await? {

@@ -69,7 +69,13 @@ counts as a login method independently of federated identities.
 
 ## Sessions and credential storage
 
-Application sessions use an HTTP-only cookie. Session, personal access, and
+Application sessions use an HTTP-only, `SameSite=Lax` cookie. With
+`COOKIE_SECURE=true` every authentication cookie (session and OIDC login state)
+carries the `__Host-` prefix, so a sibling subdomain on a shared parent domain
+cannot plant or overwrite it. Because `SameSite` treats sibling subdomains as
+same-site, Core also rejects unsafe-method requests and WebSocket upgrades whose
+`Origin` does not match the request `Host`; requests without `Origin` (Git
+clients, workers) are unaffected. Session, personal access, and
 named guest tokens are stored as 32-byte SHA-256 fingerprints; plaintext is
 not recoverable. Personal access token plaintext is returned once at creation.
 Project share links are intentionally recoverable and store one canonical token

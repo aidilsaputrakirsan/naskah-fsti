@@ -66,14 +66,14 @@ pub(crate) async fn auth_logout(
     jar: CookieJar,
 ) -> axum::response::Response {
     if let Some(token) = jar
-        .get("typst_session")
+        .get(&auth_cookie_name(SESSION_COOKIE))
         .map(|cookie| cookie.value().to_string())
     {
         if let Err(database_error) = session::revoke_session(&state.db, &token).await {
             tracing::error!(%database_error, "session revocation failed");
         }
     }
-    let jar = jar.remove(Cookie::from("typst_session"));
+    let jar = jar.remove(auth_cookie_removal(SESSION_COOKIE));
     (jar, StatusCode::NO_CONTENT).into_response()
 }
 
@@ -120,8 +120,26 @@ pub(crate) async fn issue_session_for_request(
     .await
 }
 
-pub(crate) fn session_cookie(token: String) -> Cookie<'static> {
-    Cookie::build(("typst_session", token))
+pub(crate) const SESSION_COOKIE: &str = "typst_session";
+
+/// Name of an authentication cookie. With `COOKIE_SECURE` the `__Host-` prefix makes
+/// browsers reject the cookie unless it is Secure, host-only and `Path=/`, so sibling
+/// subdomains on a shared parent domain cannot plant or overwrite it.
+pub(crate) fn auth_cookie_name(base: &str) -> String {
+    auth_cookie_name_for(base, auth_cookie_secure())
+}
+
+fn auth_cookie_name_for(base: &str, secure: bool) -> String {
+    if secure {
+        format!("__Host-{base}")
+    } else {
+        base.to_string()
+    }
+}
+
+/// An authentication cookie with the attributes every auth cookie shares.
+pub(crate) fn auth_cookie(base: &str, value: String) -> Cookie<'static> {
+    Cookie::build((auth_cookie_name(base), value))
         .path("/")
         .http_only(true)
         .secure(auth_cookie_secure())
@@ -129,8 +147,35 @@ pub(crate) fn session_cookie(token: String) -> Cookie<'static> {
         .build()
 }
 
+/// A cookie for `CookieJar::remove` that matches the attributes the cookie was set with;
+/// browsers ignore removals whose path (or, for `__Host-`, Secure flag) differs.
+pub(crate) fn auth_cookie_removal(base: &str) -> Cookie<'static> {
+    auth_cookie(base, String::new())
+}
+
+pub(crate) fn session_cookie(token: String) -> Cookie<'static> {
+    auth_cookie(SESSION_COOKIE, token)
+}
+
 pub(crate) fn auth_cookie_secure() -> bool {
     env::var("COOKIE_SECURE")
         .map(|value| value == "1" || value.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::auth_cookie_name_for;
+
+    #[test]
+    fn secure_auth_cookies_use_the_host_prefix() {
+        assert_eq!(
+            auth_cookie_name_for("typst_session", true),
+            "__Host-typst_session"
+        );
+        assert_eq!(
+            auth_cookie_name_for("typst_session", false),
+            "typst_session"
+        );
+    }
 }

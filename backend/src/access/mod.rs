@@ -107,8 +107,8 @@ pub(crate) use personal_token_http::{
 pub(crate) use personal_token_model::PersonalAccessTokenInfo;
 pub(crate) use principal::{authenticated_user_id, request_user_id, required_request_user_id};
 pub(crate) use session_http::{
-    auth_cookie_secure, auth_logout, auth_me, issue_session_for_request, session_cookie,
-    AuthMeResponse, SessionResponse,
+    auth_cookie, auth_cookie_name, auth_cookie_removal, auth_cookie_secure, auth_logout, auth_me,
+    issue_session_for_request, session_cookie, AuthMeResponse, SessionResponse, SESSION_COOKIE,
 };
 pub(crate) use sharing::revoke_project_temporary_sessions;
 pub(crate) use sharing_http::{

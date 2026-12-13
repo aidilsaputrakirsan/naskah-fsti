@@ -31,6 +31,7 @@ use tower_http::trace::TraceLayer;
 use tracing::{info, warn};
 
 mod ai_runtime;
+mod origin_fence;
 mod routes;
 mod runtime;
 mod web_build_manifest;
@@ -466,6 +467,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             protocol_compatibility::protocol_epoch_fence,
         ))
         .merge(ai_runtime::router(ai_runtime_assets))
+        .layer(middleware::from_fn(origin_fence::same_origin_fence))
         .layer(DefaultBodyLimit::max(max_request_body_bytes))
         .fallback_service(static_service)
         .layer(middleware::from_fn_with_state(

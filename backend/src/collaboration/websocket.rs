@@ -4,8 +4,8 @@ use super::updates::{PersistUpdateOutcome, PersistedUpdateAck};
 use super::yjs_state::validate_update;
 use super::CollaborationDocument;
 use crate::access::{
-    ensure_project_access, ensure_project_role, project_access_epoch, AccessNeed,
-    ProjectAuthorizationError,
+    auth_cookie_name, ensure_project_access, ensure_project_role, project_access_epoch, AccessNeed,
+    ProjectAuthorizationError, SESSION_COOKIE,
 };
 use crate::app_state::AppState;
 use crate::http_response::ApiError;
@@ -266,11 +266,15 @@ async fn authorize_project_ws_user(
         auth_headers.insert("x-user-id", value);
     }
     if let Some(session_token) = &query.session_token {
-        let value = HeaderValue::from_str(&format!("typst_session={}", session_token.trim()))
-            .map_err(|source| AuthorizeWebSocketError::InvalidCredentialHeader {
-                name: "session_token",
-                source,
-            })?;
+        let value = HeaderValue::from_str(&format!(
+            "{}={}",
+            auth_cookie_name(SESSION_COOKIE),
+            session_token.trim()
+        ))
+        .map_err(|source| AuthorizeWebSocketError::InvalidCredentialHeader {
+            name: "session_token",
+            source,
+        })?;
         auth_headers.insert("cookie", value);
     }
     if let Some(share_token) = &query.share_token {
