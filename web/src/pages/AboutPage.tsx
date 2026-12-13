@@ -3,6 +3,7 @@ import { UiPageHeading } from "@/components/ui";
 import type { Translator } from "@/lib/i18n";
 import {
   NASKAH_CREDIT_NAME,
+  NASKAH_LOGO_URL,
   NASKAH_SOURCE_CODE_URL,
   NASKAH_TYPST_URL,
   NASKAH_UPSTREAM_URL
@@ -23,6 +24,8 @@ export function AboutPage({ t, signedIn }: { t: Translator; signedIn: boolean })
   return (
     <section className="about-page app-page">
       <UiPageHeading icon={<Info size={24} />} title={t("about.title")} description={t("about.subtitle")} />
+
+      <img className="about-logo" src={NASKAH_LOGO_URL} alt={t("brand.name")} width={433} height={518} />
 
       <div className="about-institution">
         <img src={lambangItk} alt={t("about.itkLogoAlt")} width={56} height={56} />

@@ -5,6 +5,7 @@ import { ExperienceResourceLink } from "@/components/ExperienceResourceLink";
 import { UiButton } from "@/components/ui";
 import type { Experience } from "@/lib/api";
 import { localizedText } from "@/lib/experience";
+import { NASKAH_LOGO_URL } from "@/lib/naskah";
 import type { Translator, UiLocale } from "@/lib/i18n";
 
 const highlightIcons = [UsersRound, Eye, GitBranch];
@@ -26,6 +27,7 @@ export function HomePage({
     <section className="home-page">
       <div className="home-hero">
         <div className="home-hero-copy">
+          <img className="home-logo" src={NASKAH_LOGO_URL} alt={t("brand.name")} width={433} height={518} />
           <span className="home-eyebrow">{t("home.eyebrow")}</span>
           <h1>{localizedText(experience.landing.headline, locale)}</h1>
           <p>{localizedText(experience.landing.summary, locale)}</p>

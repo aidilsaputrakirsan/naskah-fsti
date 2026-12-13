@@ -1,6 +1,5 @@
 import { AuthForm } from "@/components/AuthForm";
-import { BrandMark } from "@/components/BrandMark";
-import { PRODUCT_ICON_URL } from "@/lib/naskah";
+import { NASKAH_LOGO_URL } from "@/lib/naskah";
 import "@/pages/sign-in.css";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { UiCard } from "@/components/ui";
@@ -84,14 +83,14 @@ export function SignInPage({
           className="auth-card"
           contentLayout="column gap:lg align:horizontal-stretch"
         >
-          <div className="auth-brand">
-            <BrandMark
-              className="auth-brand-mark"
-              iconSrc={PRODUCT_ICON_URL}
-              mark={config?.brand_mark?.trim() || "T"}
-              label={config?.site_name?.trim() || t("brand.name")}
+          <div className="auth-brand auth-brand--logo">
+            <img
+              className="auth-logo"
+              src={NASKAH_LOGO_URL}
+              alt={config?.site_name?.trim() || t("brand.name")}
+              width={433}
+              height={518}
             />
-            <strong>{config?.site_name?.trim() || t("brand.name")}</strong>
           </div>
           <div className="auth-heading">
             <h1>{t("auth.signIn")}</h1>

@@ -10,9 +10,10 @@
     },
     "name_managed": true,
     "brand_mark": "N",
-    "accent_color": "#1E7F5C",
+    "accent_color": "#1E7F4F",
     "accent_text_color": "#ffffff",
-    "favicon": "assets/favicon.svg",
+    "favicon": "assets/favicon.png",
+    "touch_icon": "assets/touch-icon.png",
     "indexing": false
   },
   "git": {

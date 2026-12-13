@@ -427,7 +427,8 @@ mod tests {
         assert_eq!(config.product.brand_mark, "N");
         assert!(!config.product.indexing);
         assert!(config.product.description.id.is_some());
-        assert_eq!(config.product.favicon.content_type, "image/svg+xml");
+        assert_eq!(config.product.favicon.content_type, "image/png");
+        assert!(config.product.touch_icon.is_some());
         // The FSTI server cannot run the native LaTeX worker.
         assert!(config.document_processing.allowed_operations.is_empty());
         assert!(config.supports_project_type(ProjectType::Latex));

@@ -83,3 +83,27 @@ html .file-icon {
 html .external-git-sync-flow {
   background: var(--toss-surface);
 }
+
+/* Naskah FSTI logo placements (mark + wordmark). */
+html .home-logo {
+  display: block;
+  width: auto;
+  height: 112px;
+  margin-bottom: var(--toss-space-lg);
+}
+
+html .auth-brand--logo {
+  justify-content: center;
+}
+
+html .auth-logo {
+  width: auto;
+  height: 104px;
+}
+
+html .about-logo {
+  display: block;
+  width: auto;
+  height: 120px;
+  margin-top: 24px;
+}
