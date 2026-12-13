@@ -197,6 +197,16 @@ fn bool_environment_override(name: &str) -> Option<bool> {
     env::var(name).ok().as_deref().and_then(parse_bool_override)
 }
 
+/// `AUTH_ANONYMOUS_MODE`, when set, wins over the Admin setting everywhere,
+/// including request authorization (not only the settings shown to clients).
+pub(crate) fn anonymous_mode_environment_override() -> Option<AnonymousMode> {
+    parse_anonymous_mode_override(env::var("AUTH_ANONYMOUS_MODE").ok().as_deref())
+}
+
+fn parse_anonymous_mode_override(value: Option<&str>) -> Option<AnonymousMode> {
+    value.and_then(|value| value.trim().parse::<AnonymousMode>().ok())
+}
+
 fn apply_environment_overrides(
     mut settings: AuthSettings,
     oidc: &OidcProviderDefaults,
@@ -210,10 +220,7 @@ fn apply_environment_overrides(
     if let Some(value) = bool_environment_override("AUTH_ALLOW_OIDC") {
         settings.allow_oidc = value;
     }
-    if let Some(value) = env::var("AUTH_ANONYMOUS_MODE")
-        .ok()
-        .and_then(|value| value.trim().parse::<AnonymousMode>().ok())
-    {
+    if let Some(value) = anonymous_mode_environment_override() {
         settings.anonymous_mode = value;
     }
     if let Some(value) = non_empty_setting(&oidc.issuer) {
@@ -239,6 +246,21 @@ mod tests {
     use super::{parse_bool_override, prepare_auth_settings_update, UpdateAuthSettingsCommand};
     use crate::access::AnonymousMode;
     use crate::distribution::DistributionConfig;
+
+    #[test]
+    fn anonymous_mode_override_parses_canonical_names_only() {
+        use super::parse_anonymous_mode_override;
+        assert_eq!(
+            parse_anonymous_mode_override(Some(" off ")),
+            Some(AnonymousMode::Off)
+        );
+        assert_eq!(
+            parse_anonymous_mode_override(Some("read_only")),
+            Some(AnonymousMode::ReadOnly)
+        );
+        assert_eq!(parse_anonymous_mode_override(Some("")), None);
+        assert_eq!(parse_anonymous_mode_override(None), None);
+    }
 
     #[test]
     fn boolean_environment_overrides_are_strict_and_case_insensitive() {

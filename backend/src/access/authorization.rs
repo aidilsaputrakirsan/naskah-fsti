@@ -162,6 +162,11 @@ pub(crate) struct ProjectAccessPrincipal {
 }
 
 async fn load_anonymous_mode(db: &PgPool) -> Result<AnonymousMode, ProjectAuthorizationError> {
+    // Naskah FSTI: the deployment override must also bind authorization, or a
+    // guest mode enabled in Admin would survive AUTH_ANONYMOUS_MODE=off.
+    if let Some(mode) = super::auth_settings::anonymous_mode_environment_override() {
+        return Ok(mode);
+    }
     auth_settings_persistence::anonymous_mode(db)
         .await
         .map_err(|source| ProjectAuthorizationStoreError {
