@@ -17,12 +17,12 @@ pub(crate) async fn list(
     project_id: Uuid,
 ) -> Result<Vec<TemplateOrganizationGrantRecord>, sqlx::Error> {
     let rows = sqlx::query(
-        "select grant.project_id, grant.organization_id,
+        "select template_grant.project_id, template_grant.organization_id,
                 organization.name as organization_name,
-                grant.granted_by, grant.granted_at
-         from project_template_organization_access grant
-         join organizations organization on organization.id = grant.organization_id
-         where grant.project_id = $1
+                template_grant.granted_by, template_grant.granted_at
+         from project_template_organization_access template_grant
+         join organizations organization on organization.id = template_grant.organization_id
+         where template_grant.project_id = $1
          order by organization.name asc",
     )
     .bind(project_id)
@@ -102,4 +102,27 @@ pub(crate) async fn delete_all(
         .execute(connection)
         .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::list;
+    use sqlx::PgPool;
+    use uuid::Uuid;
+
+    // Regression: the query used the reserved word `grant` as a table alias,
+    // so every call failed with a PostgreSQL syntax error (HTTP 503).
+    #[tokio::test]
+    async fn listing_template_organization_grants_is_valid_sql(
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let database_url =
+            std::env::var("TEST_DATABASE_URL").or_else(|_| std::env::var("DATABASE_URL"));
+        let Ok(database_url) = database_url else {
+            return Ok(());
+        };
+        let pool = PgPool::connect(&database_url).await?;
+        sqlx::migrate!("./migrations").run(&pool).await?;
+        assert!(list(&pool, Uuid::new_v4()).await?.is_empty());
+        Ok(())
+    }
 }

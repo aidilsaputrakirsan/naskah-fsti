@@ -83,6 +83,9 @@ fi
 echo "[ci:integration] run durable processing protocol checks"
 CORE_API_URL="$CORE_API_URL" node scripts/processing-protocol-smoke.mjs
 
+echo "[ci:integration] run cross-account authorization (IDOR) checks"
+CORE_API_URL="$CORE_API_URL" node scripts/idor-check.mjs
+
 echo "[ci:integration] run API-level collaboration and Git checks"
 CORE_API_URL="$CORE_API_URL" REALTIME_WS_URL="$REALTIME_URL" node web/scripts/realtime-multiuser-test.mjs
 CORE_API_URL="$CORE_API_URL" bash web/scripts/git-multiuser-test.sh
