@@ -2,10 +2,9 @@
 
 - Tanggal: 13 Desember 2026
 - Revisi yang diaudit: `aecacb6` (upstream `gzz2000/TOSS` main, commit terakhir 27 Sep 2026)
-- Metode: **statis** (baca kode + scan otomatis). Docker dan toolchain Rust belum
-  terpasang di mesin audit, jadi langkah "jalankan di localhost, login, buat proyek"
-  **belum dilakukan**. Kesimpulan di bawah bersifat sementara sampai uji runtime selesai
-  (lihat §6).
+- Metode: statis (baca kode + scan otomatis), lalu **runtime** di localhost
+  (Docker/Colima, `compose.build.yaml` tanpa MinIO): registrasi akun lokal, membuat
+  proyek Typst, uji IDOR otomatis, `cargo test`, `cargo audit`. Hasil runtime ada di §2.4.
 
 ---
 
@@ -107,6 +106,8 @@ epoch* sehingga koneksi lama diputus/di-reauthorize (`:719`). Update dipersist s
 | L2 | Rendah | Oracle keberadaan proyek (404 vs 403) | `workspace/project_copy.rs` |
 | L3 | Rendah | Tanpa PKCE di OIDC; nama tampilan Google jadi "OIDC User" | `access/oidc_protocol.rs` |
 | L4 | Rendah | `SESSION_SECRET` di `.env.example` tidak dipakai kode (menyesatkan) | `.env.example` |
+| L5 | Rendah–Sedang | WebSocket menerima `?session_token=` / `?share_token=` di query URL, sehingga token bisa tercatat di log akses proxy (Traefik Dokploy) | `collaboration/websocket.rs:268-280` |
+| O1 | Operasional | Image `minio/minio` dan `minio/mc` sudah tidak bisa ditarik dari Docker Hub, jadi `compose.build.yaml` default gagal | `compose.build.yaml` |
 
 ### 2.2 Detail
 
@@ -168,8 +169,8 @@ startup). L2 tidak berarti karena ID proyek UUIDv4. L3: tambahkan PKCE dan ambil
 - **IDOR:** scan otomatis pada semua handler HTTP yang menerima `project_id`
   (43 route `/v1/projects/{project_id}/…`, 60 handler). Semuanya memanggil facade
   otorisasi, baik langsung maupun lewat helper (`begin_project_job`, `load_project_copy_source`,
-  `project_thumbnail_is_readable`). Belum ada handler yang lolos tanpa cek. Ini masih
-  perlu dibuktikan dengan test IDOR runtime di Fase 4.
+  `project_thumbnail_is_readable`). Tidak ada handler yang lolos tanpa cek, dan ini
+  **sudah dibuktikan saat runtime** (§2.4).
 - WebSocket: cek izin sebelum upgrade, cek write per mutasi, dan reauthorize saat izin berubah.
 - Token sesi, PAT, dan guest disimpan sebagai hash SHA-256. Password memakai Argon2.
   Token OAuth provider dienkripsi.
@@ -187,13 +188,36 @@ startup). L2 tidak berarti karena ID proyek UUIDv4. L3: tambahkan PKCE dan ambil
   git. `.env.example` hanya berisi kredensial dev (`minioadmin`, `typst/typst`), yang
   wajib diganti di produksi.
 
+### 2.4 Hasil uji runtime (localhost, 13 Des 2026)
+Skenario: akun lokal sintetis **A** (pemilik), **B** (dosen lain), **ADMIN**
+(`BOOTSTRAP_ADMIN_EMAILS`, otomatis menjadi site admin), dan anonim. A membuat proyek
+Typst "Rahasia A" beserta dokumen, aset, dan revisi. Skrip lalu memanggil **setiap
+endpoint di `protocol/openapi.json` yang memuat `{project_id}`** (61 operasi) sebagai
+B, ADMIN, dan anonim, memakai ID asli milik A dan body minimal yang di-generate dari
+skema.
+
+| Uji | Hasil |
+|---|---|
+| 61 operasi REST sebagai B / ADMIN / anonim | **0 respons 2xx.** Umumnya 403 untuk B dan ADMIN, 401 untuk anonim. `builds` → 503 dan `exports/pptx` → 404 karena fiturnya mati (tidak ada data yang keluar). |
+| Daftar `/v1/projects` milik B dan ADMIN | proyek A **tidak muncul** |
+| Pemilik A membaca proyeknya sendiri (sanity) | 200 |
+| WebSocket `/v1/realtime/projects/{id}` dengan cookie B | 401 (A: 101) |
+| Git smart-HTTP `info/refs` dengan PAT milik B | 403 (PAT A: 200) |
+| **H1** upload aset `content_type: text/html` → `/raw` | **terkonfirmasi**: 200, `Content-Type: text/html`, tanpa `Content-Disposition` |
+| **M2** upgrade WebSocket dengan `Origin: https://mahasiswa-jahat.myst-tech.com` | **terkonfirmasi**: 101 Switching Protocols |
+| Pemakaian memori saat idle | Core ±64 MiB, PostgreSQL ±89 MiB, image Core 825 MB |
+
+Kesimpulan: otorisasi per proyek, termasuk admin, terbukti kuat saat runtime. Dua
+celah utama (H1, M2) benar-benar bisa dieksploitasi dan wajib diperbaiki sebelum pilot.
+Skrip uji ini akan dijadikan test integrasi permanen di Fase 4.
+
 ---
 
 ## 3. Kualitas kode
 
 | Aspek | Temuan |
 |---|---|
-| Test backend | 255 unit test Rust di dalam modul. Test DB/integrasi dijalankan lewat `scripts/ci-checks.sh` dengan PostgreSQL disposable. Coverage belum diukur (butuh toolchain). |
+| Test backend | `cargo test --locked`: **255 lulus, 0 gagal** (Rust 1.97, macOS arm64). Test DB/integrasi dijalankan lewat `scripts/ci-checks.sh` dengan PostgreSQL disposable (belum dijalankan). Coverage belum diukur. |
 | Test web | 110 file test (Vitest + Playwright e2e, termasuk e2e i18n dan release-resilience) |
 | CI | Workflow GitHub Actions lengkap (fmt, clippy `-D warnings`, test, build, cek kontrak) |
 | Dokumentasi | Sangat baik: `docs/community/` berisi arsitektur, 9 ADR, operasional, dan referensi API (OpenAPI di-generate) |
@@ -206,13 +230,14 @@ startup). L2 tidak berarti karena ID proyek UUIDv4. L3: tambahkan PKCE dan ambil
 yang tidak dipakai. Sisanya (`vite`, `vitest`, `postcss`, `undici`, `ws`, `nanoid`,
 `source-map-js`) adalah dependency build/dev. `protocol/` punya 3 high, semuanya tooling.
 
-**Cargo** (dicek lewat OSV.dev karena `cargo audit` belum terpasang). Ada advisory pada
+**Cargo** (`cargo audit` 0.23: **35 advisory di backend, 26 di workers**, ditambah 12
+peringatan unmaintained/yanked; `cargo update --dry-run` menaikkan 227 crate). Ada advisory pada
 `rustls 0.23.41`, `rustls-webpki`, `webpki-roots`, `h2`, `serde_json 1.0.150`, `url`,
 `tokio`, `zip 8.6.0`, `rsa` (Marvin, tanpa patch, kemungkinan masuk lewat `sqlx-mysql`
 yang tidak dipakai), `libsqlite3-sys`, `libz-sys`, `quinn-proto`, `cookie`, dan `lru`.
 Hampir semuanya patch-level dan selesai dengan `cargo update`. Advisory `zip` sebagian
-besar ada di `extract()`, yang tidak dipakai TOSS. Ulangi pengecekan dengan `cargo audit`
-setelah toolchain terpasang.
+besar ada di `extract()`, yang tidak dipakai TOSS. Crate unmaintained tanpa pengganti:
+`chrono`, `pin-utils`, `smallstr`.
 
 ---
 
@@ -238,7 +263,7 @@ setelah toolchain terpasang.
 
 ---
 
-## 5. Rekomendasi (sementara)
+## 5. Rekomendasi
 
 **TOSS layak dijadikan fondasi, dengan syarat.** Alasannya:
 
@@ -271,9 +296,10 @@ ulang hanya kalau TOSS ditinggalkan upstream.
 ---
 
 ## 6. Belum dikerjakan / pertanyaan terbuka
-1. **Uji runtime** (`docker compose up`, login, buat proyek Typst, coba IDOR dengan dua
-   akun). Ini butuh Docker di Mac.
-2. `cargo audit`, `cargo test`, dan pengukuran coverage. Ini butuh toolchain Rust 1.97.
+1. ~~Uji runtime~~ selesai lewat API (§2.4). **Belum dicek manual di browser:** UI
+   editor, compile/preview Typst (berjalan di browser), dan sinkronisasi realtime dua tab.
+2. ~~`cargo audit`, `cargo test`~~ selesai. Sisa: `scripts/ci-checks.sh` (test integrasi
+   dengan DB), `npm test` web, dan pengukuran coverage.
 3. ~~Satu tenant Google Workspace?~~ Jawaban: kemungkinan besar **ya**, satu tenant.
    Consent screen "Internal" bisa dipakai. Ini akan dikonfirmasi saat membuat OAuth
    Client di Fase 3. Allowlist akhiran domain tetap dicek di backend.

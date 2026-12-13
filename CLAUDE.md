@@ -42,7 +42,10 @@ Node 24 (`.nvmrc`, via mise).
   Secure, dan WebSocket/REST wajib cek `Origin`.
 
 ## Perintah
-- Dev: `cp .env.example .env && docker compose -f compose.build.yaml up --build` (app di localhost:8080)
+- Docker lokal: Colima (`colima start` / `colima stop`). Rust via rustup (Homebrew).
+- Dev: `cp .env.example .env && docker compose -f compose.build.yaml up --build` (app di localhost:8080).
+  Image MinIO sudah tidak ada di Docker Hub: kosongkan `S3_BUCKET` di `.env` dan
+  matikan service minio/minio-init (lihat AUDIT.md O1) sampai compose diperbaiki.
 - Test backend: `cd backend && cargo test --locked`
 - Lint backend: `cd backend && cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings`
 - Web: `cd web && npm run lint && npm test && npm run build`
