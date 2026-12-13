@@ -178,7 +178,7 @@ function ProjectRow({
   );
 }
 
-function formatRelativeTime(iso: string, locale: UiLocale) {
+export function formatRelativeTime(iso: string, locale: UiLocale) {
   const at = Date.parse(iso);
   if (!Number.isFinite(at)) return iso;
   const diffMs = Date.now() - at;
@@ -254,7 +254,7 @@ function normalizedProjectName(value: string) {
   return value.trim().toLowerCase();
 }
 
-function newProjectNameIssue(name: string, projects: Project[]): NewProjectNameIssue | null {
+export function newProjectNameIssue(name: string, projects: Project[]): NewProjectNameIssue | null {
   const normalizedName = normalizedProjectName(name);
   if (!normalizedName) return "required";
   return projects.some(

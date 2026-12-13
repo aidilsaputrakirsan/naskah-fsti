@@ -30,8 +30,8 @@ const HelpPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import("@/pages/ProfilePage").then((module) => ({ default: module.ProfilePage }))
 );
-const ProjectsPage = lazy(() =>
-  import("@/pages/ProjectsPage").then((module) => ({ default: module.ProjectsPage }))
+const NaskahProjectsPage = lazy(() =>
+  import("@/pages/NaskahProjectsPage").then((module) => ({ default: module.NaskahProjectsPage }))
 );
 const ShareWorkspacePage = lazy(() =>
   import("@/pages/ShareWorkspacePage").then((module) => ({
@@ -141,7 +141,7 @@ function AboutRoute() {
 function ProjectsRoute() {
   const context = useAppContext();
   return (
-    <ProjectsPage
+    <NaskahProjectsPage
       projects={context.projects}
       organizations={context.organizations}
       enabledProjectTypes={context.enabledProjectTypes}

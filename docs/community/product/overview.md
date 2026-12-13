@@ -64,6 +64,9 @@ doubles as the top-bar logo. Links live in `web/src/lib/naskah.ts`.
 Decorative upstream effects (accent edge lines, glows, gradients, tilted
 mockups) are flattened in `web/src/naskah-theme.css`, an override layer that
 leaves upstream stylesheets untouched.
+The `/projects` route renders `NaskahProjectsPage` (Overleaf-style sidebar with a
+"New project" menu and All / Yours / Shared / Archived filters, plus a compact
+project table); upstream `ProjectsPage` stays in the tree for merges.
 The workspace also offers a **LaTeX → Typst** auxiliary panel
 (`web/src/features/latexTypstHelp`) with a searchable equivalence table and
 copyable Typst snippets.

@@ -1,0 +1,308 @@
+/* Naskah FSTI project dashboard (Overleaf-style sidebar + table). */
+
+.naskah-dashboard {
+  width: min(1280px, 100%);
+  margin-inline: auto;
+  padding: 28px clamp(16px, 3vw, 32px) 40px;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.naskah-dashboard-sidebar {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.naskah-new-project-trigger {
+  --width: 100%;
+  --height: 38px;
+  --gap: 8px;
+  --font-size: var(--toss-font-size-body);
+}
+
+.naskah-new-project nve-menu-item svg {
+  margin-inline-end: 6px;
+  vertical-align: -2px;
+}
+
+.naskah-dashboard-filters {
+  display: grid;
+  gap: 2px;
+}
+
+.naskah-filter {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--toss-radius-control);
+  background: transparent;
+  color: var(--toss-text);
+  font: inherit;
+  font-size: var(--toss-font-size-label);
+  text-align: start;
+  cursor: pointer;
+}
+
+.naskah-filter svg {
+  color: var(--toss-text-muted);
+}
+
+.naskah-filter:hover {
+  background: var(--toss-surface-subtle);
+}
+
+.naskah-filter:focus-visible {
+  outline: 2px solid var(--toss-focus-color);
+  outline-offset: 1px;
+}
+
+.naskah-filter.active {
+  background: var(--toss-brand-subtle);
+  color: var(--toss-brand-ink);
+  font-weight: var(--toss-font-weight-semibold);
+}
+
+.naskah-filter.active svg {
+  color: var(--toss-brand-strong);
+}
+
+.naskah-filter-count {
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+  font-weight: var(--toss-font-weight-regular);
+}
+
+.naskah-dashboard-orgs {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.naskah-dashboard-section {
+  padding-inline: 10px;
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+  font-weight: var(--toss-font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.naskah-dashboard-org {
+  padding: 4px 10px;
+  color: var(--toss-text);
+  font-size: var(--toss-font-size-label);
+}
+
+.naskah-dashboard-main {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.naskah-dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.naskah-dashboard-header h1 {
+  margin: 0;
+  color: var(--toss-text-emphasis);
+  font-size: 1.5rem;
+  font-weight: var(--toss-font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.naskah-dashboard-search {
+  width: min(360px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--toss-text-muted);
+}
+
+.naskah-dashboard-search .ui-input {
+  flex: 1;
+}
+
+.naskah-projects-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: var(--toss-radius-card);
+  background: var(--toss-surface);
+  box-shadow: var(--toss-shadow-surface);
+  font-size: var(--toss-font-size-label);
+}
+
+.naskah-projects-table th {
+  padding: 10px 16px;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+  font-weight: var(--toss-font-weight-semibold);
+  text-align: start;
+}
+
+.naskah-projects-table td {
+  padding: 10px 16px;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+  color: var(--toss-text-muted);
+  vertical-align: middle;
+}
+
+.naskah-projects-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.naskah-projects-table tbody tr:hover td {
+  background: var(--toss-surface-subtle);
+}
+
+.naskah-col-title {
+  width: 55%;
+}
+
+.naskah-col-owner,
+.naskah-col-edited {
+  white-space: nowrap;
+}
+
+.naskah-col-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: end;
+}
+
+.naskah-project-link {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--toss-text-emphasis);
+  font: inherit;
+  font-size: var(--toss-font-size-body);
+  font-weight: var(--toss-font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+}
+
+.naskah-project-link:hover {
+  color: var(--toss-brand-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.naskah-project-link:focus-visible {
+  outline: 2px solid var(--toss-focus-color);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.naskah-type {
+  margin-inline-start: 10px;
+  padding: 1px 6px;
+  border: var(--toss-border-width) solid var(--toss-border);
+  border-radius: 4px;
+  color: var(--toss-text-muted);
+  font-size: 11px;
+  font-weight: var(--toss-font-weight-medium);
+  vertical-align: 1px;
+}
+
+.naskah-dashboard-empty {
+  padding: 48px 16px;
+  border: var(--toss-border-width) dashed var(--toss-border);
+  border-radius: var(--toss-radius-card);
+  background: var(--toss-surface);
+}
+
+.naskah-create-form {
+  display: grid;
+  gap: 12px;
+}
+
+.naskah-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Tablet and phone: filters become a horizontal row, rows become cards. */
+@media (max-width: 860px) {
+  .naskah-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 16px;
+  }
+
+  .naskah-dashboard-sidebar {
+    position: static;
+    gap: 12px;
+  }
+
+  .naskah-dashboard-filters {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .naskah-filter {
+    flex: 0 0 auto;
+    border: var(--toss-border-width) solid var(--toss-border-subtle);
+  }
+
+  .naskah-dashboard-orgs {
+    display: none;
+  }
+
+  .naskah-projects-table thead {
+    display: none;
+  }
+
+  .naskah-projects-table,
+  .naskah-projects-table tbody,
+  .naskah-projects-table tr,
+  .naskah-projects-table td {
+    display: block;
+    width: auto;
+  }
+
+  .naskah-projects-table tr {
+    position: relative;
+    padding: 12px 132px 12px 14px;
+    border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+  }
+
+  .naskah-projects-table td {
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .naskah-col-owner,
+  .naskah-col-edited {
+    display: inline-block !important;
+    margin-inline-end: 12px;
+    font-size: var(--toss-font-size-caption);
+  }
+
+  .naskah-projects-table td.naskah-col-actions {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+  }
+}

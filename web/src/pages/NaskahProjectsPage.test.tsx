@@ -1,0 +1,178 @@
+// @vitest-environment jsdom
+
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  PropsWithChildren,
+  ReactNode,
+  SelectHTMLAttributes
+} from "react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createProject, type Project } from "@/lib/api";
+import type { Translator } from "@/lib/i18n";
+import { NaskahProjectsPage, filterProjects } from "@/pages/NaskahProjectsPage";
+import { ApplicationRuntimeProvider } from "@/composition/applicationRuntime";
+import { coreProjectCatalog } from "@/projects/coreProjectCatalog";
+import { createTestApplicationRuntime } from "@/testSupport/applicationRuntime";
+
+vi.mock("@/lib/api", () => ({
+  copyProject: vi.fn(),
+  getProcessingCapabilities: vi.fn(),
+  createProject: vi.fn(),
+  listProjects: vi.fn(),
+  projectThumbnailUrl: vi.fn(),
+  renameProject: vi.fn(),
+  setProjectArchived: vi.fn(),
+  uploadProjectThumbnail: vi.fn()
+}));
+
+vi.mock("@/components/ui", () => ({
+  UiBadge: ({ children }: PropsWithChildren) => <span>{children}</span>,
+  UiButton: ({
+    children,
+    variant: _variant,
+    ...props
+  }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string }) => <button {...props}>{children}</button>,
+  UiDialog: ({ open, title, children, actions }: PropsWithChildren<{ open: boolean; title?: ReactNode; actions?: ReactNode }>) =>
+    open ? (
+      <div role="dialog">
+        <h2>{title}</h2>
+        {children}
+        {actions}
+      </div>
+    ) : null,
+  UiEmptyState: ({ description }: { description?: ReactNode }) => <div>{description}</div>,
+  UiIconButton: ({
+    children,
+    tooltip: _tooltip,
+    label,
+    ...props
+  }: ButtonHTMLAttributes<HTMLButtonElement> & { tooltip: string; label: string }) => (
+    <button {...props} aria-label={label}>{children}</button>
+  ),
+  UiInput: ({
+    label,
+    error,
+    ...props
+  }: InputHTMLAttributes<HTMLInputElement> & { label?: ReactNode; error?: ReactNode }) => (
+    <label>
+      {label}
+      <input {...props} />
+      {error && <span role="alert">{error}</span>}
+    </label>
+  ),
+  UiSelect: ({ label, children, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label?: ReactNode }) => (
+    <label>
+      {label}
+      <select {...props}>{children}</select>
+    </label>
+  )
+}));
+
+vi.mock("@/pages/projects/ExternalGitImportDialog", () => ({ ExternalGitImportDialog: () => null }));
+
+const t: Translator = (key) => key;
+
+function project(overrides: Partial<Project>): Project {
+  return {
+    archived: false,
+    archived_at: null,
+    can_read: true,
+    created_at: "2026-07-13T00:00:00Z",
+    has_thumbnail: false,
+    id: "p",
+    is_template: false,
+    last_edited_at: "2026-07-13T00:00:00Z",
+    latex_engine: null,
+    my_role: "Owner",
+    name: "p",
+    owner_display_name: "dosen.satu",
+    owner_user_id: "u1",
+    project_type: "typst",
+    ...overrides
+  };
+}
+
+const projects = [
+  project({ id: "a", name: "Laporan Hibah", last_edited_at: "2026-07-14T00:00:00Z" }),
+  project({ id: "b", name: "Modul Ajar", my_role: "ReadWrite", owner_display_name: "dosen.dua" }),
+  project({ id: "c", name: "Catatan Lama", archived: true }),
+  project({ id: "d", name: "Template Prodi", is_template: true })
+];
+
+function renderPage(list: Project[] = projects) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ApplicationRuntimeProvider runtime={createTestApplicationRuntime({ projects: coreProjectCatalog })}>
+        <MemoryRouter>
+          <NaskahProjectsPage
+            projects={list}
+            organizations={[]}
+            enabledProjectTypes={["typst", "latex"]}
+            externalGitProviders={[]}
+            refreshProjects={vi.fn().mockResolvedValue(undefined)}
+            locale="en"
+            t={t}
+          />
+        </MemoryRouter>
+      </ApplicationRuntimeProvider>
+    </QueryClientProvider>
+  );
+}
+
+afterEach(() => vi.clearAllMocks());
+
+describe("filterProjects", () => {
+  it("separates own, shared, and archived projects and hides templates", () => {
+    expect(filterProjects(projects, "all", "").map((p) => p.id)).toEqual(["a", "b"]);
+    expect(filterProjects(projects, "mine", "").map((p) => p.id)).toEqual(["a"]);
+    expect(filterProjects(projects, "shared", "").map((p) => p.id)).toEqual(["b"]);
+    expect(filterProjects(projects, "archived", "").map((p) => p.id)).toEqual(["c"]);
+  });
+
+  it("searches by project name and owner", () => {
+    expect(filterProjects(projects, "all", "hibah").map((p) => p.id)).toEqual(["a"]);
+    expect(filterProjects(projects, "all", "DOSEN.DUA").map((p) => p.id)).toEqual(["b"]);
+  });
+});
+
+describe("NaskahProjectsPage", () => {
+  it("lists projects in a table and switches filters from the sidebar", () => {
+    renderPage();
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("button", { name: "Laporan Hibah" })).toBeTruthy();
+    expect(within(table).getByText("projects.ownerYou")).toBeTruthy();
+    expect(within(table).getByText("dosen.dua")).toBeTruthy();
+    expect(within(table).queryByText("Template Prodi")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /projects\.archived/ }));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("projects.archived");
+    expect(within(screen.getByRole("table")).getByText("Catatan Lama")).toBeTruthy();
+  });
+
+  it("validates the name in the new-project dialog before creating", () => {
+    renderPage();
+    fireEvent.click(screen.getByText("projects.newTypst"));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "projects.createAction" }));
+    expect(createProject).not.toHaveBeenCalled();
+    expect(within(dialog).getByRole("alert").textContent).toBe("projects.nameRequired");
+
+    fireEvent.change(within(dialog).getByPlaceholderText("projects.namePlaceholder"), {
+      target: { value: " LAPORAN HIBAH " }
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "projects.createAction" }));
+    expect(createProject).not.toHaveBeenCalled();
+    expect(within(dialog).getByRole("alert").textContent).toBe("projects.nameDuplicate");
+  });
+
+  it("offers a LaTeX engine choice only for LaTeX projects", () => {
+    renderPage();
+    fireEvent.click(screen.getByText("projects.newLatex"));
+    expect(within(screen.getByRole("dialog")).getByText("settings.latexEngine")).toBeTruthy();
+  });
+});

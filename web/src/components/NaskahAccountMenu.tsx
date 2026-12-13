@@ -36,7 +36,7 @@ export function NaskahAccountMenu({
   t: Translator;
 }) {
   const navigate = useNavigate();
-  const close = () => document.getElementById(MENU_ID)?.hidePopover();
+  const close = () => document.getElementById(MENU_ID)?.hidePopover?.();
   const go = (to: string) => {
     close();
     navigate(to);

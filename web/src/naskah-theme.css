@@ -48,6 +48,13 @@ html nve-button {
   --border-radius: var(--toss-radius-control);
 }
 
+/* Sentence case everywhere: nve capitalizes every word by default, which reads
+   oddly in Indonesian ("Proyek Typst Kosong"). */
+html nve-button,
+html nve-menu-item {
+  --text-transform: none;
+}
+
 /* Text fields and selects: white with a visible border (clearer, more standard
    than filled gray fields). */
 html nve-input,
