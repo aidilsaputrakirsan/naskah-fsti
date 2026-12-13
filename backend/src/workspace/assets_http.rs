@@ -159,12 +159,62 @@ pub(crate) async fn get_project_asset_raw(
         project_assets::load_project_asset(&state.db, state.storage.as_ref(), project_id, asset_id)
             .await?;
     let mut response = axum::http::Response::new(Body::from(loaded.bytes));
-    response.headers_mut().insert(
-        header::CONTENT_TYPE,
-        header::HeaderValue::from_str(&loaded.asset.content_type)
-            .unwrap_or_else(|_| header::HeaderValue::from_static("application/octet-stream")),
-    );
+    apply_raw_asset_headers(response.headers_mut(), &loaded.asset.content_type);
     Ok(response)
+}
+
+/// Uploaded assets are attacker-controllable bytes with a client-declared type, served
+/// from the application origin. Only passive types keep their declared type; everything
+/// else (HTML, JavaScript, XML, ...) becomes a download, and a sandboxing CSP blocks script
+/// execution even when a passive type such as SVG is opened directly.
+const RAW_ASSET_CSP: &str =
+    "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self' data:";
+
+fn served_raw_asset_content_type(declared: &str) -> Option<&'static str> {
+    let essence = declared
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    Some(match essence.as_str() {
+        "image/png" => "image/png",
+        "image/jpeg" | "image/jpg" => "image/jpeg",
+        "image/gif" => "image/gif",
+        "image/webp" => "image/webp",
+        "image/avif" => "image/avif",
+        "image/bmp" => "image/bmp",
+        "image/svg+xml" => "image/svg+xml",
+        "application/pdf" => "application/pdf",
+        "font/ttf" => "font/ttf",
+        "font/otf" => "font/otf",
+        "font/woff" => "font/woff",
+        "font/woff2" => "font/woff2",
+        "text/plain" => "text/plain; charset=utf-8",
+        _ => return None,
+    })
+}
+
+fn apply_raw_asset_headers(headers: &mut header::HeaderMap, declared_content_type: &str) {
+    let content_type = served_raw_asset_content_type(declared_content_type);
+    headers.insert(
+        header::CONTENT_TYPE,
+        header::HeaderValue::from_static(content_type.unwrap_or("application/octet-stream")),
+    );
+    if content_type.is_none() {
+        headers.insert(
+            header::CONTENT_DISPOSITION,
+            header::HeaderValue::from_static("attachment"),
+        );
+    }
+    headers.insert(
+        header::CONTENT_SECURITY_POLICY,
+        header::HeaderValue::from_static(RAW_ASSET_CSP),
+    );
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        header::HeaderValue::from_static("nosniff"),
+    );
 }
 
 impl From<ProjectAssetQueryError> for ApiError {
@@ -227,5 +277,69 @@ mod tests {
 
         assert_eq!(error.status(), StatusCode::NOT_FOUND);
         assert_eq!(error.code(), ApiErrorCode::ProjectAssetNotFound);
+    }
+
+    fn raw_header(declared: &str, name: header::HeaderName) -> Option<String> {
+        let mut headers = header::HeaderMap::new();
+        apply_raw_asset_headers(&mut headers, declared);
+        headers
+            .get(name)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_string)
+    }
+
+    fn has_sandbox_csp(declared: &str) -> bool {
+        raw_header(declared, header::CONTENT_SECURITY_POLICY)
+            .is_some_and(|csp| csp.starts_with("sandbox;"))
+    }
+
+    #[test]
+    fn active_content_types_are_served_as_sandboxed_downloads() {
+        for declared in [
+            "text/html",
+            "TEXT/HTML; charset=utf-8",
+            "text/javascript",
+            "application/javascript",
+            "application/xhtml+xml",
+            "text/xml",
+            "",
+            "not a mime",
+        ] {
+            assert_eq!(
+                raw_header(declared, header::CONTENT_TYPE).as_deref(),
+                Some("application/octet-stream"),
+                "{declared}"
+            );
+            assert_eq!(
+                raw_header(declared, header::CONTENT_DISPOSITION).as_deref(),
+                Some("attachment"),
+                "{declared}"
+            );
+            assert!(has_sandbox_csp(declared), "{declared}");
+            assert_eq!(
+                raw_header(declared, header::X_CONTENT_TYPE_OPTIONS).as_deref(),
+                Some("nosniff")
+            );
+        }
+    }
+
+    #[test]
+    fn passive_content_types_keep_their_type_inline_but_sandboxed() {
+        for (declared, served) in [
+            ("image/png", "image/png"),
+            ("image/jpg", "image/jpeg"),
+            ("image/svg+xml", "image/svg+xml"),
+            ("application/pdf", "application/pdf"),
+            ("font/woff2", "font/woff2"),
+            ("text/plain", "text/plain; charset=utf-8"),
+        ] {
+            assert_eq!(
+                raw_header(declared, header::CONTENT_TYPE).as_deref(),
+                Some(served),
+                "{declared}"
+            );
+            assert_eq!(raw_header(declared, header::CONTENT_DISPOSITION), None);
+            assert!(has_sandbox_csp(declared), "{declared}");
+        }
     }
 }
