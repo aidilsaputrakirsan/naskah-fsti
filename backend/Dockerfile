@@ -6,6 +6,10 @@ FROM node-runtime AS distribution-community
 RUN mkdir -p /bundle/distributions/community /bundle/builtin/typst
 COPY distributions/community /bundle/distributions/community
 
+FROM node-runtime AS distribution-naskah-fsti
+RUN mkdir -p /bundle/distributions/naskah-fsti /bundle/builtin/typst
+COPY distributions/naskah-fsti /bundle/distributions/naskah-fsti
+
 FROM distribution-${TOSS_DISTRIBUTION} AS selected-distribution
 RUN chmod -R a=rX /bundle
 

@@ -417,6 +417,41 @@ mod tests {
     }
 
     #[test]
+    fn loads_naskah_fsti_distribution() -> Result<(), Box<dyn Error>> {
+        let config =
+            DistributionConfig::load(&repository_path("distributions/naskah-fsti/toss.json"))?;
+        assert_eq!(config.id, "naskah-fsti");
+        assert_eq!(config.product.name, "Naskah FSTI ITK");
+        assert_eq!(config.product.brand_mark, "N");
+        assert!(!config.product.indexing);
+        assert!(config.product.description.id.is_some());
+        assert_eq!(config.product.favicon.content_type, "image/svg+xml");
+        // The FSTI server cannot run the native LaTeX worker.
+        assert!(config.document_processing.allowed_operations.is_empty());
+        assert!(config.supports_project_type(ProjectType::Latex));
+        assert!(config
+            .starter_content(ProjectType::Typst)
+            .is_some_and(|template| template.contains("Naskah FSTI ITK")));
+        assert!(config
+            .builtin_templates
+            .iter()
+            .all(|template| template.name.id.is_some() && template.description.id.is_some()));
+        assert!(config.experience.landing.headline.id.is_some());
+        let topics = &config.experience.help_topics;
+        assert!(topics.len() >= 6);
+        assert!(topics.iter().all(|topic| topic.title.id.is_some()));
+        assert!(topics
+            .iter()
+            .filter(|topic| topic.id != "ai-assistant")
+            .all(|topic| topic
+                .content
+                .id
+                .as_deref()
+                .is_some_and(|text| !text.is_empty())));
+        Ok(())
+    }
+
+    #[test]
     fn checkpoint_branch_prefix_owns_git_branch_generation(
     ) -> Result<(), InvalidCheckpointBranchPrefix> {
         let prefix = CheckpointBranchPrefix::parse("  workspace/  ")?;

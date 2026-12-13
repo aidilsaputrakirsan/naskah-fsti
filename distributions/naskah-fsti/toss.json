@@ -1,0 +1,395 @@
+{
+  "schema": 6,
+  "id": "naskah-fsti",
+  "product": {
+    "name": "Naskah FSTI ITK",
+    "description": {
+      "en": "A self-hosted collaborative Typst writing workspace for FSTI ITK lecturers.",
+      "zh-CN": "面向 FSTI ITK 教师的可自托管 Typst 协作写作空间。",
+      "id": "Ruang kerja penulisan Typst kolaboratif yang di-host sendiri untuk dosen FSTI ITK."
+    },
+    "name_managed": false,
+    "brand_mark": "N",
+    "accent_color": "#1E7F5C",
+    "accent_text_color": "#ffffff",
+    "favicon": "assets/favicon.svg",
+    "indexing": false
+  },
+  "git": {
+    "checkpoint_branch_prefix": "naskah/",
+    "fallback_owner_name": "Pengguna Naskah FSTI",
+    "fallback_email_domain": "naskah.local"
+  },
+  "project_types": {
+    "typst": {
+      "starter_template": "templates/main.typ"
+    },
+    "latex": {
+      "starter_template": "templates/main.tex"
+    }
+  },
+  "frontend_features": {
+    "included": [
+      "ai_assistant"
+    ],
+    "default_enabled": []
+  },
+  "ai_assistant": {
+    "connection_policy": {
+      "kind": "user_defined"
+    }
+  },
+  "document_processing": {
+    "allowed_operations": []
+  },
+  "typst": {
+    "builtin_dir": "typst"
+  },
+  "template_gallery": {
+    "builtins": [
+      {
+        "id": "blank-document",
+        "name": {
+          "en": "Blank document",
+          "zh-CN": "空白文档",
+          "id": "Dokumen kosong"
+        },
+        "description": {
+          "en": "A clean Typst document for notes and short-form writing.",
+          "zh-CN": "适合笔记和短篇写作的简洁 Typst 文档。",
+          "id": "Dokumen Typst bersih untuk catatan dan tulisan singkat."
+        },
+        "category": "document",
+        "tags": [
+          "blank",
+          "document"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/blank-document",
+        "thumbnail": "templates/gallery-thumbnails/blank-document.svg",
+        "featured": true
+      },
+      {
+        "id": "structured-report",
+        "name": {
+          "en": "Structured report",
+          "zh-CN": "结构化报告",
+          "id": "Laporan terstruktur"
+        },
+        "description": {
+          "en": "A polished report with title, outline, sections, figures, and references.",
+          "zh-CN": "包含标题、目录、章节、图表和参考文献的报告模板。",
+          "id": "Laporan rapi dengan judul, daftar isi, bab, gambar, dan daftar pustaka."
+        },
+        "category": "report",
+        "tags": [
+          "report",
+          "document"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/structured-report",
+        "thumbnail": "templates/gallery-thumbnails/structured-report.svg",
+        "featured": true,
+        "accent_color": "#5b6ee1"
+      },
+      {
+        "id": "simple-presentation",
+        "name": {
+          "en": "Simple presentation",
+          "zh-CN": "简洁演示文稿",
+          "id": "Presentasi sederhana"
+        },
+        "description": {
+          "en": "A lightweight 16:9 slide deck built with standard Typst.",
+          "zh-CN": "使用标准 Typst 构建的轻量 16:9 幻灯片。",
+          "id": "Slide 16:9 ringan yang dibuat dengan Typst standar."
+        },
+        "category": "presentation",
+        "tags": [
+          "slides",
+          "presentation"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/simple-presentation",
+        "thumbnail": "templates/gallery-thumbnails/simple-presentation.svg",
+        "featured": true,
+        "accent_color": "#008f7a"
+      },
+      {
+        "id": "latex-article",
+        "name": {
+          "en": "LaTeX article",
+          "zh-CN": "LaTeX 文章",
+          "id": "Artikel LaTeX"
+        },
+        "description": {
+          "en": "A traditional LaTeX article project with in-browser preview.",
+          "zh-CN": "带浏览器内预览的传统 LaTeX 文章项目。",
+          "id": "Proyek artikel LaTeX tradisional dengan pratinjau di browser."
+        },
+        "category": "article",
+        "tags": [
+          "latex",
+          "article"
+        ],
+        "project_type": "latex",
+        "entry_file": "main.tex",
+        "source_dir": "templates/gallery/latex-article",
+        "thumbnail": "templates/gallery-thumbnails/latex-article.svg",
+        "featured": false,
+        "accent_color": "#7a5c43"
+      }
+    ]
+  },
+  "experience": {
+    "landing": {
+      "headline": {
+        "en": "Write together. Preview instantly.",
+        "zh-CN": "共同写作，即时预览。",
+        "id": "Menulis bersama. Pratinjau seketika."
+      },
+      "summary": {
+        "en": "Write papers, reports, and teaching materials in Typst right in the browser, with colleagues in real time. Projects stay private unless you share them.",
+        "zh-CN": "在浏览器中用 Typst 与同事实时撰写论文、报告和教学材料。项目默认私有，除非你主动共享。",
+        "id": "Tulis makalah, laporan, dan bahan ajar dengan Typst langsung di browser bersama rekan secara real time. Proyek tetap privat kecuali Anda membagikannya."
+      },
+      "highlights": [
+        {
+          "title": {
+            "en": "Collaborate live",
+            "zh-CN": "实时协作",
+            "id": "Kolaborasi langsung"
+          },
+          "description": {
+            "en": "Edit together with presence, cursors, and access you control.",
+            "zh-CN": "通过在线状态、协作光标和你可控的访问权限共同编辑。",
+            "id": "Edit bersama dengan indikator kehadiran, kursor, dan akses yang Anda atur sendiri."
+          }
+        },
+        {
+          "title": {
+            "en": "Preview as you type",
+            "zh-CN": "输入即预览",
+            "id": "Pratinjau saat mengetik"
+          },
+          "description": {
+            "en": "Typst compiles in your browser, so the preview follows every keystroke.",
+            "zh-CN": "Typst 在浏览器中编译，预览随输入实时更新。",
+            "id": "Typst dikompilasi di browser Anda, sehingga pratinjau mengikuti setiap ketikan."
+          }
+        },
+        {
+          "title": {
+            "en": "Private by default",
+            "zh-CN": "默认私有",
+            "id": "Privat secara default"
+          },
+          "description": {
+            "en": "Only you and the people you invite can open a project. Download it or connect Git anytime.",
+            "zh-CN": "只有你和受邀者能打开项目。可随时下载或连接 Git。",
+            "id": "Hanya Anda dan orang yang Anda undang yang bisa membuka proyek. Unduh atau hubungkan Git kapan saja."
+          }
+        }
+      ]
+    },
+    "resources": [
+      {
+        "id": "typst-docs",
+        "kind": "documentation",
+        "label": {
+          "en": "Typst documentation",
+          "zh-CN": "Typst 官方文档",
+          "id": "Dokumentasi Typst"
+        },
+        "description": {
+          "en": "Tutorials, guides, and the complete language reference.",
+          "zh-CN": "教程、指南与完整语言参考。",
+          "id": "Tutorial, panduan, dan referensi bahasa lengkap."
+        },
+        "url": "https://typst.app/docs/",
+        "visibility": "public"
+      },
+      {
+        "id": "typst-universe",
+        "kind": "packages",
+        "label": {
+          "en": "Typst Universe",
+          "zh-CN": "Typst Universe",
+          "id": "Typst Universe"
+        },
+        "description": {
+          "en": "Browse community packages and templates.",
+          "zh-CN": "浏览社区包与模板。",
+          "id": "Jelajahi paket dan template dari komunitas."
+        },
+        "url": "https://typst.app/universe/",
+        "visibility": "public"
+      },
+      {
+        "id": "typst-github",
+        "kind": "repository",
+        "label": {
+          "en": "Typst on GitHub",
+          "zh-CN": "Typst GitHub 仓库",
+          "id": "Typst di GitHub"
+        },
+        "description": {
+          "en": "Compiler source, releases, and issue tracker.",
+          "zh-CN": "编译器源码、版本发布与问题跟踪。",
+          "id": "Kode sumber kompiler, rilis, dan pelacak isu."
+        },
+        "url": "https://github.com/typst/typst",
+        "visibility": "public"
+      }
+    ],
+    "help": {
+      "topics": [
+        {
+          "id": "getting-started",
+          "title": {
+            "en": "Getting started",
+            "zh-CN": "快速开始",
+            "id": "Mulai menggunakan"
+          },
+          "summary": {
+            "en": "Create a project, choose a template, and understand how work is saved.",
+            "zh-CN": "创建项目、选择模板，并了解内容如何保存。",
+            "id": "Buat proyek, pilih template, dan pahami cara pekerjaan disimpan."
+          },
+          "sources": {
+            "en": "help/en/getting-started.md",
+            "zh-CN": "help/zh-CN/getting-started.md",
+            "id": "help/id/getting-started.md"
+          },
+          "visibility": "public"
+        },
+        {
+          "id": "editing-preview",
+          "title": {
+            "en": "Editing and preview",
+            "zh-CN": "编辑与预览",
+            "id": "Mengedit dan pratinjau"
+          },
+          "summary": {
+            "en": "Use the editor, live preview, files, diagnostics, and export controls.",
+            "zh-CN": "使用编辑器、实时预览、文件、诊断与导出功能。",
+            "id": "Gunakan editor, pratinjau langsung, berkas, diagnostik, dan ekspor."
+          },
+          "sources": {
+            "en": "help/en/editing-preview.md",
+            "zh-CN": "help/zh-CN/editing-preview.md",
+            "id": "help/id/editing-preview.md"
+          },
+          "visibility": "public"
+        },
+        {
+          "id": "collaboration-backup",
+          "title": {
+            "en": "Collaboration and backup",
+            "zh-CN": "协作与备份",
+            "id": "Kolaborasi dan cadangan"
+          },
+          "summary": {
+            "en": "Share projects safely and keep durable copies outside the platform.",
+            "zh-CN": "安全共享项目，并在平台之外保留长期副本。",
+            "id": "Bagikan proyek dengan aman dan simpan salinan di luar platform."
+          },
+          "sources": {
+            "en": "help/en/collaboration-backup.md",
+            "zh-CN": "help/zh-CN/collaboration-backup.md",
+            "id": "help/id/collaboration-backup.md"
+          },
+          "visibility": "authenticated"
+        },
+        {
+          "id": "ai-assistant",
+          "title": {
+            "en": "Browser AI assistant",
+            "zh-CN": "浏览器 AI 助手",
+            "id": "Asisten AI di browser"
+          },
+          "summary": {
+            "en": "Configure browser-only AI, manage project conversations, understand credential isolation, and diagnose CORS requirements.",
+            "zh-CN": "配置纯浏览器 AI、管理项目对话、了解凭据隔离方式，并排查 CORS 要求。",
+            "id": "Atur AI khusus browser, kelola percakapan proyek, pahami isolasi kredensial, dan diagnosis kebutuhan CORS."
+          },
+          "sources": {
+            "en": "help/en/ai-assistant.md",
+            "zh-CN": "help/zh-CN/ai-assistant.md"
+          },
+          "visibility": "authenticated",
+          "availability": {
+            "frontend_features": [
+              "ai_assistant"
+            ]
+          }
+        },
+        {
+          "id": "packages",
+          "title": {
+            "en": "Packages and assets",
+            "zh-CN": "包与附件",
+            "id": "Paket dan aset"
+          },
+          "summary": {
+            "en": "Import Typst Universe packages and organize project assets.",
+            "zh-CN": "导入 Typst Universe 包并组织项目附件。",
+            "id": "Impor paket Typst Universe dan atur aset proyek."
+          },
+          "sources": {
+            "en": "help/en/packages.md",
+            "zh-CN": "help/zh-CN/packages.md",
+            "id": "help/id/packages.md"
+          },
+          "visibility": "public"
+        },
+        {
+          "id": "keyboard-shortcuts",
+          "title": {
+            "en": "Keyboard shortcuts",
+            "zh-CN": "键盘快捷键",
+            "id": "Pintasan keyboard"
+          },
+          "summary": {
+            "en": "Move quickly through the editor with platform-aware shortcuts.",
+            "zh-CN": "使用适配操作系统的快捷键高效编辑。",
+            "id": "Bergerak cepat di editor dengan pintasan sesuai sistem operasi."
+          },
+          "sources": {
+            "en": "help/en/keyboard-shortcuts.md",
+            "zh-CN": "help/zh-CN/keyboard-shortcuts.md",
+            "id": "help/id/keyboard-shortcuts.md"
+          },
+          "visibility": "public"
+        },
+        {
+          "id": "latex",
+          "title": {
+            "en": "LaTeX projects",
+            "zh-CN": "LaTeX 项目",
+            "id": "Proyek LaTeX"
+          },
+          "summary": {
+            "en": "Understand in-browser LaTeX preview, packages, and compatibility limits.",
+            "zh-CN": "了解浏览器内 LaTeX 预览、宏包与兼容性限制。",
+            "id": "Pahami pratinjau LaTeX di browser, paket, dan batas kompatibilitas."
+          },
+          "sources": {
+            "en": "help/en/latex.md",
+            "zh-CN": "help/zh-CN/latex.md",
+            "id": "help/id/latex.md"
+          },
+          "visibility": "public",
+          "availability": {
+            "project_types": [
+              "latex"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

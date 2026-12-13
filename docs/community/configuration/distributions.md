@@ -201,6 +201,16 @@ docker build -f backend/Dockerfile \
 A downstream image supplies its own distribution directory and passes its
 stable distribution ID to the same build argument.
 
+This fork ships the `naskah-fsti` distribution (Naskah FSTI ITK branding,
+Indonesian landing and Help, no native LaTeX worker) and selects it in
+`.env.example`:
+
+```bash
+docker build -f backend/Dockerfile \
+  --build-arg TOSS_DISTRIBUTION=naskah-fsti \
+  -t naskah-fsti:local .
+```
+
 ## Related
 
 - [Configuration index](./README.md)
