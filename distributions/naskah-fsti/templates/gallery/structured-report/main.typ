@@ -2,7 +2,7 @@
   title: "Structured Report",
   author: "Your team",
 )
-#set page(paper: "us-letter", margin: (x: 1in, y: 0.85in))
+#set page(paper: "a4", margin: (x: 2.5cm, y: 2.2cm))
 #set text(size: 10.5pt)
 #set heading(numbering: "1.")
 
