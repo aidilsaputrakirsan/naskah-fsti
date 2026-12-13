@@ -100,6 +100,40 @@ mod tests {
         Ok(())
     }
 
+    /// Naskah FSTI: tracked changes keep their suggestions in a map next to
+    /// the "main" text. Compaction must carry that map along, and the text
+    /// projection must keep reading only "main".
+    #[test]
+    fn compaction_keeps_other_shared_types() -> Result<(), Box<dyn std::error::Error>> {
+        use yrs::{Map, ReadTxn as _};
+
+        let client = Doc::with_client_id(7);
+        client
+            .get_or_insert_text("main")
+            .insert(&mut client.transact_mut(), 0, "teks");
+        client.get_or_insert_map("naskah:suggestions").insert(
+            &mut client.transact_mut(),
+            "s1",
+            "saran",
+        );
+        let update = client
+            .transact()
+            .encode_state_as_update_v1(&StateVector::default());
+
+        let compacted = merge_updates(None, [update.as_slice()])?;
+        assert_eq!(compacted.text, "teks");
+
+        let restored = Doc::new();
+        restored
+            .transact_mut()
+            .apply_update(Update::decode_v1(&compacted.update)?)?;
+        let suggestions = restored.get_or_insert_map("naskah:suggestions");
+        let transaction = restored.transact();
+        assert_eq!(suggestions.len(&transaction), 1);
+        assert!(transaction.get_map("naskah:suggestions").is_some());
+        Ok(())
+    }
+
     #[test]
     fn canonical_text_seed_round_trips() -> Result<(), Box<dyn std::error::Error>> {
         let restored = Doc::new();

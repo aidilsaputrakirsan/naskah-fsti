@@ -1,0 +1,193 @@
+/* Naskah FSTI: tracked changes (mode saran). */
+
+.track-changes-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.track-changes-title svg {
+  color: var(--toss-brand-strong);
+}
+
+.track-changes-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.track-changes-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.track-changes-toggle input {
+  margin-top: 2px;
+  accent-color: var(--toss-brand-strong);
+}
+
+.track-changes-toggle span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.track-changes-toggle small,
+.track-changes-hint,
+.track-changes-note {
+  color: var(--toss-text-muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.track-changes-note {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.track-changes-bulk {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.track-changes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.track-change-item {
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.track-change-jump {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.track-change-jump:focus-visible {
+  outline: 2px solid var(--toss-brand-strong);
+  outline-offset: 2px;
+}
+
+.track-change-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--toss-text-muted);
+}
+
+.track-change-meta strong {
+  color: var(--toss-text-emphasis);
+}
+
+.track-change-kind {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 6px;
+  border-radius: 8px;
+  line-height: 18px;
+}
+
+.track-change-kind--insert {
+  color: #1e7f4f;
+  background: rgba(30, 127, 79, 0.12);
+}
+
+.track-change-kind--delete {
+  color: #b42318;
+  background: rgba(180, 35, 24, 0.1);
+}
+
+.track-change-kind--replace {
+  color: #8a5a00;
+  background: rgba(217, 119, 6, 0.14);
+}
+
+.track-change-text {
+  font-family: var(--toss-font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.track-change-text ins {
+  text-decoration: underline;
+  color: #1e7f4f;
+  background: rgba(30, 127, 79, 0.1);
+}
+
+.track-change-text del {
+  color: #b42318;
+  background: rgba(180, 35, 24, 0.08);
+}
+
+.track-change-item time {
+  font-size: 11px;
+  color: var(--toss-text-muted);
+}
+
+.track-change-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.track-changes-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  background: transparent;
+  color: var(--toss-text-muted);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.track-changes-switch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--toss-text-muted);
+}
+
+.track-changes-switch.is-on {
+  color: #8a5a00;
+  border-color: rgba(217, 119, 6, 0.5);
+  background: rgba(217, 119, 6, 0.1);
+  font-weight: 600;
+}
+
+.track-changes-switch.is-on .track-changes-switch-dot {
+  background: #d97706;
+}

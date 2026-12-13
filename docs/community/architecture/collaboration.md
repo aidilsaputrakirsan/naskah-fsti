@@ -71,6 +71,24 @@ Compaction uses `yrs` to merge the current snapshot and all following updates
 before moving the safe watermark. `COLLAB_DOC_UPDATE_RETAIN` controls how much
 already compacted history remains; it never limits bootstrap correctness.
 
+## Tracked changes (Naskah FSTI)
+
+Suggesting mode is client-side and needs no extra endpoint. Suggestions live in
+the same Y.Doc as the document, in the map `naskah:suggestions`, next to the
+`main` text. Compaction keeps every shared type, so the map is persisted and
+broadcast like any other update, while the projection still reads only `main`.
+
+- An insertion stays in `main`; its record holds start and end as Yjs relative
+  positions.
+- A deletion is removed from `main`; its record holds the removed text and a
+  relative position for where it was.
+- Accepting deletes the record. Rejecting reverses the text change.
+
+Only writable bindings send updates, so read-only members can view suggestions
+but cannot change them. The compiler and revision snapshots see only `main`.
+A REST replacement of the document (upload, restore, integration writes) reseeds
+the Y.Doc from text and therefore clears its suggestions.
+
 ## Presence and cursors
 
 Presence is connection-scoped while the UI aggregates by member. Multiple tabs

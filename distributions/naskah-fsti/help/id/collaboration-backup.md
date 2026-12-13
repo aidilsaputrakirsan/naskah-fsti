@@ -27,3 +27,11 @@ Klik margin di samping nomor baris (muncul tanda **+**) untuk mengomentari baris
 Semua anggota yang masuk dengan akun, termasuk peninjau dengan akses baca, bisa menulis dan membalas komentar. Pembuat utas dan anggota dengan akses tulis bisa menandai utas **Selesai** atau **Buka lagi**. Komentar hanya bisa diubah oleh penulisnya, dan dihapus oleh penulisnya atau pengelola proyek.
 
 Komentar mengikuti barisnya saat teks di atasnya bertambah atau berkurang. Bila baris itu diubah, utas diberi label "Baris sudah berubah" dan tetap tersimpan. Komentar dari anggota lain muncul dalam beberapa detik.
+
+## Mode saran (lacak perubahan)
+
+Klik **Mode saran** di kepala editor, atau centang **Lacak perubahan saya** di panel **Saran**. Selama aktif, teks yang Anda ketik ditandai hijau bergaris bawah dan teks yang Anda hapus tetap terlihat merah dicoret, lengkap dengan nama Anda. Pilihan ini berlaku untuk akun Anda di proyek itu dan bisa dimatikan kapan saja.
+
+Panel **Saran** mendaftar semua saran di file yang sedang dibuka; klik salah satunya untuk melompat ke barisnya. Anggota dengan akses tulis bisa **Terima** (perubahan dipertahankan) atau **Tolak** (teks dikembalikan) per saran, atau **Terima semua** / **Tolak semua**. Anggota dengan akses baca bisa melihat saran tetapi tidak memutuskannya.
+
+Saran disimpan bersama file dan langsung terlihat oleh anggota lain. Pratinjau dan PDF memakai teks saat ini: teks tambahan ikut tercetak dan teks yang dihapus tidak. Mengganti file dari luar editor, misalnya mengunggah ulang, memulihkan dari riwayat, atau sinkronisasi Zotero, menghapus saran file itu, jadi selesaikan tinjauan lebih dulu.

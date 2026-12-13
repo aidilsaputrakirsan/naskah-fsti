@@ -43,6 +43,15 @@ import {
   useProjectComments,
   type CommentDraft
 } from "@/features/comments";
+import {
+  TRACK_CHANGES_PANEL_ID,
+  TrackChangesPanel,
+  TrackChangesToggle,
+  trackChangesWorkspacePanel,
+  trackedChangesExtension,
+  useTrackChangesPreference,
+  useTrackedChanges
+} from "@/features/trackChanges";
 import { useZoteroAvailable, zoteroSettingsSection } from "@/features/zotero";
 import {
   type AuthUser,
@@ -480,6 +489,20 @@ function ResolvedWorkspacePage({
     shareToken: shareToken ?? null,
     guestSession: shareGuestSession
   });
+  // Naskah FSTI: tracked changes. Signed-in members with write access may
+  // record their own edits as suggestions in the open document.
+  const trackChangesAllowed = featureAvailability.projectAccess && !!authUser && !!canWrite;
+  const trackChangesPreference = useTrackChangesPreference(
+    projectId,
+    effectiveUserId,
+    trackChangesAllowed && !isRevisionMode
+  );
+  const trackedAuthor = useMemo(
+    () => trackChangesPreference.enabled
+      ? { id: effectiveUserId, name: effectiveUserName }
+      : null,
+    [effectiveUserId, effectiveUserName, trackChangesPreference.enabled]
+  );
   const {
     lastSavedDocument,
     presence: presenceSessions,
@@ -494,7 +517,8 @@ function ResolvedWorkspacePage({
     readActiveDocumentText,
     sendCursor,
     reconnectNow,
-    sendSyncSnapshot
+    sendSyncSnapshot,
+    activeYDoc
   } = useRealtimeDoc({
     projectId,
     activePath,
@@ -506,7 +530,8 @@ function ResolvedWorkspacePage({
     effectiveUserId,
     effectiveUserName,
     shareToken: shareToken ?? null,
-    guestSession: shareGuestSession
+    guestSession: shareGuestSession,
+    trackedAuthor
   });
   const syncWorkspaceFromServer = useWorkspaceRemoteSync({
     sessionActor,
@@ -1183,18 +1208,38 @@ function ResolvedWorkspacePage({
     }
     startCommentDraft(line);
   };
+  const trackedChanges = useTrackedChanges(isRevisionMode ? null : activeYDoc);
+  const trackChangesVisible = featureAvailability.projectAccess && !!authUser;
+  const trackChangesPanelActive =
+    trackChangesVisible && effectiveAuxiliaryPanel === TRACK_CHANGES_PANEL_ID;
+  const trackChangesControl = trackChangesVisible
+    ? trackChangesWorkspacePanel(
+        trackChangesPanelActive,
+        trackedChanges.suggestions.length,
+        t
+      )
+    : null;
   const commentEditorExtensions = useMemo(
-    () => commentsEnabled
-      ? [
-          commentGutterExtension({
-            store: commentMarkerStore,
-            canAdd: true,
-            labels: { thread: t("comments.gutterThread"), add: t("comments.gutterAdd") },
-            onLineClick: (line, hasThreads) => commentLineClickRef.current(line, hasThreads)
-          })
-        ]
-      : undefined,
-    [commentMarkerStore, commentsEnabled, t]
+    () => [
+      ...(commentsEnabled
+        ? [
+            commentGutterExtension({
+              store: commentMarkerStore,
+              canAdd: true,
+              labels: { thread: t("comments.gutterThread"), add: t("comments.gutterAdd") },
+              onLineClick: (line, hasThreads) => commentLineClickRef.current(line, hasThreads)
+            })
+          ]
+        : []),
+      trackedChangesExtension({
+        store: trackedChanges.store,
+        labels: {
+          inserted: (name) => t("trackChanges.insertedBy", { name: name || t("trackChanges.unknownAuthor") }),
+          deleted: (name) => t("trackChanges.deletedBy", { name: name || t("trackChanges.unknownAuthor") })
+        }
+      })
+    ],
+    [commentMarkerStore, commentsEnabled, t, trackedChanges.store]
   );
   const handleEditorCursorChange = useCallback(
     (cursor: { line: number; column: number }) => {
@@ -1356,6 +1401,7 @@ function ResolvedWorkspacePage({
             optionalAuxiliaryPanels={[
               ...(assistantPanelControl ? [assistantPanelControl] : []),
               ...(commentsControl ? [commentsControl] : []),
+              ...(trackChangesControl ? [trackChangesControl] : []),
               latexTypstHelpControl
             ]}
             collapsePanelsIntoMenu={collapsePanelToggles}
@@ -1511,6 +1557,15 @@ function ResolvedWorkspacePage({
                 />
               ) : null}
               editorExtensions={isRevisionMode ? undefined : commentEditorExtensions}
+              headerAccessory={
+                trackChangesAllowed && !isRevisionMode && isActiveEditableTextDoc ? (
+                  <TrackChangesToggle
+                    enabled={trackChangesPreference.enabled}
+                    onChange={trackChangesPreference.setEnabled}
+                    t={t}
+                  />
+                ) : undefined
+              }
               panelStyle={
                 effectiveShowPreviewPanel
                   ? { flex: `${editorRatio} 1 0`, minWidth: 320 }
@@ -1632,6 +1687,33 @@ function ResolvedWorkspacePage({
               onStartDraft={startCommentDraft}
               onCancelDraft={() => setCommentDraft(null)}
               focusedThreadId={focusedCommentThreadId}
+              onReveal={(path, line) => revealSourceLine(path, line)}
+              locale={locale}
+              t={t}
+            />
+          </>
+        )}
+
+        {trackChangesPanelActive && (
+          <>
+            {!singlePanelMode && (
+              <div
+                className="panel-resizer"
+                onMouseDown={beginHorizontalResize(resizeAuxiliaryPanel)}
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={t("trackChanges.resize")}
+              />
+            )}
+            <TrackChangesPanel
+              width={auxiliaryPanelWidth}
+              controller={trackedChanges}
+              trackingEnabled={trackChangesPreference.enabled}
+              onTrackingChange={trackChangesPreference.setEnabled}
+              canWrite={trackChangesAllowed && !isRevisionMode}
+              available={!isRevisionMode && !!activeYDoc}
+              activePath={activePath}
+              activeText={editorDocumentText}
               onReveal={(path, line) => revealSourceLine(path, line)}
               locale={locale}
               t={t}

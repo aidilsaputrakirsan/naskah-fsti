@@ -15,6 +15,7 @@ import {
   type RealtimeDocumentSession,
 } from "@/pages/workspace/realtimeDocumentActor";
 import { useCollaborationBackend } from "@/collaboration/collaborationBackend";
+import { applyTrackedChanges, type SuggestionAuthor } from "@/features/trackChanges/model";
 
 type UseRealtimeDocParams = {
   projectId: string;
@@ -28,6 +29,8 @@ type UseRealtimeDocParams = {
   effectiveUserName: string;
   shareToken?: string | null;
   guestSession?: string | null;
+  /** Naskah FSTI: when set, local edits are recorded as suggestions. */
+  trackedAuthor?: SuggestionAuthor | null;
 };
 
 const INACTIVE_RECONNECT_STATE: ReconnectState = {
@@ -48,6 +51,7 @@ export function useRealtimeDoc({
   effectiveUserName,
   shareToken,
   guestSession,
+  trackedAuthor = null,
 }: UseRealtimeDocParams) {
   const collaborationBackend = useCollaborationBackend();
   const hasActiveLiveDoc = useMemo(
@@ -168,6 +172,10 @@ export function useRealtimeDoc({
         ) {
           return;
         }
+        if (trackedAuthor) {
+          applyTrackedChanges(current.ydoc, current.ytext, changes, trackedAuthor);
+          return;
+        }
         current.ydoc.transact(() => {
           const ordered = [...changes].sort(
             (a, b) => b.from - a.from || b.to - a.to,
@@ -182,7 +190,7 @@ export function useRealtimeDoc({
         });
       });
     },
-    [canWrite, isRevisionMode, realtimeActor, withCurrentSession],
+    [canWrite, isRevisionMode, realtimeActor, trackedAuthor, withCurrentSession],
   );
 
   const replaceActiveDocumentText = useCallback(
@@ -274,5 +282,7 @@ export function useRealtimeDoc({
     sendCursor,
     reconnectNow,
     sendSyncSnapshot,
+    /** Naskah FSTI: the open document's Yjs state (tracked changes). */
+    activeYDoc: realtimeDocReady && session ? session.ydoc : null,
   };
 }

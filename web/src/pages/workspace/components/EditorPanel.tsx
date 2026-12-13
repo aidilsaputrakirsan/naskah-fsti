@@ -56,6 +56,7 @@ export function EditorPanel({
   activePathExistsInTree,
   editorOverride,
   editorExtensions,
+  headerAccessory,
   panelStyle,
   t
 }: {
@@ -94,6 +95,8 @@ export function EditorPanel({
   editorOverride: ReactNode;
   /** Naskah FSTI: extra extensions for the live editor (comment gutter). */
   editorExtensions?: Extension[];
+  /** Naskah FSTI: extra control in the editor header (tracked changes). */
+  headerAccessory?: ReactNode;
   panelStyle: CSSProperties;
   t: Translator;
 }) {
@@ -121,6 +124,7 @@ export function EditorPanel({
       <div className="panel-header workspace-main-header">
         <h2 title={activePath}>{activeFileName}</h2>
         <nve-toolbar className="panel-status-toolbar" container="inset" content="wrap">
+          {headerAccessory}
           <UiButton variant="ghost" size="sm" className="editor-wrap-toggle" onClick={onToggleLineWrap}>
             {lineWrapEnabled ? t("status.wrapOn") : t("status.wrapOff")}
           </UiButton>
