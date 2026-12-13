@@ -93,6 +93,7 @@ export const idMessages: Record<string, string> = {
   "home.eyebrow": "Penulisan dokumen kolaboratif",
   "home.signIn": "Mulai menulis",
   "home.openHelp": "Baca panduan",
+  "home.productShotAlt": "Editor Naskah FSTI: kode Typst di kiri, pratinjau PDF langsung di kanan",
   "home.resources": "Sumber belajar Typst",
   "home.externalLink": "Terbuka di tab baru",
   "help.title": "Pusat Bantuan",

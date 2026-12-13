@@ -6,3 +6,4 @@ export const NASKAH_CREDIT_NAME = "ADL";
 /** The distribution favicon doubles as the product logo in the top bar. */
 export const PRODUCT_ICON_URL = "/v1/product-assets/favicon";
 export { default as NASKAH_LOGO_URL } from "@/assets/naskah/logo-naskah-fsti.webp";
+export { default as NASKAH_PRODUCT_SHOT_URL } from "@/assets/naskah/product-editor.webp";

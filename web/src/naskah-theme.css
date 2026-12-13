@@ -117,31 +117,83 @@ html .tree-node.active {
   font-weight: var(--toss-font-weight-semibold);
 }
 
-/* Sign-in: flat canvas, no gradient blobs, grid pattern, or rings. */
+/* Sign-in: one centered card on a flat canvas, no decorative mockup. */
 html .auth-shell {
   background: var(--toss-canvas);
 }
 
 html .auth-shell::before,
-html .auth-shell::after,
-html .auth-showcase::before {
+html .auth-shell::after {
   display: none;
 }
 
-html .auth-showcase-window {
-  transform: none;
-  box-shadow: var(--toss-shadow-overlay);
+html .auth-layout {
+  grid-template-columns: minmax(0, 440px);
+  justify-content: center;
 }
 
-/* Home: no blurred blob or tilted mockup; no eyebrow dash. */
+html .auth-showcase {
+  display: none;
+}
+
+html .auth-heading {
+  justify-items: center;
+  text-align: center;
+}
+
+html .auth-heading h1 {
+  font-size: 1.5rem;
+  font-weight: var(--toss-font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+html .auth-card {
+  border-block-start-width: var(--toss-border-width);
+  border-block-start-color: var(--toss-border);
+  box-shadow: 0 1px 3px rgb(16 40 28 / 0.08);
+}
+
+/* Home: real product screenshot instead of the drawn mockup. */
 html .home-product-visual::before,
 html .home-eyebrow::before {
   display: none;
 }
 
-html .home-visual-window {
-  transform: none;
-  box-shadow: var(--toss-shadow-overlay);
+html .home-hero {
+  gap: clamp(32px, 5vw, 64px);
+  min-height: 0;
+}
+
+@media (min-width: 961px) {
+  html .home-hero {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+}
+
+html .home-hero h1 {
+  font-size: clamp(30px, 2.8vw, 40px);
+  font-weight: var(--toss-font-weight-semibold);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+html .home-hero-copy > p {
+  font-size: 17px;
+}
+
+html .home-product-visual {
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+}
+
+html .home-product-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--toss-border-width) solid var(--toss-border);
+  border-radius: var(--toss-radius-card);
+  box-shadow: 0 12px 32px -12px rgb(16 40 28 / 0.22);
 }
 
 /* Placeholders and empty states: flat surfaces. */
@@ -194,7 +246,7 @@ html .project-meta-value {
 html .home-logo {
   display: block;
   width: auto;
-  height: 112px;
+  height: 84px;
   margin-bottom: var(--toss-space-lg);
 }
 
@@ -204,7 +256,7 @@ html .auth-brand--logo {
 
 html .auth-logo {
   width: auto;
-  height: 104px;
+  height: 76px;
 }
 
 html .about-logo {

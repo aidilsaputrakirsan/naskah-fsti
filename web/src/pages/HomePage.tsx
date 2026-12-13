@@ -5,7 +5,7 @@ import { ExperienceResourceLink } from "@/components/ExperienceResourceLink";
 import { UiButton } from "@/components/ui";
 import type { Experience } from "@/lib/api";
 import { localizedText } from "@/lib/experience";
-import { NASKAH_LOGO_URL } from "@/lib/naskah";
+import { NASKAH_LOGO_URL, NASKAH_PRODUCT_SHOT_URL } from "@/lib/naskah";
 import type { Translator, UiLocale } from "@/lib/i18n";
 
 const highlightIcons = [UsersRound, Eye, GitBranch];
@@ -40,33 +40,15 @@ export function HomePage({
             </UiButton>
           </div>
         </div>
-        <div className="home-product-visual" aria-hidden>
-          <div className="home-visual-window">
-            <div className="home-visual-toolbar">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="home-visual-workspace">
-              <div className="home-visual-code">
-                <i className="wide" />
-                <i />
-                <i className="medium" />
-                <i className="accent" />
-                <i className="short" />
-                <i className="medium" />
-              </div>
-              <div className="home-visual-preview">
-                <div className="home-visual-slide">
-                  <b />
-                  <i />
-                  <i />
-                  <span />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <figure className="home-product-visual">
+          <img
+            className="home-product-shot"
+            src={NASKAH_PRODUCT_SHOT_URL}
+            alt={t("home.productShotAlt")}
+            width={1600}
+            height={950}
+          />
+        </figure>
       </div>
 
       <div className="home-highlights">
