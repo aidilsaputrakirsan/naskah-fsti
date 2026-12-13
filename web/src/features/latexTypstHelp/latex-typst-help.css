@@ -113,3 +113,136 @@
 .latex-typst-help-guide {
   color: var(--toss-brand-primary);
 }
+
+/* Naskah FSTI: LaTeX → Typst converter. */
+.latex-typst-help-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.latex-typst-help-tabs button {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 0.8125rem;
+  color: var(--toss-text-muted);
+  border-bottom: 2px solid transparent;
+}
+
+.latex-typst-help-tabs button.is-active {
+  color: var(--toss-text-emphasis);
+  font-weight: 600;
+  border-bottom-color: var(--toss-brand-strong);
+}
+
+.latex-typst-help-tabs button:focus-visible {
+  outline: 2px solid var(--toss-brand-strong);
+  outline-offset: 2px;
+}
+
+.latex-converter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.latex-converter-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.latex-converter-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--toss-text-muted);
+}
+
+.latex-converter-link {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: var(--toss-brand-strong);
+  text-decoration: underline;
+}
+
+.latex-converter-input,
+.latex-converter-output {
+  font-family: var(--toss-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 0;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.latex-converter-input {
+  min-height: 120px;
+  resize: vertical;
+  background: transparent;
+  color: inherit;
+}
+
+.latex-converter-output {
+  min-height: 60px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--toss-surface-subtle, rgba(127, 127, 127, 0.06));
+}
+
+.latex-converter-warnings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.latex-converter-warning {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 0.75rem;
+  color: #8a5a00;
+}
+
+.latex-converter-warning svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.latex-converter-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.latex-converter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.latex-converter-button--primary {
+  background: var(--toss-brand-strong);
+  border-color: var(--toss-brand-strong);
+  color: #fff;
+}
+
+.latex-converter-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

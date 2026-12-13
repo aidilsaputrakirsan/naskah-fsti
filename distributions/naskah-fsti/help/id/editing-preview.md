@@ -16,4 +16,9 @@ Diagnostik kompilasi menunjukkan berkas dan lokasi sumber bila tersedia. Perbaik
 
 Unduhan paket dan kompiler disimpan di cache browser. Karena itu kompilasi pertama di suatu perangkat lebih lambat daripada edit berikutnya.
 
-Sudah terbiasa dengan LaTeX? Buka panel **Bantuan LaTeX → Typst** di editor untuk tabel padanan perintah.
+Sudah terbiasa dengan LaTeX? Buka panel **LaTeX → Typst** di editor.
+
+- Tab **Konversi**: tempel rumus atau potongan LaTeX, hasil Typst muncul langsung. Klik **Sisipkan di kursor** untuk memasukkannya ke file `.typ` yang sedang dibuka (bila mode saran aktif, sisipan ini menjadi saran), atau **Salin hasil**. Rumus dikonversi lengkap; di luar rumus hanya perintah umum yang diterjemahkan, yaitu judul bagian, tebal/miring, sitasi, rujukan, label, daftar, catatan kaki, tautan, dan gambar. Perintah atau lingkungan lain, misalnya makro buatan sendiri atau TikZ, dibiarkan apa adanya dan diberi peringatan.
+- Tab **Tabel padanan**: daftar perintah LaTeX yang umum beserta padanannya di Typst.
+
+Konversi berjalan di browser Anda; teks yang ditempel tidak dikirim ke server.

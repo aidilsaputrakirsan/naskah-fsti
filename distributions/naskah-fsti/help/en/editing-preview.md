@@ -18,4 +18,9 @@ Compilation diagnostics identify the file and source location when available. Fi
 
 Package and compiler downloads are cached by the browser. The first compilation on a device is therefore slower than later edits.
 
-Coming from LaTeX? Open the **LaTeX → Typst** panel in the editor for a table of equivalent commands.
+Coming from LaTeX? Open the **LaTeX → Typst** panel in the editor.
+
+- **Convert** tab: paste a formula or a LaTeX snippet and the Typst result appears right away. Click **Insert at cursor** to add it to the open `.typ` file (in suggesting mode the insertion becomes a suggestion), or **Copy result**. Math is converted fully; outside math only common commands are translated: headings, bold/italic, citations, references, labels, lists, footnotes, links and images. Other commands or environments, such as your own macros or TikZ, are kept as written and flagged.
+- **Equivalents** tab: common LaTeX commands with their Typst equivalents.
+
+Conversion runs in your browser; pasted text is not sent to the server.

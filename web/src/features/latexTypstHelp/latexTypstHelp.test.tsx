@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { InputHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { LatexTypstHelpPanel, LATEX_TYPST_HELP_PANEL_ID, latexTypstHelpWorkspacePanel } from "@/features/latexTypstHelp";
@@ -56,6 +56,7 @@ describe("LatexTypstHelpPanel", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(<LatexTypstHelpPanel width={320} locale="id" t={t} />);
     expect(screen.getByRole("heading", { name: "Bantuan LaTeX → Typst" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Tabel padanan" }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "\\sqrt" } });
     expect(screen.getByText("Akar")).toBeTruthy();
     expect(screen.queryByText("Pecahan")).toBeNull();
@@ -63,5 +64,28 @@ describe("LatexTypstHelpPanel", () => {
     expect(writeText).toHaveBeenCalledWith("sqrt(x)  root(3, x)");
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "zzz-tidak-ada" } });
     expect(screen.getByText("Tidak ada perintah yang cocok.")).toBeTruthy();
+  });
+
+  it("converts pasted LaTeX and inserts the result at the cursor", async () => {
+    const onInsert = vi.fn();
+    render(<LatexTypstHelpPanel width={320} locale="id" onInsert={onInsert} t={t} />);
+    expect(screen.getByRole("tab", { name: "Konversi" }).getAttribute("aria-selected")).toBe("true");
+    await waitFor(() => expect(screen.getByTestId("latex-converter-output").textContent).toBe("Hasil konversi muncul di sini."));
+    fireEvent.change(screen.getByLabelText("LaTeX"), { target: { value: "\\frac{a}{b} + \\myop{c}" } });
+    expect(screen.getByTestId("latex-converter-output").textContent).toBe("$ a/b + myop c $");
+    expect(screen.getByText("Perintah \\myop belum dikenali dan dibiarkan apa adanya.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sisipkan di kursor" }));
+    expect(onInsert).toHaveBeenCalledWith("$ a/b + myop c $");
+    expect(screen.getByRole("button", { name: "Disisipkan" })).toBeTruthy();
+  });
+
+  it("explains why inserting is unavailable", async () => {
+    render(
+      <LatexTypstHelpPanel width={320} locale="id" insertUnavailableReason="Buka file .typ dulu." t={t} />
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Coba contoh" }));
+    await waitFor(() => expect(screen.getByTestId("latex-converter-output").textContent).toContain("@lee2021"));
+    expect((screen.getByRole("button", { name: "Sisipkan di kursor" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Buka file .typ dulu.")).toBeTruthy();
   });
 });

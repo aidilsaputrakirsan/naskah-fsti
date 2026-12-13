@@ -8,6 +8,7 @@ import {
   LATEX_TYPST_EQUIVALENTS,
   filterLatexTypstEquivalents
 } from "@/features/latexTypstHelp/equivalents";
+import { LatexConverter } from "@/features/latexTypstHelp/LatexConverter";
 import "@/features/latexTypstHelp/latex-typst-help.css";
 
 export const LATEX_TYPST_HELP_PANEL_ID = "feature:latex_typst_help" as const;
@@ -29,12 +30,18 @@ export function latexTypstHelpWorkspacePanel(
 export function LatexTypstHelpPanel({
   width,
   locale,
+  onInsert,
+  insertUnavailableReason,
   t
 }: {
   width: number;
   locale: UiLocale;
+  /** Naskah FSTI: inserts converted Typst at the editor cursor. */
+  onInsert?: (typst: string) => void;
+  insertUnavailableReason?: string;
   t: Translator;
 }) {
+  const [view, setView] = useState<"convert" | "table">("convert");
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const noteLocale = locale === "id" ? "id" : "en";
@@ -62,6 +69,30 @@ export function LatexTypstHelpPanel({
         </h2>
       </div>
       <div className="panel-content latex-typst-help-body">
+        <div className="latex-typst-help-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "convert"}
+            className={view === "convert" ? "is-active" : undefined}
+            onClick={() => setView("convert")}
+          >
+            {t("latexHelp.tabConvert")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "table"}
+            className={view === "table" ? "is-active" : undefined}
+            onClick={() => setView("table")}
+          >
+            {t("latexHelp.tabTable")}
+          </button>
+        </div>
+        {view === "convert" ? (
+          <LatexConverter onInsert={onInsert} insertUnavailableReason={insertUnavailableReason} t={t} />
+        ) : (
+        <>
         <p className="latex-typst-help-intro">{t("latexHelp.description")}</p>
         <div className="latex-typst-help-search">
           <Search size={14} aria-hidden />
@@ -102,6 +133,8 @@ export function LatexTypstHelpPanel({
             </section>
           );
         })}
+        </>
+        )}
         <a
           className="latex-typst-help-guide"
           href={TYPST_GUIDE_FOR_LATEX_USERS_URL}

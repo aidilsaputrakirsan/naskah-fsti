@@ -1241,10 +1241,12 @@ function ResolvedWorkspacePage({
     ],
     [commentMarkerStore, commentsEnabled, t, trackedChanges.store]
   );
+  const editorCursorOffsetRef = useRef<number | null>(null);
   const handleEditorCursorChange = useCallback(
-    (cursor: { line: number; column: number }) => {
+    (cursor: { line: number; column: number; offset?: number }) => {
       commentCursorLineRef.current = cursor.line;
-      sendCursor(cursor);
+      editorCursorOffsetRef.current = cursor.offset ?? null;
+      sendCursor({ line: cursor.line, column: cursor.column });
     },
     [sendCursor]
   );
@@ -1367,6 +1369,23 @@ function ResolvedWorkspacePage({
     if (singlePanelMode) {
       selectCompactPanel("editor");
     }
+  }
+
+  // Naskah FSTI: insert converted Typst at the editor cursor. Goes through the
+  // normal edit path, so suggesting mode records it as a suggestion.
+  const canInsertConvertedTypst =
+    !isRevisionMode &&
+    !!canWrite &&
+    isActiveEditableTextDoc &&
+    realtimeDocReady &&
+    activePath.toLowerCase().endsWith(".typ");
+  function insertConvertedTypst(typst: string) {
+    const text = editorDocumentText;
+    const offset = Math.min(Math.max(0, editorCursorOffsetRef.current ?? text.length), text.length);
+    const isBlock = typst.includes("\n") || /^(\$ |=+ |[-+] |#image|#align|#quote)/.test(typst);
+    const before = offset > 0 && isBlock && text.charAt(offset - 1) !== "\n" ? "\n" : "";
+    const after = isBlock && offset < text.length && text.charAt(offset) !== "\n" ? "\n" : "";
+    handleEditorDelta([{ from: offset, to: offset, insert: `${before}${typst}${after}` }]);
   }
 
   function handleEditorDelta(changes: Array<{ from: number; to: number; insert: string }>) {
@@ -1732,7 +1751,13 @@ function ResolvedWorkspacePage({
                 aria-label={t("latexHelp.resize")}
               />
             )}
-            <LatexTypstHelpPanel width={auxiliaryPanelWidth} locale={locale} t={t} />
+            <LatexTypstHelpPanel
+              width={auxiliaryPanelWidth}
+              locale={locale}
+              onInsert={canInsertConvertedTypst ? insertConvertedTypst : undefined}
+              insertUnavailableReason={t("latexHelp.insertNeedsTypstFile")}
+              t={t}
+            />
           </>
         )}
 

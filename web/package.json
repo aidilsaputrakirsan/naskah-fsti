@@ -62,6 +62,7 @@
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
+    "tex2typst": "0.6.2",
     "texlyre-busytex": "1.2.3",
     "typebox": "1.1.38",
     "xstate": "^5.32.4",
