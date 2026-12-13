@@ -162,6 +162,13 @@ Community sources must be public-safe. A downstream distribution owns any
 private templates, packages, fonts, and resource links outside the Community
 tree and must not make the Community fallback depend on them.
 
+Naskah FSTI ships three LPPM ITK research templates (`penelitian-proposal`,
+`penelitian-laporan-kemajuan`, `penelitian-laporan-akhir`, category `research`)
+and bundles Liberation Serif in `typst/catalog.json` `font_bundles` so every
+project can use a Times New Roman-compatible face without uploading fonts.
+Bundled fonts load in each browser compile, so keep the bundle small. See
+`distributions/naskah-fsti/AGENTS.md` for the shared style-module rule.
+
 ## Landing, Help, and resources
 
 Landing content and resources are localized values in JSON. Help topic Markdown

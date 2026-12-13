@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Pratinjau laporan kemajuan penelitian LPPM ITK">
+  <rect width="640" height="360" fill="#e8f0f9"/>
+  <rect x="200" y="18" width="240" height="324" rx="4" fill="#fff" stroke="#c4d3e6"/>
+  <rect x="356" y="34" width="22" height="22" fill="#4c9f38"/>
+  <rect x="382" y="34" width="22" height="22" fill="#fd6925"/>
+  <rect x="408" y="34" width="22" height="22" fill="#fd9d24"/>
+  <rect x="248" y="74" width="144" height="10" rx="3" fill="#1f2a44"/>
+  <rect x="268" y="92" width="104" height="5" rx="2" fill="#c9d2e0"/>
+  <rect x="276" y="102" width="88" height="5" rx="2" fill="#c9d2e0"/>
+  <path d="M302 150 q18 -34 18 -34 q0 0 18 34 z" fill="#f4b350"/>
+  <rect x="296" y="150" width="48" height="16" rx="8" fill="#2f86d9"/>
+  <rect x="230" y="190" width="180" height="9" rx="3" fill="#1f2a44"/>
+  <rect x="246" y="205" width="148" height="9" rx="3" fill="#1f2a44"/>
+  <rect x="270" y="236" width="100" height="5" rx="2" fill="#c9d2e0"/>
+  <rect x="262" y="247" width="116" height="5" rx="2" fill="#c9d2e0"/>
+  <rect x="236" y="300" width="168" height="6" rx="2" fill="#6f7d91"/>
+  <rect x="272" y="312" width="96" height="6" rx="2" fill="#6f7d91"/>
+  <rect x="20" y="300" width="204" height="34" rx="17" fill="#2f6db5"/>
+  <text x="34" y="323" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#fff">LAPORAN KEMAJUAN</text>
+</svg>

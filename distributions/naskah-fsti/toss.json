@@ -49,6 +49,84 @@
   "template_gallery": {
     "builtins": [
       {
+        "id": "penelitian-proposal",
+        "name": {
+          "en": "Research proposal (LPPM ITK)",
+          "zh-CN": "科研项目申请书（LPPM ITK）",
+          "id": "Proposal penelitian (LPPM ITK)"
+        },
+        "description": {
+          "en": "LPPM ITK research proposal: cover with SDGs, approval page, chapters, schedule, Vancouver references, and an automatic budget justification.",
+          "zh-CN": "LPPM ITK 科研申请书：含 SDGs 封面、审批页、各章节、进度表、Vancouver 参考文献和自动计算的预算说明。",
+          "id": "Proposal penelitian format LPPM ITK: sampul dengan SDGs, halaman pengesahan, bab, jadwal, pustaka Vancouver, dan justifikasi anggaran yang dihitung otomatis."
+        },
+        "category": "research",
+        "tags": [
+          "penelitian",
+          "lppm",
+          "itk",
+          "research"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/penelitian-proposal",
+        "thumbnail": "templates/gallery-thumbnails/penelitian-proposal.svg",
+        "featured": true,
+        "accent_color": "#1e7f4f"
+      },
+      {
+        "id": "penelitian-laporan-kemajuan",
+        "name": {
+          "en": "Research progress report (LPPM ITK)",
+          "zh-CN": "科研进展报告（LPPM ITK）",
+          "id": "Laporan kemajuan penelitian (LPPM ITK)"
+        },
+        "description": {
+          "en": "LPPM ITK progress report with results, output status, logbook, 70% expenditure statement (SPTB), and student list.",
+          "zh-CN": "LPPM ITK 进展报告：含研究结果、成果状态、工作日志、70% 支出责任声明（SPTB）和学生名单。",
+          "id": "Laporan kemajuan format LPPM ITK: hasil, status luaran, log book, SPTB 70%, dan daftar mahasiswa."
+        },
+        "category": "research",
+        "tags": [
+          "penelitian",
+          "lppm",
+          "itk",
+          "research"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/penelitian-laporan-kemajuan",
+        "thumbnail": "templates/gallery-thumbnails/penelitian-laporan-kemajuan.svg",
+        "featured": true,
+        "accent_color": "#2f6db5"
+      },
+      {
+        "id": "penelitian-laporan-akhir",
+        "name": {
+          "en": "Final research report (LPPM ITK)",
+          "zh-CN": "科研结题报告（LPPM ITK）",
+          "id": "Laporan akhir penelitian (LPPM ITK)"
+        },
+        "description": {
+          "en": "LPPM ITK final report with logbook, 100% expenditure statement (SPTB), budget recap, budget revision form, and output evidence.",
+          "zh-CN": "LPPM ITK 结题报告：含工作日志、100% 支出责任声明（SPTB）、预算汇总、预算调整表和成果证明。",
+          "id": "Laporan akhir format LPPM ITK: log book, SPTB 100%, rekap penggunaan anggaran, form revisi anggaran, dan bukti luaran."
+        },
+        "category": "research",
+        "tags": [
+          "penelitian",
+          "lppm",
+          "itk",
+          "research"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/penelitian-laporan-akhir",
+        "thumbnail": "templates/gallery-thumbnails/penelitian-laporan-akhir.svg",
+        "featured": true,
+        "accent_color": "#26316f"
+      },
+      {
         "id": "blank-document",
         "name": {
           "en": "Blank document",
@@ -283,6 +361,25 @@
             "en": "help/en/editing-preview.md",
             "zh-CN": "help/zh-CN/editing-preview.md",
             "id": "help/id/editing-preview.md"
+          },
+          "visibility": "public"
+        },
+        {
+          "id": "research-templates",
+          "title": {
+            "en": "LPPM ITK research templates",
+            "zh-CN": "LPPM ITK 科研模板",
+            "id": "Template penelitian LPPM ITK"
+          },
+          "summary": {
+            "en": "Write proposals and progress or final reports in the LPPM ITK format, with automatic budgets and Vancouver references.",
+            "zh-CN": "按 LPPM ITK 格式撰写申请书、进展报告和结题报告，预算自动计算，引用采用 Vancouver 格式。",
+            "id": "Tulis proposal, laporan kemajuan, dan laporan akhir format LPPM ITK dengan anggaran otomatis dan pustaka Vancouver."
+          },
+          "sources": {
+            "en": "help/en/research-templates.md",
+            "zh-CN": "help/zh-CN/research-templates.md",
+            "id": "help/id/research-templates.md"
           },
           "visibility": "public"
         },

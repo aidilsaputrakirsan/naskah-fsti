@@ -11,3 +11,15 @@ Community distribution stays neutral.
   browser preview only.
 - Help topics provide `en`, `zh-CN`, and `id` sources; Indonesian is the default
   UI language.
+- The LPPM ITK research templates (`templates/gallery/penelitian-*`) each carry
+  a copy of `lppm-itk.typ`, because every template becomes an independent
+  project. Edit the copy in `penelitian-proposal/` and copy it to the other two;
+  `web/src/features/templates/naskahResearchTemplates.test.ts` fails when the
+  copies differ. Sample content stays dummy: placeholder names, NIPs and letter
+  numbers only.
+- `vancouver.csl` is the CSL project's NLM/Vancouver style (CC BY-SA 3.0) with
+  two documented changes: an explicit `<name/>` in the author macro, which the
+  bundled Typst compiler needs to print authors, and Indonesian terms.
+- `typst/catalog.json` bundles Liberation Serif 2.1.5 (SIL OFL 1.1, licence in
+  `typst/fonts/liberation-serif-2.1.5/LICENSE`) as the metric-compatible Times
+  New Roman substitute for every project.

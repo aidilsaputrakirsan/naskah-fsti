@@ -2,5 +2,36 @@
   "schema": 2,
   "local_packages": [],
   "universe_seeds": [],
-  "font_bundles": []
+  "font_bundles": [
+    {
+      "name": "liberation-serif",
+      "version": "2.1.5",
+      "fonts": [
+        {
+          "file": "LiberationSerif-Bold.ttf",
+          "artifact_path": "fonts/liberation-serif-2.1.5/LiberationSerif-Bold.ttf",
+          "sha256": "d754ba427cfe0bca54ae052384baa8f842da5bd6550ad4da024ac441e7a7d5ce",
+          "size_bytes": 370096
+        },
+        {
+          "file": "LiberationSerif-BoldItalic.ttf",
+          "artifact_path": "fonts/liberation-serif-2.1.5/LiberationSerif-BoldItalic.ttf",
+          "sha256": "f17db8af71e24d2066b587546021d4f0b296be389512b658dec3c09affeb11a7",
+          "size_bytes": 376772
+        },
+        {
+          "file": "LiberationSerif-Italic.ttf",
+          "artifact_path": "fonts/liberation-serif-2.1.5/LiberationSerif-Italic.ttf",
+          "sha256": "0e3dea9f8d613e006ccfa62201f33e265d19167bd0907725c3e145368b04fc2e",
+          "size_bytes": 375632
+        },
+        {
+          "file": "LiberationSerif-Regular.ttf",
+          "artifact_path": "fonts/liberation-serif-2.1.5/LiberationSerif-Regular.ttf",
+          "sha256": "058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74",
+          "size_bytes": 393576
+        }
+      ]
+    }
+  ]
 }
