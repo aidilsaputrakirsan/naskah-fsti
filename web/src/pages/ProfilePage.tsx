@@ -98,7 +98,23 @@ export type ProfileAccount = {
   email: string;
   username: string;
   isAdmin: boolean;
+  /** Campus role from the verified email domain (Naskah FSTI). */
+  campusRole?: "dosen" | "staf" | "mahasiswa" | null;
 };
+
+const CAMPUS_ROLE_KEYS = {
+  dosen: "profile.roleDosen",
+  staf: "profile.roleStaf",
+  mahasiswa: "profile.roleMahasiswa"
+} as const;
+
+function accountRoleLabel(account: ProfileAccount, t: Translator) {
+  const campus = account.campusRole ? t(CAMPUS_ROLE_KEYS[account.campusRole]) : null;
+  if (account.isAdmin) {
+    return campus ? `${campus} · ${t("profile.roleAdmin")}` : t("profile.roleAdmin");
+  }
+  return campus ?? t("profile.roleMember");
+}
 
 export function ProfilePage({
   account,
@@ -301,9 +317,7 @@ export function ProfilePage({
                 </div>
                 <div>
                   <dt>{t("profile.accountRole")}</dt>
-                  <dd>
-                    {account.isAdmin ? t("profile.roleAdmin") : t("profile.roleMember")}
-                  </dd>
+                  <dd>{accountRoleLabel(account, t)}</dd>
                 </div>
               </dl>
             </div>

@@ -103,7 +103,7 @@ const projects = [
   project({ id: "d", name: "Template Prodi", is_template: true })
 ];
 
-function renderPage(list: Project[] = projects) {
+function renderPage(list: Project[] = projects, canCreateProjects = true) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
@@ -115,6 +115,7 @@ function renderPage(list: Project[] = projects) {
             enabledProjectTypes={["typst", "latex"]}
             externalGitProviders={[]}
             refreshProjects={vi.fn().mockResolvedValue(undefined)}
+            canCreateProjects={canCreateProjects}
             locale="en"
             t={t}
           />
@@ -141,6 +142,15 @@ describe("filterProjects", () => {
 });
 
 describe("NaskahProjectsPage", () => {
+  it("replaces project creation with a notice for student accounts", () => {
+    renderPage(projects, false);
+    expect(screen.queryByText("projects.newProject")).toBeNull();
+    expect(screen.queryByText("projects.newTypst")).toBeNull();
+    expect(screen.getByRole("note").textContent).toBe("projects.studentNotice");
+    expect(screen.queryByRole("button", { name: "projects.copy" })).toBeNull();
+    expect(within(screen.getByRole("table")).getByText("dosen.dua")).toBeTruthy();
+  });
+
   it("lists projects in a table and switches filters from the sidebar", () => {
     renderPage();
     const table = screen.getByRole("table");

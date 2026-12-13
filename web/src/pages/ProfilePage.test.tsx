@@ -172,6 +172,21 @@ describe("ProfilePage", () => {
     expect(screen.getByRole("heading", { name: "profile.advancedTitle" })).toBeTruthy();
   });
 
+  it("shows the campus role, with administrator when granted", () => {
+    vi.mocked(getExternalGitConnectionStatus).mockResolvedValue(connection(null));
+    vi.mocked(listPersonalAccessTokens).mockResolvedValue({ tokens: [] });
+
+    renderProfile({
+      displayName: "Dosen Admin",
+      email: "admin@lecturer.itk.ac.id",
+      username: "admin",
+      isAdmin: true,
+      campusRole: "dosen"
+    });
+
+    expect(screen.getByText("profile.roleDosen · profile.roleAdmin")).toBeTruthy();
+  });
+
   it("omits the account summary when no account is given", () => {
     vi.mocked(getExternalGitConnectionStatus).mockResolvedValue(connection(null));
     vi.mocked(listPersonalAccessTokens).mockResolvedValue({ tokens: [] });

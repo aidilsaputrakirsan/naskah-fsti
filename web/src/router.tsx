@@ -148,6 +148,7 @@ function ProjectsRoute() {
       externalGitProviders={context.authConfig.external_git_providers}
       processingUserId={context.authUser?.user_id}
       refreshProjects={context.refreshProjects}
+      canCreateProjects={context.authUser?.can_create_projects ?? true}
       locale={context.locale}
       t={context.t}
     />
@@ -215,7 +216,8 @@ function ProfileRoute() {
               displayName: authUser.display_name,
               email: authUser.email,
               username: authUser.username,
-              isAdmin: hasAdminAccess
+              isAdmin: hasAdminAccess,
+              campusRole: authUser.campus_role ?? null
             }
           : null
       }

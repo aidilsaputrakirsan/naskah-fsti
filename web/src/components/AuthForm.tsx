@@ -149,7 +149,7 @@ export function AuthForm({
                     size={31}
                     className="auth-provider-icon"
                   />
-                  <span className="auth-provider-name">{provider.display_name}</span>
+                  <span className="auth-provider-name">{label}</span>
                   <ArrowRight className="auth-provider-arrow" size={17} aria-hidden />
                 </UiButton>
               );

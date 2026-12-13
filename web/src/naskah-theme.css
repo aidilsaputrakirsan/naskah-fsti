@@ -412,3 +412,38 @@ html .profile-advanced-heading p {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Dashboard: student accounts see why there is no "New project" button. */
+html .naskah-new-project-notice {
+  margin: 0;
+  padding: var(--toss-space-md);
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: var(--toss-radius-panel);
+  background: var(--toss-surface-subtle);
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-label);
+  line-height: 1.45;
+}
+
+/* Sign-in: error returned by the identity callback (for example a domain
+   outside the campus allowlist). */
+html .auth-error-notice {
+  padding: 10px 12px;
+  border: var(--toss-border-width) solid var(--nve-sys-support-danger-muted-border-color, #e5b4b4);
+  border-radius: var(--toss-radius-control);
+  background: var(--nve-sys-support-danger-muted-background, #fdf1f1);
+  color: var(--nve-sys-support-danger-emphasis-color, #9b1c1c);
+  font-size: var(--toss-font-size-label);
+  line-height: 1.45;
+}
+
+/* Sign-in: the provider button already reads "Masuk dengan Google ITK", so the
+   "MASUK DENGAN" caption above it is visually redundant (kept for screen readers). */
+html .auth-provider-section > .auth-section-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

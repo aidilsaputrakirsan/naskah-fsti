@@ -70,6 +70,7 @@ export function NaskahProjectsPage({
   externalGitProviders,
   processingUserId,
   refreshProjects,
+  canCreateProjects = true,
   locale,
   t
 }: {
@@ -79,6 +80,8 @@ export function NaskahProjectsPage({
   externalGitProviders: ExternalGitProvider[];
   processingUserId?: string;
   refreshProjects: () => Promise<void>;
+  /** False for student accounts while project creation is closed to them. */
+  canCreateProjects?: boolean;
   locale: UiLocale;
   t: Translator;
 }) {
@@ -204,70 +207,76 @@ export function NaskahProjectsPage({
   return (
     <section className="naskah-dashboard">
       <aside className="naskah-dashboard-sidebar">
-        <div className="naskah-new-project">
-          <nve-button
-            role="button"
-            interaction="emphasis"
-            popovertarget={NEW_PROJECT_MENU_ID}
-            className="naskah-new-project-trigger"
-            data-action="new-project"
-          >
-            <Plus size={16} aria-hidden />
-            {t("projects.newProject")}
-            <ChevronDown size={14} aria-hidden />
-          </nve-button>
-          <nve-dropdown id={NEW_PROJECT_MENU_ID} position="bottom" alignment="start">
-            <nve-menu>
-              <nve-menu-item role="menuitem" data-action="new-typst" onClick={() => startCreate("typst")}>
-                <FileText size={14} aria-hidden /> {t("projects.newTypst")}
-              </nve-menu-item>
-              {latexEnabled && (
-                <nve-menu-item role="menuitem" data-action="new-latex" onClick={() => startCreate("latex")}>
-                  <FileText size={14} aria-hidden /> {t("projects.newLatex")}
+        {canCreateProjects ? (
+          <div className="naskah-new-project">
+            <nve-button
+              role="button"
+              interaction="emphasis"
+              popovertarget={NEW_PROJECT_MENU_ID}
+              className="naskah-new-project-trigger"
+              data-action="new-project"
+            >
+              <Plus size={16} aria-hidden />
+              {t("projects.newProject")}
+              <ChevronDown size={14} aria-hidden />
+            </nve-button>
+            <nve-dropdown id={NEW_PROJECT_MENU_ID} position="bottom" alignment="start">
+              <nve-menu>
+                <nve-menu-item role="menuitem" data-action="new-typst" onClick={() => startCreate("typst")}>
+                  <FileText size={14} aria-hidden /> {t("projects.newTypst")}
                 </nve-menu-item>
-              )}
-              <nve-divider />
-              <nve-menu-item
-                role="menuitem"
-                onClick={() => {
-                  closeNewMenu();
-                  navigate("/gallery");
-                }}
-              >
-                <LayoutTemplate size={14} aria-hidden /> {t("projects.newFromTemplate")}
-              </nve-menu-item>
-              {externalGitProviders.length > 0 && (
+                {latexEnabled && (
+                  <nve-menu-item role="menuitem" data-action="new-latex" onClick={() => startCreate("latex")}>
+                    <FileText size={14} aria-hidden /> {t("projects.newLatex")}
+                  </nve-menu-item>
+                )}
+                <nve-divider />
                 <nve-menu-item
                   role="menuitem"
                   onClick={() => {
                     closeNewMenu();
-                    setExternalGitImportDialogOpen(true);
+                    navigate("/gallery");
                   }}
                 >
-                  <Download size={14} aria-hidden />{" "}
-                  {t("externalGit.importFrom", {
-                    provider:
-                      externalGitProviders.length === 1
-                        ? externalGitProviders[0]?.display_name ?? t("externalGit.providerGeneric")
-                        : t("externalGit.providerGeneric")
-                  })}
+                  <LayoutTemplate size={14} aria-hidden /> {t("projects.newFromTemplate")}
                 </nve-menu-item>
-              )}
-              {pptxImport.visible && (
-                <nve-menu-item
-                  role="menuitem"
-                  onClick={() => {
-                    closeNewMenu();
-                    pptxImport.reset();
-                    setPptxImportDialogOpen(true);
-                  }}
-                >
-                  <FileUp size={14} aria-hidden /> {t("processing.importPptx")}
-                </nve-menu-item>
-              )}
-            </nve-menu>
-          </nve-dropdown>
-        </div>
+                {externalGitProviders.length > 0 && (
+                  <nve-menu-item
+                    role="menuitem"
+                    onClick={() => {
+                      closeNewMenu();
+                      setExternalGitImportDialogOpen(true);
+                    }}
+                  >
+                    <Download size={14} aria-hidden />{" "}
+                    {t("externalGit.importFrom", {
+                      provider:
+                        externalGitProviders.length === 1
+                          ? externalGitProviders[0]?.display_name ?? t("externalGit.providerGeneric")
+                          : t("externalGit.providerGeneric")
+                    })}
+                  </nve-menu-item>
+                )}
+                {pptxImport.visible && (
+                  <nve-menu-item
+                    role="menuitem"
+                    onClick={() => {
+                      closeNewMenu();
+                      pptxImport.reset();
+                      setPptxImportDialogOpen(true);
+                    }}
+                  >
+                    <FileUp size={14} aria-hidden /> {t("processing.importPptx")}
+                  </nve-menu-item>
+                )}
+              </nve-menu>
+            </nve-dropdown>
+          </div>
+        ) : (
+          <p className="naskah-new-project-notice" role="note">
+            {t("projects.studentNotice")}
+          </p>
+        )}
         <nav className="naskah-dashboard-filters" aria-label={t("projects.filtersLabel")}>
           {filters.map((item) => (
             <button
@@ -369,15 +378,17 @@ export function NaskahProjectsPage({
                     >
                       <Pencil size={15} />
                     </UiIconButton>
-                    <UiIconButton
-                      tooltip={t("projects.copy")}
-                      label={t("projects.copy")}
-                      onClick={() =>
-                        setCopyDialog({ project, name: `${project.name} ${t("projects.copySuffix")}` })
-                      }
-                    >
-                      <Copy size={15} />
-                    </UiIconButton>
+                    {canCreateProjects && (
+                      <UiIconButton
+                        tooltip={t("projects.copy")}
+                        label={t("projects.copy")}
+                        onClick={() =>
+                          setCopyDialog({ project, name: `${project.name} ${t("projects.copySuffix")}` })
+                        }
+                      >
+                        <Copy size={15} />
+                      </UiIconButton>
+                    )}
                     <UiIconButton
                       tooltip={project.archived ? t("projects.unarchive") : t("projects.archive")}
                       label={project.archived ? t("projects.unarchive") : t("projects.archive")}

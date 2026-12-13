@@ -6,6 +6,17 @@ import { UiCard } from "@/components/ui";
 import type { AuthConfig, ExternalGitProvider } from "@/lib/api";
 import type { Translator, UiLocale } from "@/lib/i18n";
 
+/** Sign-in errors the backend reports by redirecting to `/signin?auth_error=`. */
+const SIGN_IN_ERROR_KEYS: Record<string, string> = {
+  domain_not_allowed: "auth.error.domainNotAllowed",
+  email_unverified: "auth.error.emailUnverified"
+};
+
+export function signInErrorKey(search: string): string | null {
+  const code = new URLSearchParams(search).get("auth_error");
+  return code ? (SIGN_IN_ERROR_KEYS[code] ?? null) : null;
+}
+
 export function SignInPage({
   config,
   locale,
@@ -38,6 +49,9 @@ export function SignInPage({
       ? "providers"
       : "unavailable";
   const subtitleKey = `auth.subtitle.${authLayout}`;
+  const authErrorKey = signInErrorKey(
+    typeof window === "undefined" ? "" : window.location.search
+  );
 
   return (
     <section className="auth-shell" data-auth-layout={authLayout}>
@@ -96,6 +110,11 @@ export function SignInPage({
             <h1>{t("auth.signIn")}</h1>
             <p>{t(subtitleKey)}</p>
           </div>
+          {authErrorKey ? (
+            <div className="auth-error-notice" role="alert">
+              {t(authErrorKey)}
+            </div>
+          ) : null}
           {accountLinkProvider ? (
             <div className="auth-account-link-notice" role="status">
               {t("auth.accountLinkRequired", {

@@ -14,12 +14,18 @@ export const idMessages: Record<string, string> = {
   "nav.profile": "Profil",
   "nav.admin": "Admin",
   "auth.signIn": "Masuk",
-  "auth.subtitle.providers": "Pilih akun pihak ketiga untuk melanjutkan.",
+  "auth.subtitle.providers": "Masuk dengan akun ITK Anda untuk melanjutkan.",
   "auth.subtitle.mixed": "Gunakan akun pihak ketiga atau masuk dengan email.",
   "auth.subtitle.local": "Masuk dengan akun platform Anda.",
   "auth.subtitle.unavailable": "Metode masuk belum dikonfigurasi untuk instalasi ini.",
   "auth.providerLogin": "Masuk dengan {provider}",
   "auth.providersLabel": "Masuk dengan",
+  "auth.error.domainNotAllowed": "Akun Google ini tidak diizinkan. Masuk dengan email ITK Anda (akun dosen, staf, atau mahasiswa).",
+  "auth.error.emailUnverified": "Email akun Google Anda belum terverifikasi. Masuk dengan email ITK Anda.",
+  "profile.roleDosen": "Dosen",
+  "profile.roleStaf": "Staf",
+  "profile.roleMahasiswa": "Mahasiswa",
+  "projects.studentNotice": "Akun mahasiswa membuka proyek yang dibagikan dosen. Minta dosen Anda untuk mengundang Anda.",
   "auth.emailAccount": "Akun email",
   "auth.orUseEmail": "atau lanjutkan dengan email",
   "auth.loginTab": "Masuk",
@@ -954,6 +960,8 @@ export const idMessages: Record<string, string> = {
 };
 
 export const idServerErrorMessages: Record<string, string> = {
+  "Students cannot create their own projects. Ask your lecturer to invite you to a project":
+    "Mahasiswa tidak dapat membuat proyek sendiri. Minta dosen Anda untuk mengundang Anda ke proyek",
   "OIDC login is disabled by the administrator": "Login OIDC dinonaktifkan oleh administrator",
   "OIDC is not configured yet. Contact an administrator":
     "OIDC belum dikonfigurasi. Hubungi administrator",
