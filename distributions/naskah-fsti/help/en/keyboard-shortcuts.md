@@ -6,7 +6,10 @@
 | --- | --- |
 | Request an immediate save | `Mod+S` |
 | Select all | `Mod+A` |
-| Find in the current file | `Mod+F` |
+| Find and replace in the current file | `Mod+F` |
+| Toggle line comment | `Mod+/` |
+| Select next occurrence | `Mod+D` |
+| Go to line | `Mod+Alt+G` |
 | Undo | `Mod+Z` |
 | Redo | `Shift+Mod+Z` |
 | Indent selection | `Tab` |

@@ -263,7 +263,7 @@ besar ada di `extract()`, yang tidak dipakai TOSS. Crate unmaintained tanpa peng
 | Typst + LaTeX, compile di browser | ✅ ada |
 | Editor kolaboratif realtime, presence | ✅ ada |
 | Proyek privat, share read/write, share link | ✅ ada (link publik bisa dimatikan; kedaluwarsa guest 30 hari) |
-| i18n | ✅ ada (`en`, `zh-CN`, ±1.800 string), tinggal tambah `id` |
+| i18n | ✅ `id` (default) + `en` sudah ditambahkan di Fase 2; `zh-CN` tetap di kode tapi disembunyikan |
 | Login OIDC generik (bisa untuk Google) | ⚠️ ada, perlu `email_verified`, allowlist domain, dan mapping role (H2) |
 | Bootstrap admin via env | ✅ ada (perlu diperketat, H2) |
 | Riwayat versi / revisi + Git | ✅ ada (diff visual perlu dicek di runtime) |
@@ -274,7 +274,26 @@ besar ada di `extract()`, yang tidak dipakai TOSS. Crate unmaintained tanpa peng
 | Komentar & track changes | ❌ belum ada (tabel `comments` ada tapi kosong fungsinya) |
 | Unduh semua data / hapus akun | ❌ belum dicek, kemungkinan belum ada |
 | Impor proyek dari ZIP | ❌ hanya ekspor ZIP; impor yang ada hanya PPTX dan Git |
-| PDF/A, Zotero, konverter LaTeX→Typst | ❌ belum ada |
+| PDF/A, Zotero, konverter LaTeX→Typst | ❌ belum ada (Fase 2 baru menambah **panel bantuan** padanan LaTeX→Typst, bukan konverter otomatis) |
+
+### 4.1 Kemiripan alur kerja dengan Overleaf (Fase 2, poin 4)
+
+| Di Overleaf | Di Naskah FSTI | Status |
+|---|---|---|
+| Tiga panel: berkas, editor, PDF | Berkas / Editor / Pratinjau, bisa diubah ukurannya | ✅ bawaan TOSS |
+| Recompile | Typst dikompilasi otomatis saat mengetik (tidak perlu tombol) | ✅ |
+| Log error dengan lompat ke baris | Panel diagnostik dengan tombol Go | ✅ |
+| Klik PDF ↔ sumber (SyncTeX) | Klik pratinjau ↔ sumber | ✅ |
+| Unduh PDF / sumber ZIP | Ada di toolbar pratinjau dan Pengaturan | ✅ |
+| Share, akses baca/tulis, link | Pengaturan → Akses | ✅ |
+| History | Panel Revisi + snapshot | ✅ |
+| `Ctrl+/` komentar, `Ctrl+F` cari-ganti, `Ctrl+S` | Keymap CodeMirror (dicatat di Bantuan → Pintasan) | ✅ |
+| Galeri template | Galeri | ✅ (template fakultas di Fase 5) |
+| Word count | — | ❌ kandidat Fase 6 (hitung dari hasil kompilasi, bukan dari sumber) |
+| Komentar & track changes | — | ❌ Fase 6 |
+| Spell check | — | ❌ Fase 6 |
+
+Branding tidak memakai nama, logo, maupun warna Overleaf: aksen `#1E7F5C` dan logo "N" orisinal.
 
 ---
 

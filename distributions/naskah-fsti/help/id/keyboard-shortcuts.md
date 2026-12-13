@@ -6,7 +6,10 @@
 | --- | --- |
 | Minta penyimpanan segera | `Mod+S` |
 | Pilih semua | `Mod+A` |
-| Cari di berkas saat ini | `Mod+F` |
+| Cari dan ganti di berkas saat ini | `Mod+F` |
+| Komentari/batalkan komentar baris | `Mod+/` |
+| Pilih kemunculan berikutnya | `Mod+D` |
+| Ke baris tertentu | `Mod+Alt+G` |
 | Urungkan | `Mod+Z` |
 | Ulangi | `Shift+Mod+Z` |
 | Indentasi pilihan | `Tab` |
