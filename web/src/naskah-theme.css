@@ -1,12 +1,68 @@
 /*
- * Naskah FSTI theme: flat, professional surfaces.
+ * Naskah FSTI theme.
  *
- * Overrides upstream decorative effects (accent edge lines, glows, blurred
- * blobs, grid patterns, tilted 3D mockups, gradients) without editing the
- * upstream stylesheets, so TOSS updates still merge cleanly. Every selector is
- * prefixed with `html` to win over route stylesheets that load later.
+ * 1. Tokens: neutral scale, radii, and control styling for the whole app.
+ * 2. Flat surfaces: upstream decorative effects (accent edge lines, glows,
+ *    blurred blobs, grid patterns, tilted 3D mockups, gradients) are removed.
+ * 3. Naskah-specific placements (logo, fixes).
+ *
+ * Upstream stylesheets stay untouched so TOSS updates merge cleanly. Selectors
+ * are prefixed with `html` to win over route stylesheets that load later.
  * Functional loading shimmers are kept.
  */
+
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+
+/* Neutral scale: upstream slate lightness, re-hued from blue (248) to a faint
+   green-gray (155) so surfaces harmonize with the brand green. */
+html[nve-theme~="light"] {
+  --nve-ref-color-neutral-100: oklch(98.5% 0.003 155);
+  --nve-ref-color-neutral-200: oklch(97.5% 0.003 155);
+  --nve-ref-color-neutral-300: oklch(96.5% 0.004 155);
+  --nve-ref-color-neutral-400: oklch(95% 0.004 155);
+  --nve-ref-color-neutral-500: oklch(93.5% 0.005 155);
+  --nve-ref-color-neutral-600: oklch(91% 0.005 155);
+  --nve-ref-color-neutral-700: oklch(89% 0.005 155);
+  --nve-ref-color-neutral-800: oklch(84% 0.006 155);
+  --nve-ref-color-neutral-900: oklch(66% 0.007 155);
+  --nve-ref-color-neutral-1000: oklch(58% 0.007 155);
+  --nve-ref-color-neutral-1100: oklch(48% 0.008 155);
+  --nve-ref-color-neutral-1200: oklch(22% 0.01 155);
+
+  /* Radii: restrained, professional corners (controls 6, panels 8, cards 10). */
+  --toss-radius-control: 6px;
+  --toss-radius-panel: 8px;
+  --toss-radius-card: 10px;
+
+  /* One soft elevation for cards; overlays keep upstream depth. */
+  --toss-shadow-surface: 0 1px 2px rgb(16 24 20 / 5%);
+}
+
+/* Buttons: 6px corners instead of pills. */
+html nve-button {
+  --border-radius: var(--toss-radius-control);
+}
+
+/* Text fields and selects: white with a visible border (clearer, more standard
+   than filled gray fields). */
+html nve-input,
+html nve-select,
+html nve-search {
+  --background: var(--toss-surface);
+  --border: var(--toss-border-width) solid var(--toss-border);
+  --border-radius: var(--toss-radius-control);
+}
+
+html .ui-textarea > textarea {
+  background: var(--toss-surface);
+}
+
+/* Accented cards: neutral top edge, no colored stripe. */
+html .ui-card.is-accented {
+  border-top: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+/* ── 2. Flat surfaces ──────────────────────────────────────────────────── */
 
 /* Top bar: plain bottom border instead of the accent stripe. */
 html .topbar {
@@ -82,6 +138,24 @@ html .file-icon {
 
 html .external-git-sync-flow {
   background: var(--toss-surface);
+}
+
+/* ── 3. Naskah placements and fixes ────────────────────────────────────── */
+
+/* The hidden skip link's large shadow leaked into the top-left corner. */
+html .skip-link:not(:focus) {
+  box-shadow: none;
+}
+
+/* Language select was too narrow for "Bahasa Indonesia". */
+html .locale-switcher.ui-select {
+  width: 168px;
+}
+
+/* Project list: owner and date use the same type size as other metadata. */
+html .project-meta-value {
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-label);
 }
 
 /* Naskah FSTI logo placements (mark + wordmark). */

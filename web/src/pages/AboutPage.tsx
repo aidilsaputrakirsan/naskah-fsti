@@ -9,7 +9,6 @@ import {
   NASKAH_UPSTREAM_URL
 } from "@/lib/naskah";
 import lambangItk from "@/assets/naskah/lambang-itk.webp";
-import logoFsti from "@/assets/naskah/logo-fsti.webp";
 import "@/pages/about.css";
 
 function ExternalLink({ href, children }: { href: string; children: string }) {
@@ -29,7 +28,6 @@ export function AboutPage({ t, signedIn }: { t: Translator; signedIn: boolean })
 
       <div className="about-institution">
         <img src={lambangItk} alt={t("about.itkLogoAlt")} width={56} height={56} />
-        <img src={logoFsti} alt={t("about.fstiLogoAlt")} width={56} height={56} />
         <p>{t("about.institution")}</p>
       </div>
 
