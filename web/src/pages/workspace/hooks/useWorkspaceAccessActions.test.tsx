@@ -6,6 +6,7 @@ import type { PropsWithChildren } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   listProjectAccessUsers,
+  listProjectInvitations,
   listProjectOrganizationAccess,
   listProjectShareLinks,
   type ProjectAccessUser,
@@ -24,6 +25,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
     listProjectAccessUsers: vi.fn(),
     listProjectOrganizationAccess: vi.fn(),
     listProjectShareLinks: vi.fn(),
+    listProjectInvitations: vi.fn(),
   };
 });
 
@@ -109,6 +111,8 @@ describe("useWorkspaceAccessActions", () => {
     vi.mocked(listProjectOrganizationAccess).mockReset();
     vi.mocked(listProjectShareLinks).mockReset();
     vi.mocked(listProjectShareLinks).mockResolvedValue([]);
+    vi.mocked(listProjectInvitations).mockReset();
+    vi.mocked(listProjectInvitations).mockResolvedValue([]);
   });
 
   it("does not carry access data across Workspace session generations", async () => {

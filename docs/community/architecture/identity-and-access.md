@@ -160,6 +160,40 @@ tokens and guest sessions, not only the settings shown to clients.
 
 The operator walkthrough is in `SETUP-GOOGLE.md` at the repository root.
 
+## Email invitations (Naskah FSTI)
+
+Projects are private: only the owner and the people they invite can open them.
+Project managers invite by email from Settings → Access
+(`backend/src/access/project_invitation.rs`):
+
+- `POST /v1/projects/{project_id}/invitations` takes `{email, permission}`,
+  with `permission` either `read` or `write`. The address is trimmed and
+  lowercased. When `ALLOWED_EMAIL_DOMAINS` is set, only those domains can be
+  invited.
+- If an account already uses that address, the role is granted at once
+  (`status: "granted"`). Inviting the owner's own address is refused, so an
+  owner is never downgraded.
+- Otherwise a row in `project_invitations` is kept (`status: "pending"`). It
+  becomes a direct role the first time that address signs in through OIDC.
+  The claim never downgrades a stronger existing role. Local password sign-ins
+  never claim pending invitations, because they do not prove ownership of the
+  address.
+- `GET` lists pending invitations and `DELETE .../invitations/{invitation_id}`
+  cancels one. `DELETE /v1/projects/{project_id}/roles/{user_id}` removes a
+  direct member. The owner role cannot be removed.
+- Every call needs the Manage permission. Grants and removals advance the
+  project access epoch and close open realtime sessions, as other grant
+  changes do.
+- The audit log records `project.invitation.granted`,
+  `project.invitation.pending` (email domain only), `project.invitation.revoke`,
+  `project.invitation.accepted` and `project.member.remove`. Invitations send
+  no email. The inviter tells the invitee to sign in.
+
+`scripts/idor-check.mjs` checks every `/v1/projects/{project_id}` operation in
+`protocol/openapi.json`, and both realtime websockets, against an outsider, an
+anonymous caller and a read-only member. It runs as part of
+`scripts/ci/integration.sh`.
+
 ## Related
 
 - [External repositories](./external-repositories.md)

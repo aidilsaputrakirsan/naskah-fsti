@@ -6,10 +6,13 @@ import {
   throwApiError
 } from "@/lib/api/core";
 import type {
+  CreateProjectInvitationInput,
+  CreateProjectInvitationResponse,
   CreateProjectShareLinkInput,
   CreateProjectShareLinkResponse,
   JoinProjectShareLinkResponse,
   ProjectAccessUserListResponse,
+  ProjectInvitation,
   ProjectOrganizationAccess,
   ProjectPermission,
   ProjectShareLink,
@@ -165,4 +168,47 @@ export async function temporaryShareLogin(token: string, displayName: string) {
     }
   );
   return parseJsonOrThrow<TemporaryShareLoginResponse>(response, "api.startGuestSession");
+}
+
+export async function listProjectInvitations(projectId: string) {
+  const response = await fetch(apiUrl(`/v1/projects/${projectId}/invitations`), {
+    cache: "no-store",
+    credentials: authCredentials(),
+    headers: authHeaders()
+  });
+  return parseJsonOrThrow<ProjectInvitation[]>(response, "api.listInvitations");
+}
+
+export async function createProjectInvitation(
+  projectId: string,
+  input: CreateProjectInvitationInput
+) {
+  const response = await fetch(apiUrl(`/v1/projects/${projectId}/invitations`), {
+    method: "POST",
+    credentials: authCredentials(),
+    headers: authHeaders({ "content-type": "application/json" }),
+    body: JSON.stringify(input)
+  });
+  return parseJsonOrThrow<CreateProjectInvitationResponse>(response, "api.createInvitation");
+}
+
+export async function revokeProjectInvitation(projectId: string, invitationId: string) {
+  const response = await fetch(
+    apiUrl(`/v1/projects/${projectId}/invitations/${invitationId}`),
+    {
+      method: "DELETE",
+      credentials: authCredentials(),
+      headers: authHeaders()
+    }
+  );
+  if (!response.ok) await throwApiError(response, "api.revokeInvitation");
+}
+
+export async function removeProjectMember(projectId: string, userId: string) {
+  const response = await fetch(apiUrl(`/v1/projects/${projectId}/roles/${userId}`), {
+    method: "DELETE",
+    credentials: authCredentials(),
+    headers: authHeaders()
+  });
+  if (!response.ok) await throwApiError(response, "api.removeMember");
 }

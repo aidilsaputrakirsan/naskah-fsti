@@ -2967,6 +2967,169 @@
         }
       }
     },
+    "/v1/projects/{project_id}/roles/{user_id}": {
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "user_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "identity-access"
+        ],
+        "operationId": "remove_project_member",
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/invitations": {
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "identity-access"
+        ],
+        "operationId": "list_project_invitations",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectInvitation"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "identity-access"
+        ],
+        "operationId": "create_project_invitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectInvitationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProjectInvitationResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/invitations/{invitation_id}": {
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "invitation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "identity-access"
+        ],
+        "operationId": "revoke_project_invitation",
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project_id}/access-users": {
       "parameters": [
         {
@@ -5624,6 +5787,68 @@
           }
         }
       },
+      "CreateProjectInvitationInput": {
+        "type": "object",
+        "required": [
+          "email",
+          "permission"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "permission": {
+            "$ref": "#/components/schemas/ProjectPermission"
+          }
+        }
+      },
+      "CreateProjectInvitationResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "The address already had an account and now has the requested role.",
+            "required": [
+              "user_id",
+              "role",
+              "status"
+            ],
+            "properties": {
+              "user_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "role": {
+                "$ref": "#/components/schemas/ProjectRole"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "granted"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The address has no account yet; access is given at its first sign-in.",
+            "required": [
+              "invitation",
+              "status"
+            ],
+            "properties": {
+              "invitation": {
+                "$ref": "#/components/schemas/ProjectInvitation"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending"
+                ]
+              }
+            }
+          }
+        ]
+      },
       "CreateProjectShareLinkInput": {
         "type": "object",
         "required": [
@@ -7736,6 +7961,43 @@
             "$ref": "#/components/schemas/ProjectRole"
           },
           "granted_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProjectInvitation": {
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "email",
+          "permission",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "permission": {
+            "$ref": "#/components/schemas/ProjectPermission"
+          },
+          "invited_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
             "type": "string",
             "format": "date-time"
           }

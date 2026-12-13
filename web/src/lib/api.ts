@@ -85,9 +85,13 @@ export {
 
 export {
   builtinTemplateThumbnailUrl,
+  createProjectInvitation,
   createProjectShareLink,
   deleteProjectOrganizationAccess,
   joinProjectShareLink,
+  listProjectInvitations,
+  removeProjectMember,
+  revokeProjectInvitation,
   listProjectAccessUsers,
   listProjectOrganizationAccess,
   listProjectShareLinks,

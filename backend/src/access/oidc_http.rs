@@ -13,6 +13,7 @@ use super::oidc_protocol::{
     OidcProtocolError,
 };
 use super::oidc_state;
+use super::project_invitation::claim_pending_invitations;
 use super::{
     auth_cookie, auth_cookie_name, auth_cookie_removal, effective_auth_settings,
     issue_session_for_request, session_cookie,
@@ -219,6 +220,31 @@ pub(crate) async fn oidc_callback(
             )
             .with_diagnostic("campus role update failed", role_error)
             .into_response();
+        }
+    }
+    // Naskah FSTI: pending email invitations are claimed only here, where the
+    // identity provider has verified the address.
+    match claim_pending_invitations(&state.db, user_id, &identity.email).await {
+        Ok(claimed) => {
+            for invitation in claimed {
+                state
+                    .collaboration
+                    .access_changed(invitation.project_id)
+                    .await;
+                record_event(
+                    &state.db,
+                    Some(user_id),
+                    "project.invitation.accepted",
+                    serde_json::json!({
+                        "project_id": invitation.project_id,
+                        "role": invitation.role
+                    }),
+                )
+                .await;
+            }
+        }
+        Err(claim_error) => {
+            error!(?claim_error, %user_id, "claiming project invitations failed");
         }
     }
     match sync_oidc_identity_groups(&state.db, user_id, &identity.groups).await {

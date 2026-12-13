@@ -60,9 +60,10 @@ async function call(method, route, { token, body, raw } = {}) {
 
 async function register(label) {
   const suffix = randomUUID().slice(0, 8);
+  const email = `idor-${label}-${suffix}@example.test`;
   const response = await call("POST", "/v1/auth/local/register", {
     body: {
-      email: `idor-${label}-${suffix}@example.test`,
+      email,
       username: `idor-${label}-${suffix}`,
       password: PASSWORD,
       display_name: `IDOR ${label}`
@@ -71,7 +72,7 @@ async function register(label) {
   if (response.status !== 200 || !response.json?.session_token) {
     throw new Error(`register ${label} failed: ${response.status} ${response.text.slice(0, 200)}`);
   }
-  return { token: response.json.session_token, userId: response.json.user_id };
+  return { token: response.json.session_token, userId: response.json.user_id, email };
 }
 
 async function expectOk(label, promise) {
@@ -138,6 +139,14 @@ await expectOk(
     body: { user_id: reader.userId, role: "ReadOnly" }
   })
 );
+const invite = await expectOk(
+  "pending invitation",
+  call("POST", `/v1/projects/${P}/invitations`, {
+    token: owner.token,
+    body: { email: `belum-daftar-${randomUUID()}@example.test`, permission: "read" }
+  })
+);
+const invitationId = invite.invitation?.id;
 const before = await snapshot();
 
 const ids = {
@@ -147,6 +156,8 @@ const ids = {
   share_link_id: shareLinkId,
   revision_id: revisionId,
   org_id: randomUUID(),
+  user_id: reader.userId,
+  invitation_id: invitationId,
   group_name: "idor-group",
   path: entryPath,
   rest: "info/refs"
@@ -173,6 +184,7 @@ const bodies = {
   "POST /v1/projects/{project_id}/files": { path: "penyerang.typ", kind: "file", content: "x" },
   "PATCH /v1/projects/{project_id}/files/move": { from_path: entryPath, to_path: "pindah.typ" },
   "POST /v1/projects/{project_id}/roles": { user_id: outsider.userId, role: "Owner" },
+  "POST /v1/projects/{project_id}/invitations": { email: outsider.email, permission: "write" },
   "PATCH /v1/projects/{project_id}/settings/entry-file": { entry_file_path: entryPath },
   "PATCH /v1/projects/{project_id}/settings/latex-engine": { latex_engine: "xetex" },
   "PUT /v1/projects/{project_id}/organization-access/{org_id}": { permission: "write" },
@@ -304,6 +316,7 @@ async function snapshot() {
   const docs = await call("GET", `/v1/projects/${P}/documents`, { token: owner.token });
   const roles = await call("GET", `/v1/projects/${P}/roles`, { token: owner.token });
   const links = await call("GET", `/v1/projects/${P}/share-links`, { token: owner.token });
+  const invitations = await call("GET", `/v1/projects/${P}/invitations`, { token: owner.token });
   return {
     name: mine?.name,
     archived: mine?.archived,
@@ -312,7 +325,8 @@ async function snapshot() {
     roles: (Array.isArray(roles.json) ? roles.json : [])
       .map((role) => `${role.user_id}:${role.role}`)
       .sort(),
-    links: (links.json?.links ?? links.json ?? []).length
+    links: (links.json?.links ?? links.json ?? []).length,
+    invitations: (Array.isArray(invitations.json) ? invitations.json : []).map((item) => item.id).sort()
   };
 }
 

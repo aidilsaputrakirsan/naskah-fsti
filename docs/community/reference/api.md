@@ -243,6 +243,9 @@ files/assets when moving between nearby history states.
 ## Sharing, roles, templates, and organizations
 
 - `GET|POST /v1/projects/{project_id}/roles`
+- `DELETE /v1/projects/{project_id}/roles/{user_id}`: remove a direct member (never the owner)
+- `GET|POST /v1/projects/{project_id}/invitations`: invite by email; pending until first OIDC sign-in
+- `DELETE /v1/projects/{project_id}/invitations/{invitation_id}`
 - `GET /v1/projects/{project_id}/access-users`
 - `GET /v1/projects/{project_id}/organization-access`
 - `PUT|DELETE /v1/projects/{project_id}/organization-access/{org_id}`

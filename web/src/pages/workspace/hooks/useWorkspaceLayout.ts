@@ -25,6 +25,20 @@ const COLLAPSED_PANEL_CONTROLS_MAX_WIDTH = 1320;
 const ACCOUNT_CONTROLS_IN_MENU_MAX_WIDTH = 1180;
 const SINGLE_PANEL_MAX_WIDTH = 980;
 const LAYOUT_PERSIST_DELAY_MS = 250;
+// Naskah FSTI: the workspace reloads itself when project access changes (for
+// example right after an invitation). Remember the open side panel across that
+// reload so the owner stays in Settings → Access.
+const RELOAD_PANEL_KEY = "naskah.workspace-panel-before-reload";
+
+function takePanelSavedBeforeReload(): WorkspaceAuxiliaryPanel | null {
+  try {
+    const saved = window.sessionStorage.getItem(RELOAD_PANEL_KEY);
+    window.sessionStorage.removeItem(RELOAD_PANEL_KEY);
+    return saved === "settings" || saved === "revisions" ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
 type PrimarySidePanel = "files" | "preview";
 type SidePanel = PrimarySidePanel | WorkspaceAuxiliaryPanel;
@@ -56,7 +70,18 @@ export function useWorkspaceLayout() {
     preview: true
   });
   const [auxiliaryPanel, setAuxiliaryPanel] =
-    useState<WorkspaceAuxiliaryPanel | null>(null);
+    useState<WorkspaceAuxiliaryPanel | null>(takePanelSavedBeforeReload);
+  useEffect(() => {
+    const remember = () => {
+      try {
+        if (auxiliaryPanel) window.sessionStorage.setItem(RELOAD_PANEL_KEY, auxiliaryPanel);
+      } catch {
+        // Storage can be unavailable in hardened browser contexts.
+      }
+    };
+    window.addEventListener("pagehide", remember);
+    return () => window.removeEventListener("pagehide", remember);
+  }, [auxiliaryPanel]);
   const [compactPanelView, selectCompactPanel] =
     useState<WorkspacePanelView>("editor");
   const viewportBand = useSyncExternalStore(

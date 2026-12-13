@@ -78,6 +78,10 @@ export function WorkspaceSettingsContainer({
     organizationAccess: projectOrgAccess,
     accessUsers: projectAccessUsers,
     shareLinks: projectShareLinks,
+    invitations: projectInvitations,
+    inviteByEmail,
+    revokeInvitation,
+    removeMember,
     createShare,
     revokeShare,
     copyToClipboard,
@@ -209,6 +213,10 @@ export function WorkspaceSettingsContainer({
       myOrganizations={organizations}
       projectOrgAccess={projectOrgAccess}
       projectAccessUsers={projectAccessUsers}
+      projectInvitations={projectInvitations}
+      onInvite={inviteByEmail}
+      onRevokeInvitation={revokeInvitation}
+      onRemoveMember={removeMember}
       error={settingsError ?? accessError}
       entryFilePending={entryFileMutation.isPending}
       latexEnginePending={latexEngineMutation.isPending}

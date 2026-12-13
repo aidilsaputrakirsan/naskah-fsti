@@ -5,11 +5,15 @@ import {
   useState,
 } from "react";
 import {
+  createProjectInvitation,
   createProjectShareLink,
   deleteProjectOrganizationAccess,
   listProjectAccessUsers,
   listProjectOrganizationAccess,
+  listProjectInvitations,
   listProjectShareLinks,
+  removeProjectMember,
+  revokeProjectInvitation,
   revokeProjectShareLink,
   upsertProjectOrganizationAccess,
   type ProjectPermission,
@@ -56,12 +60,13 @@ export function useWorkspaceAccessActions(
       presenceMembershipKey,
     ],
     queryFn: async () => {
-      const [organizationAccess, accessUsers, shareLinks] = await Promise.all([
+      const [organizationAccess, accessUsers, shareLinks, invitations] = await Promise.all([
         listProjectOrganizationAccess(projectId),
         listProjectAccessUsers(projectId).then((response) => response.users),
         listProjectShareLinks(projectId),
+        listProjectInvitations(projectId),
       ]);
-      return { organizationAccess, accessUsers, shareLinks };
+      return { organizationAccess, accessUsers, shareLinks, invitations };
     },
     enabled:
       input.projectAccessEnabled &&
@@ -111,6 +116,45 @@ export function useWorkspaceAccessActions(
       setError(
         errorMessage(error, input.t("errors.revokeShare")),
       );
+    }
+  }
+
+  // Naskah FSTI: email invitations and member removal.
+  async function inviteByEmail(
+    email: string,
+    permission: ProjectPermission,
+  ): Promise<"granted" | "pending" | null> {
+    if (!input.projectAccessEnabled || !input.projectId || !input.canManageProject) return null;
+    try {
+      const outcome = await createProjectInvitation(input.projectId, { email, permission });
+      await refreshProjectAccessData();
+      setError(null);
+      return outcome.status;
+    } catch (error) {
+      setError(errorMessage(error, input.t("errors.invite")));
+      return null;
+    }
+  }
+
+  async function revokeInvitation(invitationId: string) {
+    if (!input.projectAccessEnabled || !input.projectId || !input.canManageProject) return;
+    try {
+      await revokeProjectInvitation(input.projectId, invitationId);
+      await refreshProjectAccessData();
+      setError(null);
+    } catch (error) {
+      setError(errorMessage(error, input.t("errors.revokeInvitation")));
+    }
+  }
+
+  async function removeMember(userId: string) {
+    if (!input.projectAccessEnabled || !input.projectId || !input.canManageProject) return;
+    try {
+      await removeProjectMember(input.projectId, userId);
+      await refreshProjectAccessData();
+      setError(null);
+    } catch (error) {
+      setError(errorMessage(error, input.t("errors.removeMember")));
     }
   }
 
@@ -191,6 +235,10 @@ export function useWorkspaceAccessActions(
     organizationAccess: accessQuery.data?.organizationAccess ?? [],
     accessUsers: accessQuery.data?.accessUsers ?? [],
     shareLinks: accessQuery.data?.shareLinks ?? [],
+    invitations: accessQuery.data?.invitations ?? [],
+    inviteByEmail,
+    revokeInvitation,
+    removeMember,
     createShare,
     revokeShare,
     copyToClipboard,

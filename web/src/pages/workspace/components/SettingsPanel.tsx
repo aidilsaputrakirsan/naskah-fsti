@@ -12,7 +12,8 @@ import {
   Settings2,
   Share2,
   UserRound,
-  UsersRound
+  UsersRound,
+  X
 } from "lucide-react";
 import {
   UiBadge,
@@ -30,6 +31,7 @@ import type {
   ProjectAccessType,
   ProjectAccessUser,
   ProjectAccessSource,
+  ProjectInvitation,
   ProjectOrganizationAccess,
   ProjectPermission,
   ProjectRole,
@@ -41,6 +43,7 @@ import type {
   WorkspaceSettingsSectionId
 } from "@/pages/workspace/types";
 import { ExternalGitSettingsCard } from "./ExternalGitSettingsCard";
+import { ProjectInvitationsCard, type InviteOutcome } from "./ProjectInvitationsCard";
 
 const SETTINGS_SECTION_STORAGE_KEY = "toss.workspace-settings-section";
 
@@ -143,6 +146,10 @@ export function SettingsPanel({
   myOrganizations,
   projectOrgAccess,
   projectAccessUsers,
+  projectInvitations = [],
+  onInvite,
+  onRevokeInvitation,
+  onRemoveMember,
   error,
   entryFilePending,
   latexEnginePending,
@@ -183,6 +190,10 @@ export function SettingsPanel({
   myOrganizations: OrganizationMembership[];
   projectOrgAccess: ProjectOrganizationAccess[];
   projectAccessUsers: ProjectAccessUser[];
+  projectInvitations?: ProjectInvitation[];
+  onInvite?: (email: string, permission: ProjectPermission) => Promise<InviteOutcome>;
+  onRevokeInvitation?: (invitationId: string) => Promise<void>;
+  onRemoveMember?: (userId: string) => Promise<void>;
   error: string | null;
   entryFilePending: boolean;
   latexEnginePending: boolean;
@@ -424,6 +435,15 @@ export function SettingsPanel({
             role="tabpanel"
             aria-labelledby="settings-tab-access"
           >
+            {onInvite && onRevokeInvitation && (
+              <ProjectInvitationsCard
+                invitations={projectInvitations}
+                canManageProject={canManageProject}
+                onInvite={onInvite}
+                onRevoke={onRevokeInvitation}
+                t={t}
+              />
+            )}
             <UiCard className="settings-section-card" contentLayout="column gap:md pad:md align:horizontal-stretch">
               <UiSectionHeading icon={<Share2 size={18} aria-hidden />} title={t("share.title")} />
               <div className="settings-subcard-list">
@@ -520,6 +540,20 @@ export function SettingsPanel({
                       <small className="settings-user-source">
                         {user.sources.map((source) => formatAccessSource(source)).join(", ")}
                       </small>
+                      {onRemoveMember &&
+                        canManageProject &&
+                        user.role !== "Owner" &&
+                        user.sources.some((source) => source.kind !== "organization") && (
+                          <UiIconButton
+                            tooltip={t("invite.removeMember")}
+                            label={t("invite.removeMemberFor", {
+                              name: user.display_name || user.email
+                            })}
+                            onClick={() => onRemoveMember(user.user_id)}
+                          >
+                            <X size={15} aria-hidden />
+                          </UiIconButton>
+                        )}
                     </div>
                   ))}
                 </div>

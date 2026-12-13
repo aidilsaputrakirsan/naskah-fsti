@@ -37,6 +37,8 @@ mod personal_token_http;
 mod personal_token_model;
 mod personal_token_persistence;
 mod principal;
+mod project_invitation;
+mod project_invitation_http;
 mod resolution_persistence;
 mod session;
 mod session_http;
@@ -109,6 +111,11 @@ pub(crate) use personal_token_http::{
 };
 pub(crate) use personal_token_model::PersonalAccessTokenInfo;
 pub(crate) use principal::{authenticated_user_id, request_user_id, required_request_user_id};
+pub(crate) use project_invitation::ProjectInvitation;
+pub(crate) use project_invitation_http::{
+    create_project_invitation, list_project_invitations, remove_project_member,
+    revoke_project_invitation, CreateProjectInvitationInput, CreateProjectInvitationResponse,
+};
 pub(crate) use session_http::{
     auth_cookie, auth_cookie_name, auth_cookie_removal, auth_cookie_secure, auth_logout, auth_me,
     issue_session_for_request, session_cookie, AuthMeResponse, SessionResponse, SESSION_COOKIE,

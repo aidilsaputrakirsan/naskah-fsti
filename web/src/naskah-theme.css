@@ -447,3 +447,37 @@ html .auth-provider-section > .auth-section-label {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Project access: invite by email (Naskah FSTI). */
+html .settings-invite-form {
+  display: grid;
+  gap: 8px;
+  align-items: end;
+}
+
+html .settings-invite-form .ui-button {
+  justify-self: start;
+}
+
+html .settings-invite-notice {
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-label);
+  line-height: 1.45;
+}
+
+html .settings-invite-heading {
+  font-size: 12px;
+}
+
+html .settings-subcard-list .settings-organization-row:has(> .ui-tooltip) {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+}
+
+html .settings-user-card:has(> .ui-tooltip) {
+  grid-template-columns: 30px minmax(0, 1fr) auto auto;
+}
+
+html .settings-user-card > .ui-tooltip {
+  grid-column: 4;
+  grid-row: 1;
+}

@@ -1,11 +1,12 @@
 use super::ApiErrorResponse;
 use crate::access::{
     AdminAuthSettingsResponse, AuthConfigResponse, AuthMeResponse, CreateOrganizationInput,
-    CreatePatInput, CreatePatResponse, CreateProjectShareLinkInput, CreateProjectShareLinkResponse,
+    CreatePatInput, CreatePatResponse, CreateProjectInvitationInput,
+    CreateProjectInvitationResponse, CreateProjectShareLinkInput, CreateProjectShareLinkResponse,
     JoinProjectShareLinkResponse, LocalLoginInput, LocalRegisterInput, OrgGroupRoleMapping,
     Organization, OrganizationListResponse, OrganizationMembershipListResponse,
     PersonalAccessTokenListResponse, ProjectAccessUserListResponse, ProjectGroupRoleBinding,
-    ProjectOrganizationAccess, ProjectRoleBinding, ProjectShareLink,
+    ProjectInvitation, ProjectOrganizationAccess, ProjectRoleBinding, ProjectShareLink,
     ResolveProjectShareLinkResponse, SessionResponse, TemporaryShareLoginInput,
     TemporaryShareLoginResponse, UpsertAdminAuthSettingsInput, UpsertOrgGroupRoleMappingInput,
     UpsertProjectGroupRoleInput, UpsertProjectOrganizationAccessInput, UpsertRoleInput,
@@ -142,6 +143,37 @@ json_operation!(
     UpsertRoleInput,
     200,
     ProjectRoleBinding
+);
+empty_operation!(
+    remove_project_member,
+    delete,
+    "/v1/projects/{project_id}/roles/{user_id}",
+    "identity-access",
+    204
+);
+json_array_operation!(
+    list_project_invitations,
+    get,
+    "/v1/projects/{project_id}/invitations",
+    "identity-access",
+    200,
+    ProjectInvitation
+);
+json_operation!(
+    create_project_invitation,
+    post,
+    "/v1/projects/{project_id}/invitations",
+    "identity-access",
+    CreateProjectInvitationInput,
+    200,
+    CreateProjectInvitationResponse
+);
+empty_operation!(
+    revoke_project_invitation,
+    delete,
+    "/v1/projects/{project_id}/invitations/{invitation_id}",
+    "identity-access",
+    204
 );
 json_operation!(
     list_project_access_users,

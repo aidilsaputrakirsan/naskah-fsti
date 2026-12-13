@@ -123,6 +123,9 @@ export type ExternalGitCheckpointResponse =
   ApiSchema<"ExternalGitCheckpointResponse">;
 
 export type ProjectShareLink = ApiSchema<"ProjectShareLink">;
+export type ProjectInvitation = ApiSchema<"ProjectInvitation">;
+export type CreateProjectInvitationInput = ApiSchema<"CreateProjectInvitationInput">;
+export type CreateProjectInvitationResponse = ApiSchema<"CreateProjectInvitationResponse">;
 export type CreateProjectShareLinkResponse =
   ApiSchema<"CreateProjectShareLinkResponse">;
 export type JoinProjectShareLinkResponse =
