@@ -97,17 +97,17 @@ epoch* sehingga koneksi lama diputus/di-reauthorize (`:719`). Update dipersist s
 | H1 | ✅ Diperbaiki `99e3b46` (Tinggi) | Stored XSS via `content_type` aset yang dikendalikan klien | `workspace/assets_http.rs:28-33, 152-168` |
 | H2 | ✅ Diperbaiki `e7711dc` (Tinggi) | Promosi admin & identitas OIDC tanpa verifikasi email | `access/oidc_protocol.rs` (`identity_profile`), `access/federated_account.rs:80`, `access/local_account/registration.rs:197` |
 | H3 | ✅ Diperbaiki `9ff6c0a` (Tinggi) | `pdfjs-dist` rentan eksekusi JS dari PDF berbahaya | `web/package.json` |
-| M1 | Sedang | Tidak ada rate limit sama sekali (login, API, WS, upload) | seluruh `server/` |
+| M1 | ✅ Diperbaiki Fase 4 (Sedang) | Tidak ada rate limit sama sekali (login, API, WS, upload). Sekarang endpoint login/registrasi/temporary-login dibatasi per IP (`AUTH_RATE_LIMIT_PER_MINUTE`, OIDC 6×). Batas umum API/WS/upload tetap di reverse proxy (Fase 7) | `server/rate_limit.rs` |
 | M2 | ✅ Diperbaiki `b76b054` (Tinggi, lihat §7) | WebSocket tidak memeriksa header `Origin`; cookie tanpa prefix `__Host-` | `collaboration/websocket.rs`, `access/session_http.rs` |
-| M3 | Sedang | Site admin bisa menambahkan dirinya ke organisasi yang punya akses proyek | `access/organization_http.rs` |
-| M4 | Sedang | Default produksi terbuka: registrasi lokal ON, `COOKIE_SECURE=false` | baseline migration, `.env.example` |
-| M5 | Sedang | Tidak ada kuota penyimpanan per user | – |
-| L1 | Rendah | `AUTH_DEV_HEADER_ENABLED=true` → impersonasi siapa pun via header `x-user-id` | `access/principal.rs:18` |
+| M3 | ✅ Diperbaiki Fase 4 (Sedang) | Site admin bisa menambahkan dirinya ke organisasi yang punya akses proyek. Sekarang admin tidak bisa memetakan grup OIDC yang ia ikuti sendiri, dan setiap perubahan keanggotaan dicatat di audit | `access/oidc_group_http.rs`, `access/oidc_http.rs` |
+| M4 | ✅ Diperbaiki Fase 4 (Sedang) | Default produksi terbuka: registrasi lokal ON, `COOKIE_SECURE=false`. Sekarang login/registrasi lokal default OFF bila `ALLOWED_EMAIL_DOMAINS` diisi, dan HSTS dikirim saat `COOKIE_SECURE=true` (tetap wajib diset `true` di produksi) | `access/auth_settings.rs`, `server/mod.rs` |
+| M5 | ✅ Diperbaiki Fase 4 (Sedang) | Tidak ada kuota penyimpanan per user. Sekarang kuota per peran + override admin | `workspace/storage_quota.rs` |
+| L1 | ✅ Diperbaiki Fase 4 (Rendah) | `AUTH_DEV_HEADER_ENABLED=true` → impersonasi siapa pun via header `x-user-id`. Sekarang server menolak start bila aktif bersama `COOKIE_SECURE=true` atau `APP_URL` https | `server/mod.rs` |
 | L2 | Rendah | Oracle keberadaan proyek (404 vs 403) | `workspace/project_copy.rs` |
-| L3 | Rendah | Tanpa PKCE di OIDC. Nama tampilan sudah diambil dari klaim `name` (Google), jadi tidak lagi "OIDC User". PKCE belum | `access/oidc_protocol.rs` |
+| L3 | ✅ Diperbaiki Fase 4 (Rendah) | Tanpa PKCE di OIDC. Sekarang PKCE S256, verifier disimpan di `oidc_states.pkce_verifier` | `access/oidc_protocol.rs` |
 | L6 | ✅ Diperbaiki Fase 3 (Sedang) | `AUTH_ANONYMOUS_MODE` di env tidak berlaku saat otorisasi share token/sesi tamu (`authorization.rs` membaca DB langsung), sehingga mode tamu yang dinyalakan lewat panel Admin tetap aktif walau env `off` | `access/authorization.rs` |
-| L4 | Rendah | `SESSION_SECRET` di `.env.example` tidak dipakai kode (menyesatkan) | `.env.example` |
-| L5 | Rendah–Sedang | WebSocket menerima `?session_token=` / `?share_token=` di query URL, sehingga token bisa tercatat di log akses proxy (Traefik Dokploy) | `collaboration/websocket.rs:268-280` |
+| L4 | ✅ Diperbaiki Fase 4 (Rendah) | `SESSION_SECRET` di `.env.example` tidak dipakai kode (menyesatkan). Dihapus dari `.env.example` dan panduan deploy | `.env.example` |
+| L5 | ✅ Dimitigasi Fase 4 (Rendah–Sedang) | WebSocket menerima `?session_token=` / `?share_token=` di query URL. Web client tidak pernah mengirim `session_token` (pakai cookie), dan log request aplikasi kini hanya mencatat path. `share_token` memang sudah ada di URL `/share/{token}`; matikan access log Traefik yang mencatat query | `collaboration/websocket.rs`, `server/mod.rs` |
 | O1 | Operasional | Image `minio/minio` dan `minio/mc` sudah tidak bisa ditarik dari Docker Hub, jadi `compose.build.yaml` default gagal | `compose.build.yaml` |
 
 ### 2.2 Detail
@@ -204,8 +204,16 @@ Diverifikasi ulang di localhost dengan database bersih setelah ketiga perbaikan:
 
 H3: `pdfjs-dist` 6.1.200 → 6.5.438, render PDF unggahan diuji di browser.
 
-Belum diperbaiki: M1 (rate limit), M3, M4 (konfigurasi produksi),
-M5 (kuota), L1–L5, dan `cargo update`.
+Fase 4 (13 Des 2026) menyelesaikan M1 (rate limit login), M3, M4, M5, L1, L3 dan
+memitigasi L5. Diverifikasi di localhost: PKCE terkirim (`code_challenge_method=S256`)
+dan verifier yang dirusak membuat pertukaran token gagal (401); login lokal ke-21
+dalam semenit → 429 + `Retry-After`; log aplikasi tanpa token; uji IDOR 67 operasi
+tetap 0 bocor; `cargo test` 301 lulus.
+
+Fase 4 juga menghapus `SESSION_SECRET` yang tak terpakai (L4).
+
+Belum diperbaiki: L2 (oracle 404 vs 403) dan
+`cargo update`.
 
 ### 2.4 Hasil uji runtime (localhost, 13 Des 2026)
 Skenario: akun lokal sintetis **A** (pemilik), **B** (dosen lain), **ADMIN**

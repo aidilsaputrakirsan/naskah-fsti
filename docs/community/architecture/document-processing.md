@@ -425,6 +425,27 @@ reuse another job's visibility. Mutable compiler work directories are not part
 of this cache. Blob reference tracking and retention prevent one job's deletion
 from removing content still used by another result.
 
+## Compilation sandbox in Naskah FSTI
+
+Naskah FSTI allows no server-side processing operation
+(`document_processing.allowed_operations` is empty in
+`distributions/naskah-fsti/toss.json`, and `config/deployment.toml` has no
+worker identities), and the native LaTeX worker stays off on the faculty
+server. Every compile therefore runs in the author's browser:
+
+- Typst compiles with typst.ts (WebAssembly) in a Web Worker, and LaTeX with
+  BusyTeX (WebAssembly) in a Web Worker.
+- The compiler sees an in-memory file system holding only the open
+  project's files, the built-in fonts and assets, and packages. It has no
+  access to the server's disk, to other projects, or to the user's files.
+- Typst `@preview` packages and the TeX Live tree are fetched read-only
+  through Core (`/v1/typst/packages/…`, `/v1/latex/texlive`); only the
+  package name and version leave the browser, never document content.
+- A malicious document can at worst exhaust the author's own browser tab.
+
+Enabling a processing operation or worker later must follow the trust
+boundaries below.
+
 ## Worker and sandbox trust boundaries
 
 The worker agent is operator-controlled and may authenticate to the internal
