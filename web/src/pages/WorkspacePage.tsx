@@ -28,6 +28,11 @@ import {
   type AiWorkspaceToolSource
 } from "@/features/ai";
 import {
+  LATEX_TYPST_HELP_PANEL_ID,
+  LatexTypstHelpPanel,
+  latexTypstHelpWorkspacePanel
+} from "@/features/latexTypstHelp";
+import {
   type AuthUser,
   type AnonymousMode,
   type OrganizationMembership,
@@ -240,6 +245,8 @@ function ResolvedWorkspacePage({
     assistantPanelActive,
     t
   );
+  const latexTypstHelpActive = effectiveAuxiliaryPanel === LATEX_TYPST_HELP_PANEL_ID;
+  const latexTypstHelpControl = latexTypstHelpWorkspacePanel(latexTypstHelpActive, t);
   const assistantSettingsSection = aiAssistantSettingsSection({
     enabled: aiAssistantEnabled,
     accountId: authUser?.user_id ?? null,
@@ -1204,7 +1211,10 @@ function ResolvedWorkspacePage({
             showProjectSettingsPanel={effectiveShowSettingsPanel}
             showRevisionPanel={revisionPanelActive}
             revisionsAvailable={featureAvailability.revisions}
-            optionalAuxiliaryPanels={assistantPanelControl ? [assistantPanelControl] : []}
+            optionalAuxiliaryPanels={[
+              ...(assistantPanelControl ? [assistantPanelControl] : []),
+              latexTypstHelpControl
+            ]}
             collapsePanelsIntoMenu={collapsePanelToggles}
             singlePanelMode={singlePanelMode}
             activePanel={compactPanelView}
@@ -1435,6 +1445,21 @@ function ResolvedWorkspacePage({
                 t={t}
               />
             </div>
+          </>
+        )}
+
+        {latexTypstHelpActive && (
+          <>
+            {!singlePanelMode && (
+              <div
+                className="panel-resizer"
+                onMouseDown={beginHorizontalResize(resizeAuxiliaryPanel)}
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={t("latexHelp.resize")}
+              />
+            )}
+            <LatexTypstHelpPanel width={auxiliaryPanelWidth} locale={locale} t={t} />
           </>
         )}
 

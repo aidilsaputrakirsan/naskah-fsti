@@ -1,0 +1,115 @@
+/* Naskah FSTI: LaTeX → Typst equivalence panel. */
+
+.latex-typst-help-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.latex-typst-help-title svg {
+  color: var(--toss-brand-strong);
+}
+
+.latex-typst-help-body {
+  overflow-y: auto;
+  font-size: 0.8125rem;
+}
+
+.latex-typst-help-intro,
+.latex-typst-help-empty {
+  margin: 0;
+  color: var(--toss-text-muted);
+}
+
+.latex-typst-help-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--toss-text-muted);
+}
+
+.latex-typst-help-search .ui-input {
+  flex: 1;
+}
+
+.latex-typst-help-group h3 {
+  margin: 6px 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--toss-text-muted);
+}
+
+.latex-typst-help-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.latex-typst-help-row {
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: var(--toss-radius-control);
+  background: var(--toss-surface);
+}
+
+.latex-typst-help-note {
+  font-weight: 600;
+}
+
+.latex-typst-help-row code {
+  font-family: var(--toss-font-family-mono);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.latex-typst-help-latex {
+  color: var(--toss-text-muted);
+}
+
+.latex-typst-help-latex::before {
+  content: "LaTeX  ";
+  font-weight: 600;
+}
+
+.latex-typst-help-typst {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.latex-typst-help-typst code {
+  flex: 1;
+  color: var(--toss-brand-strong);
+}
+
+.latex-typst-help-typst code::before {
+  content: "Typst  ";
+  font-weight: 600;
+}
+
+.latex-typst-help-copy {
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--toss-text-muted);
+  cursor: pointer;
+}
+
+.latex-typst-help-copy:hover,
+.latex-typst-help-copy:focus-visible {
+  color: var(--toss-brand-primary);
+  background: var(--toss-surface-subtle);
+}
+
+.latex-typst-help-guide {
+  color: var(--toss-brand-primary);
+}

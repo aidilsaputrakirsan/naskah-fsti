@@ -17,3 +17,5 @@ Clicking supported source content can reveal the corresponding preview location.
 Compilation diagnostics identify the file and source location when available. Fix the first error before chasing later messages: one syntax error can produce several downstream diagnostics.
 
 Package and compiler downloads are cached by the browser. The first compilation on a device is therefore slower than later edits.
+
+Coming from LaTeX? Open the **LaTeX → Typst** panel in the editor for a table of equivalent commands.

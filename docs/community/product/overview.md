@@ -59,6 +59,9 @@ Naskah FSTI (this fork) adds a site footer on non-workspace pages with the
 AGPL-3.0 source-code link, the license, and the developer credit, plus an
 `/about` page ("Naskah FSTI – berbasis Typst"). The links are defined once in
 `web/src/lib/naskah.ts`.
+The workspace also offers a **LaTeX → Typst** auxiliary panel
+(`web/src/features/latexTypstHelp`) with a searchable equivalence table and
+copyable Typst snippets.
 
 ## Compilation and durable processing
 
