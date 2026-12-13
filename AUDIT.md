@@ -96,7 +96,7 @@ epoch* sehingga koneksi lama diputus/di-reauthorize (`:719`). Update dipersist s
 |---|---|---|---|
 | H1 | ✅ Diperbaiki `99e3b46` (Tinggi) | Stored XSS via `content_type` aset yang dikendalikan klien | `workspace/assets_http.rs:28-33, 152-168` |
 | H2 | ✅ Diperbaiki `e7711dc` (Tinggi) | Promosi admin & identitas OIDC tanpa verifikasi email | `access/oidc_protocol.rs` (`identity_profile`), `access/federated_account.rs:80`, `access/local_account/registration.rs:197` |
-| H3 | **Tinggi** | `pdfjs-dist` rentan eksekusi JS dari PDF berbahaya | `web/package.json` |
+| H3 | ✅ Diperbaiki `9ff6c0a` (Tinggi) | `pdfjs-dist` rentan eksekusi JS dari PDF berbahaya | `web/package.json` |
 | M1 | Sedang | Tidak ada rate limit sama sekali (login, API, WS, upload) | seluruh `server/` |
 | M2 | ✅ Diperbaiki `b76b054` (Tinggi, lihat §7) | WebSocket tidak memeriksa header `Origin`; cookie tanpa prefix `__Host-` | `collaboration/websocket.rs`, `access/session_http.rs` |
 | M3 | Sedang | Site admin bisa menambahkan dirinya ke organisasi yang punya akses proyek | `access/organization_http.rs` |
@@ -198,7 +198,9 @@ Diverifikasi ulang di localhost dengan database bersih setelah ketiga perbaikan:
 | M2 | Upgrade WebSocket dan POST dengan `Origin` subdomain lain atau `null` → 403. Same-origin tetap 101/200. GET lintas-origin tidak terpengaruh. |
 | Regresi | Uji IDOR 61 operasi tetap 0 bocor. `cargo test`: 265 lulus. `clippy -D warnings` bersih. |
 
-Belum diperbaiki: **H3** (`pdfjs-dist`), M1 (rate limit), M3, M4 (konfigurasi produksi),
+H3: `pdfjs-dist` 6.1.200 → 6.5.438, render PDF unggahan diuji di browser.
+
+Belum diperbaiki: M1 (rate limit), M3, M4 (konfigurasi produksi),
 M5 (kuota), L1–L5, dan `cargo update`.
 
 ### 2.4 Hasil uji runtime (localhost, 13 Des 2026)
