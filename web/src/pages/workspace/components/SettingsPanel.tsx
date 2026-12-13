@@ -71,11 +71,21 @@ type ShareLinkCardProps = {
   copiedControl: string | null;
   copyControlKey: string;
   windowOrigin: string;
-  onCreate: () => Promise<void>;
+  onCreate: (validDays: number) => Promise<void>;
   onRevoke: (shareLinkId: string) => Promise<void>;
   onCopyToClipboard: (controlKey: string, value: string) => Promise<void>;
   t: Translator;
 };
+
+const SHARE_LINK_VALIDITY_DAYS = [7, 30, 90] as const;
+
+function formatShareExpiry(expiresAt: string) {
+  return new Date(expiresAt).toLocaleDateString(document.documentElement.lang || undefined, {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}
 
 function ShareLinkCard({
   title,
@@ -90,6 +100,7 @@ function ShareLinkCard({
   t
 }: ShareLinkCardProps) {
   const linkValue = activeShare ? `${windowOrigin}/share/${activeShare.token_value}` : "";
+  const [validDays, setValidDays] = useState<number>(30);
   return (
     <UiCard className="settings-subcard share-link-card" contentLayout="column gap:sm pad:md align:horizontal-stretch">
       <div className="settings-subcard-heading">
@@ -103,11 +114,30 @@ function ShareLinkCard({
               {t("common.disable")}
             </UiButton>
           ) : (
-            <UiButton size="sm" onClick={onCreate}>
+            <UiButton size="sm" onClick={() => onCreate(validDays)}>
               {t("common.enable")}
             </UiButton>
           ))}
       </div>
+      {canManageProject && !activeShare && (
+        <UiSelect
+          className="share-link-validity"
+          label={t("share.validFor")}
+          value={String(validDays)}
+          onChange={(event) => setValidDays(Number(event.target.value))}
+        >
+          {SHARE_LINK_VALIDITY_DAYS.map((days) => (
+            <option key={days} value={days}>
+              {t("share.validDays", { days })}
+            </option>
+          ))}
+        </UiSelect>
+      )}
+      {activeShare?.expires_at && (
+        <small className="settings-empty-copy">
+          {t("share.expiresOn", { date: formatShareExpiry(activeShare.expires_at) })}
+        </small>
+      )}
       {linkValue ? (
         <div className="settings-copy-field">
           <code className="settings-code">{linkValue}</code>
@@ -204,7 +234,7 @@ export function SettingsPanel({
   onToggleTemplate: () => Promise<void>;
   activeReadShare: ProjectShareLink | null;
   activeWriteShare: ProjectShareLink | null;
-  onCreateShare: (permission: ProjectPermission) => Promise<void>;
+  onCreateShare: (permission: ProjectPermission, validDays?: number) => Promise<void>;
   onRevokeShare: (shareLinkId: string) => Promise<void>;
   onGrantOrgAccess: (organizationId: string, permission: ProjectPermission) => Promise<void>;
   onRevokeOrgAccess: (organizationId: string) => Promise<void>;
@@ -454,7 +484,7 @@ export function SettingsPanel({
                 copiedControl={copiedControl}
                 copyControlKey="share-read-link"
                 windowOrigin={windowOrigin}
-                onCreate={() => onCreateShare("read")}
+                onCreate={(validDays) => onCreateShare("read", validDays)}
                 onRevoke={onRevokeShare}
                 onCopyToClipboard={onCopyToClipboard}
                 t={t}
@@ -467,7 +497,7 @@ export function SettingsPanel({
                     copiedControl={copiedControl}
                     copyControlKey="share-write-link"
                     windowOrigin={windowOrigin}
-                    onCreate={() => onCreateShare("write")}
+                    onCreate={(validDays) => onCreateShare("write", validDays)}
                     onRevoke={onRevokeShare}
                     onCopyToClipboard={onCopyToClipboard}
                     t={t}

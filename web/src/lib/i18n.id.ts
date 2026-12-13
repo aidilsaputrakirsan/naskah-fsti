@@ -411,6 +411,9 @@ export const idMessages: Record<string, string> = {
   "share.copy": "Salin",
   "share.copied": "Tersalin",
   "share.revoke": "Cabut",
+  "share.validFor": "Berlaku selama",
+  "share.validDays": "{days} hari",
+  "share.expiresOn": "Berlaku sampai {date}. Nonaktifkan untuk menghentikan akses lebih cepat.",
   "invite.title": "Undang lewat email",
   "invite.description": "Hanya orang yang Anda undang yang bisa membuka proyek ini. Orang yang belum punya akun mendapat akses saat pertama kali masuk dengan alamat itu.",
   "invite.email": "Alamat email",
@@ -979,6 +982,7 @@ export const idMessages: Record<string, string> = {
 };
 
 export const idServerErrorMessages: Record<string, string> = {
+  "Share-link expiration is later than this server allows": "Masa berlaku tautan melebihi batas yang diizinkan server",
   "Enter a valid email address": "Masukkan alamat email yang valid",
   "Only campus email addresses can be invited": "Hanya alamat email kampus yang bisa diundang",
   "This person already owns the project": "Orang ini sudah menjadi pemilik proyek",

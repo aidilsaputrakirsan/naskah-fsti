@@ -43,6 +43,7 @@ mod resolution_persistence;
 mod session;
 mod session_http;
 mod session_persistence;
+mod share_link_policy;
 mod sharing;
 mod sharing_http;
 mod sharing_model;
@@ -120,6 +121,7 @@ pub(crate) use session_http::{
     auth_cookie, auth_cookie_name, auth_cookie_removal, auth_cookie_secure, auth_logout, auth_me,
     issue_session_for_request, session_cookie, AuthMeResponse, SessionResponse, SESSION_COOKIE,
 };
+pub(crate) use share_link_policy::ShareLinkPolicy;
 pub(crate) use sharing::revoke_project_temporary_sessions;
 pub(crate) use sharing_http::{
     create_project_share_link, create_temporary_share_login, join_project_share_link,

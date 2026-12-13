@@ -323,6 +323,9 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         restricted = campus_policy.is_restricted(),
         "campus email-domain policy loaded"
     );
+    crate::access::ShareLinkPolicy::from_env().map_err(|error| {
+        std::io::Error::new(std::io::ErrorKind::InvalidInput, error.to_string())
+    })?;
     let identity_provider_id = env::var("IDENTITY_PROVIDER_ID")
         .ok()
         .map(|value| value.trim().to_ascii_lowercase())

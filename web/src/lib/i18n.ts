@@ -426,6 +426,9 @@ const messages: Record<UiLocale, Record<string, string>> = {
     "share.copy": "Copy",
     "share.copied": "Copied",
     "share.revoke": "Revoke",
+    "share.validFor": "Valid for",
+    "share.validDays": "{days} days",
+    "share.expiresOn": "Works until {date}. Disable it to stop access sooner.",
     "invite.title": "Invite by email",
     "invite.description": "Only the people you invite can open this project. Someone without an account yet gets access the first time they sign in with that address.",
     "invite.email": "Email address",
@@ -1412,6 +1415,9 @@ const messages: Record<UiLocale, Record<string, string>> = {
     "share.copy": "复制",
     "share.copied": "已复制",
     "share.revoke": "撤销",
+    "share.validFor": "有效期",
+    "share.validDays": "{days} 天",
+    "share.expiresOn": "有效期至 {date}。可随时停用以提前停止访问。",
     "invite.title": "通过邮箱邀请",
     "invite.description": "只有被邀请的人才能打开此项目。尚无账号的人会在首次使用该邮箱登录时获得访问权限。",
     "invite.email": "邮箱地址",
@@ -2034,6 +2040,7 @@ export function formatDateTime(locale: UiLocale, value: string | number | Date) 
 }
 
 const zhServerErrorMessages: Record<string, string> = {
+  "Share-link expiration is later than this server allows": "共享链接的有效期超过了服务器允许的上限",
   "Enter a valid email address": "请输入有效的邮箱地址",
   "Only campus email addresses can be invited": "只能邀请校园邮箱地址",
   "This person already owns the project": "此人已是项目所有者",

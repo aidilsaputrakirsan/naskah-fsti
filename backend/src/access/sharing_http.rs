@@ -1,3 +1,4 @@
+use super::share_link_policy::current_share_link_policy;
 use super::sharing::{
     self, CreateTemporaryShareLoginError, EnableProjectShareLinkError, JoinProjectShareLinkError,
     ResolveProjectShareLinkError, RevokeProjectShareLinkError,
@@ -102,6 +103,16 @@ pub(crate) async fn create_project_share_link(
                 })
         })
         .transpose()?;
+    // Naskah FSTI: every share link expires, within SHARE_LINK_MAX_DAYS.
+    let expires_at = current_share_link_policy()
+        .resolve_expiry(expires_at, Utc::now())
+        .map_err(|_| {
+            ApiError::new(
+                StatusCode::BAD_REQUEST,
+                ApiErrorCode::BadRequest,
+                "Share-link expiration is later than this server allows",
+            )
+        })?;
     let mutation = sharing::enable_project_share_link(
         &state.db,
         project_id,

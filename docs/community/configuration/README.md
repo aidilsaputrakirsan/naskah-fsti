@@ -59,8 +59,9 @@ defaults to 30. The platform termination grace period must exceed it.
 - Non-empty `OIDC_*` and explicitly set `AUTH_*` environment values override
   the corresponding database-backed administrator settings.
 - Naskah FSTI: `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` fill the OIDC client
-  when `OIDC_*` is empty. `ALLOWED_EMAIL_DOMAINS` and
-  `STUDENT_CAN_CREATE_PROJECT` are environment-only (see
+  when `OIDC_*` is empty. `ALLOWED_EMAIL_DOMAINS`,
+  `STUDENT_CAN_CREATE_PROJECT` and `SHARE_LINK_MAX_DAYS` (default 90; `0`
+  allows links that never expire) are environment-only (see
   [Identity and access](../architecture/identity-and-access.md)).
 - Deployment TOML never reads provider credentials from fields in the document; secret
   environment names are derived from the validated instance ID.

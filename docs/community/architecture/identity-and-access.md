@@ -113,6 +113,13 @@ link prevents new redemption; it does not silently revoke an authenticated
 role already granted through that link. Marking a project as a template
 revokes its temporary guest sessions in the template-status transaction.
 
+Naskah FSTI: share links are off until a project manager enables one, and
+every link expires. A link created without `expires_at` lasts 30 days, and no
+link may outlive `SHARE_LINK_MAX_DAYS` (default 90). Larger requests are refused
+with `400`. Settings → Access offers 7, 30 or 90 days and shows the expiry
+date. An expired link is shown as disabled. `SHARE_LINK_MAX_DAYS=0` restores
+the upstream behaviour of links without an expiry.
+
 ## Bootstrap administration
 
 The service does not create a default administrator or print a password on

@@ -93,10 +93,14 @@ export function useWorkspaceAccessActions(
     await accessQuery.refetch();
   }
 
-  async function createShare(permission: ProjectPermission) {
+  async function createShare(permission: ProjectPermission, validDays?: number) {
     if (!input.projectAccessEnabled || !input.projectId || !input.canManageProject) return;
     try {
-      await createProjectShareLink(input.projectId, { permission });
+      // Naskah FSTI: share links expire; the server caps and defaults the date.
+      const expires_at = validDays
+        ? new Date(Date.now() + validDays * 24 * 60 * 60 * 1000).toISOString()
+        : undefined;
+      await createProjectShareLink(input.projectId, { permission, expires_at });
       await refreshProjectAccessData();
       setError(null);
     } catch (error) {

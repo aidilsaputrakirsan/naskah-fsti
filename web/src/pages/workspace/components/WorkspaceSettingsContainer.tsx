@@ -166,13 +166,17 @@ export function WorkspaceSettingsContainer({
     projection.nodes,
     projection.projectType,
   ]);
+  // Naskah FSTI: an expired link no longer works, so it is shown as disabled.
+  const isLive = (link: (typeof projectShareLinks)[number]) =>
+    !link.revoked_at &&
+    (!link.expires_at || Date.parse(link.expires_at) > Date.now());
   const activeReadShare =
     projectShareLinks.find(
-      (link) => link.permission === "read" && !link.revoked_at,
+      (link) => link.permission === "read" && isLive(link),
     ) ?? null;
   const activeWriteShare =
     projectShareLinks.find(
-      (link) => link.permission === "write" && !link.revoked_at,
+      (link) => link.permission === "write" && isLive(link),
     ) ?? null;
 
   const mutateEntryFile = async (entryFilePath: string) => {
