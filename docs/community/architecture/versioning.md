@@ -60,6 +60,18 @@ Text and binary entries are kept distinct at the Workspace/Versioning boundary.
 Git bytes never masquerade as object-store records, and Workspace callers do
 not interpret repository internals.
 
+### Comparison and restore (Naskah FSTI)
+
+The Naskah FSTI distribution compares an opened revision with the live
+workspace in the browser (`web/src/pages/workspace/revisionCompare.ts`) and
+shows a line diff per file. Restoring adds no Versioning endpoint. The browser
+first creates a named revision of the current workspace, then writes the
+snapshot content through the ordinary Workspace writes
+(`PUT /v1/projects/{project_id}/documents/by-path/{path}` and asset upload).
+Each of those calls checks the Write role, records an audit event, and
+broadcasts the change to open editors. Files created after the snapshot are
+kept, so a restore never deletes content.
+
 ## Direct Git smart HTTP
 
 The project-scoped Git endpoint delegates protocol transport to

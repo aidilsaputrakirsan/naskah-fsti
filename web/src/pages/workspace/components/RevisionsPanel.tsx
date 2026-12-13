@@ -27,6 +27,8 @@ export function RevisionsPanel({
   onCreateRevision,
   onOpenRevision,
   onLoadMore,
+  compareView = "changes",
+  onCompareViewChange,
   locale,
   t
 }: {
@@ -44,6 +46,9 @@ export function RevisionsPanel({
   onCreateRevision: (summary: string) => Promise<void>;
   onOpenRevision: (revisionId: string) => void;
   onLoadMore: () => void;
+  /** Naskah FSTI: how the selected snapshot is shown in the editor area. */
+  compareView?: "changes" | "content";
+  onCompareViewChange?: (view: "changes" | "content") => void;
   locale: UiLocale;
   t: Translator;
 }) {
@@ -125,6 +130,26 @@ export function RevisionsPanel({
             )}
           </div>
         </div>
+        {isRevisionMode && onCompareViewChange && (
+          <div className="revision-view-switch" role="group" aria-label={t("revisions.compare.viewLabel")}>
+            <UiButton
+              size="sm"
+              variant={compareView === "changes" ? "primary" : "secondary"}
+              aria-pressed={compareView === "changes"}
+              onClick={() => onCompareViewChange("changes")}
+            >
+              {t("revisions.compare.viewChanges")}
+            </UiButton>
+            <UiButton
+              size="sm"
+              variant={compareView === "content" ? "primary" : "secondary"}
+              aria-pressed={compareView === "content"}
+              onClick={() => onCompareViewChange("content")}
+            >
+              {t("revisions.compare.viewContent")}
+            </UiButton>
+          </div>
+        )}
         <div className="panel-content">
           <HistoryPanel
             revisions={revisions.map((revision) => ({

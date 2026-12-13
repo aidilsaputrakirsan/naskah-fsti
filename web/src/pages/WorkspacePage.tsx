@@ -46,6 +46,12 @@ import { FileTreePanel } from "@/pages/workspace/components/FileTreePanel";
 import { EditorPanel } from "@/pages/workspace/components/EditorPanel";
 import { PreviewPanel } from "@/pages/workspace/components/PreviewPanel";
 import { RevisionsPanel } from "@/pages/workspace/components/RevisionsPanel";
+import {
+  RevisionComparePane,
+  RevisionRestoreDialog
+} from "@/pages/workspace/components/RevisionComparePane";
+import { useLiveDocumentsForRevision, useRevisionRestore } from "@/pages/workspace/hooks/useRevisionRestore";
+import { compareRevisionFiles } from "@/pages/workspace/revisionCompare";
 import { WorkspaceSettingsContainer } from "@/pages/workspace/components/WorkspaceSettingsContainer";
 import { WorkspaceAccessBanner } from "@/pages/workspace/components/WorkspaceAccessBanner";
 import { WorkspaceOverlays } from "@/pages/workspace/components/WorkspaceOverlays";
@@ -1116,6 +1122,43 @@ function ResolvedWorkspacePage({
     },
     [activeLiveDocReady, createRevision, sendSyncSnapshot, t]
   );
+  // Naskah FSTI: compare the selected snapshot with the live workspace and
+  // restore files from it.
+  const [revisionCompareView, setRevisionCompareView] = useState<"changes" | "content">("changes");
+  const activeRevision = revisions.find((revision) => revision.id === activeRevisionId) ?? null;
+  const activeRevisionLabel = activeRevision
+    ? `${activeRevision.summary === "Online updates" ? t("revisions.onlineUpdates") : activeRevision.summary} (${new Date(activeRevision.created_at).toLocaleString(locale)})`
+    : "";
+  const revisionLiveDocs = useLiveDocumentsForRevision(projectId, activeRevisionId, docs);
+  const revisionChanges = useMemo(
+    () => isRevisionMode
+      ? compareRevisionFiles({
+          revisionDocs,
+          revisionAssets: revisionAssetBase64,
+          revisionAssetMeta,
+          liveDocs: revisionLiveDocs,
+          liveAssets: assetBase64
+        })
+      : [],
+    [assetBase64, revisionLiveDocs, isRevisionMode, revisionAssetBase64, revisionAssetMeta, revisionDocs]
+  );
+  const revisionRestore = useRevisionRestore({
+    projectId,
+    canWrite: !!canWrite,
+    contentEpoch,
+    revisionDocs,
+    revisionAssets: revisionAssetBase64,
+    revisionAssetMeta,
+    liveDocs: revisionLiveDocs,
+    liveAssets: assetBase64,
+    revisionLabel: activeRevisionLabel,
+    createRevision,
+    updateDocumentContent,
+    refreshProjectData,
+    leaveRevision: clearRevisionSelection,
+    selectActivePath,
+    t
+  });
   const saveActiveDocumentNow = useCallback(() => {
     if (
       !projectId ||
@@ -1349,7 +1392,20 @@ function ResolvedWorkspacePage({
               reconnectCountdownText={reconnectCountdownText}
               onReconnectNow={reconnectNow}
               activePathExistsInTree={activePathExistsInTree}
-              editorOverride={assistantEditProposal ? (
+              editorOverride={isRevisionMode && revisionCompareView === "changes" && isActiveTextDoc ? (
+                <RevisionComparePane
+                  path={activePath}
+                  revisionText={revisionDocs[activePath] ?? ""}
+                  liveText={Object.prototype.hasOwnProperty.call(revisionLiveDocs, activePath) ? revisionLiveDocs[activePath] : null}
+                  changes={revisionChanges}
+                  canWrite={!!canWrite}
+                  restorePending={revisionRestore.pending}
+                  onSelectPath={selectActivePath}
+                  onRestoreFile={() => revisionRestore.requestRestore(activePath)}
+                  onRestoreAll={() => revisionRestore.requestRestore(null)}
+                  t={t}
+                />
+              ) : assistantEditProposal ? (
                 <AssistantEditReviewPane
                   proposal={assistantEditProposal}
                   canAccept={assistantEditProposalIsCurrent}
@@ -1557,12 +1613,24 @@ function ResolvedWorkspacePage({
               onCreateRevision={createCurrentRevision}
               onOpenRevision={openRevision}
               onLoadMore={loadMoreRevisions}
+              compareView={revisionCompareView}
+              onCompareViewChange={setRevisionCompareView}
               locale={locale}
               t={t}
             />
           </>
         )}
       </section>
+
+      <RevisionRestoreDialog
+        request={revisionRestore.request}
+        revisionLabel={activeRevisionLabel}
+        pending={revisionRestore.pending}
+        error={revisionRestore.error}
+        onCancel={revisionRestore.cancelRestore}
+        onConfirm={() => void revisionRestore.confirmRestore()}
+        t={t}
+      />
 
       <WorkspaceOverlays
         contextMenu={contextMenu}

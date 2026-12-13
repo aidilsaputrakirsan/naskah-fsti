@@ -241,3 +241,195 @@ nve-button.history-item.loading {
     animation: none;
   }
 }
+
+/* Naskah FSTI: snapshot comparison and restore. */
+
+.revision-view-switch {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.revision-view-switch .ui-button {
+  flex: 1 1 0;
+}
+
+.revision-compare {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  background: var(--toss-canvas);
+}
+
+.revision-compare-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  background: var(--toss-surface);
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.revision-compare-heading h3,
+.revision-compare-heading p {
+  margin: 0;
+}
+
+.revision-compare-heading h3 {
+  color: var(--toss-text-emphasis);
+  font-size: 14px;
+}
+
+.revision-compare-heading p {
+  margin-top: 3px;
+  color: var(--toss-text-muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+}
+
+.revision-compare-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.revision-compare-legend {
+  margin: 0;
+  padding: 6px 12px;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+  color: var(--toss-text-muted);
+  font-size: 11px;
+}
+
+.revision-compare-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 12px;
+  max-height: 72px;
+  overflow: auto;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.revision-compare-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: var(--toss-radius-control);
+  background: var(--toss-surface);
+  color: var(--toss-text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.revision-compare-file[aria-current="true"] {
+  border-color: var(--toss-brand-strong);
+  color: var(--toss-text-emphasis);
+}
+
+.revision-compare-file-mark {
+  font-weight: 700;
+}
+
+.revision-compare-file--modified .revision-compare-file-mark {
+  color: var(--toss-warning, #b45309);
+}
+
+.revision-compare-file--removed .revision-compare-file-mark {
+  color: var(--toss-danger, #b91c1c);
+}
+
+.revision-compare-file--added .revision-compare-file-mark {
+  color: var(--toss-success, #15803d);
+}
+
+.revision-compare-code {
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 0;
+  background: var(--toss-surface-preview);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.revision-compare-row {
+  display: grid;
+  grid-template-columns: 44px 44px 16px minmax(0, 1fr);
+  min-width: max-content;
+}
+
+.revision-compare-row code {
+  white-space: pre;
+  padding-right: 12px;
+  font: inherit;
+}
+
+.revision-compare-number {
+  padding-right: 8px;
+  text-align: right;
+  color: var(--toss-text-muted);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.revision-compare-sign {
+  text-align: center;
+  user-select: none;
+}
+
+.revision-compare-row--add {
+  background: color-mix(in srgb, #16a34a 16%, transparent);
+}
+
+.revision-compare-row--remove {
+  background: color-mix(in srgb, #dc2626 16%, transparent);
+}
+
+.revision-compare-skip {
+  padding: 2px 12px 2px 104px;
+  color: var(--toss-text-muted);
+  background: var(--toss-surface-subtle);
+  font-size: 11px;
+  user-select: none;
+}
+
+.revision-compare-empty {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--toss-text-muted);
+  font-family: var(--toss-font-sans, inherit);
+  font-size: 12px;
+}
+
+.revision-restore-note {
+  margin: 0 0 8px;
+  max-width: 100%;
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.revision-restore-list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  max-height: 160px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+}
+
+.revision-restore-error {
+  margin: 0;
+  color: var(--toss-danger, #b91c1c);
+  font-size: 13px;
+}

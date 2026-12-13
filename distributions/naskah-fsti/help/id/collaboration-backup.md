@@ -13,3 +13,9 @@ Editor tersambung ulang otomatis setelah gangguan jaringan singkat. Biarkan tab 
 Layanan kolaborasi dan Git adalah dua hal terpisah. Bila integrasi Git tersedia, hubungkan repositori milik Anda dan sinkronkan dengan sengaja. Anda juga bisa mengunduh arsip proyek kapan saja.
 
 Periksa status repositori dan waktu sinkronisasi terakhir sebelum menganggap Git sudah terbaru.
+
+## Riwayat versi dan pemulihan
+
+Buka panel **Riwayat** untuk melihat snapshot proyek. Klik sebuah snapshot, lalu pilih **Perubahan** untuk membandingkannya dengan versi saat ini. Baris merah hanya ada di snapshot, baris hijau ditambahkan setelahnya. Daftar di atas perbandingan menunjukkan setiap file yang berubah, dihapus, atau dibuat sejak snapshot itu. Pilih **Isi snapshot** untuk membaca file persis seperti saat snapshot dibuat.
+
+Anggota dengan akses tulis dapat memakai **Pulihkan file ini** atau **Pulihkan semua**. Sebelum menimpa apa pun, Naskah menyimpan snapshot versi saat ini dengan nama "Sebelum pemulihan …", sehingga pemulihan bisa dibatalkan dari riwayat. File yang dibuat setelah snapshot tidak ikut dihapus.
