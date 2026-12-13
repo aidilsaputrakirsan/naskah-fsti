@@ -1,3 +1,4 @@
+import { reportProjectExport } from "@/lib/api";
 import { useActorRef, useSelector } from "@xstate/react";
 import {
   useCallback,
@@ -153,6 +154,8 @@ export function useWorkspaceCompilation({
     [sessionGeneration, target, world],
   );
   const currentCompileJobRef = useRef(compileJob);
+  const projectIdRef = useRef(projectId);
+  projectIdRef.current = projectId;
   currentCompileJobRef.current = compileJob;
   const compilationActor = useActorRef(workspaceCompilationMachine, {
     input: {
@@ -174,7 +177,13 @@ export function useWorkspaceCompilation({
       onError: (job: WorkspaceCompileJob, error: unknown) => {
         compilationActor.send({ type: "export.error", job, error });
       },
-      download: downloadPdfBytes,
+      download: (bytes: Uint8Array, entryFilePath: string) => {
+        downloadPdfBytes(bytes, entryFilePath);
+        // Naskah FSTI: the PDF never reaches the server, so report the export.
+        if (projectIdRef.current) {
+          void reportProjectExport(projectIdRef.current, "pdf").catch(() => undefined);
+        }
+      },
     },
   });
   const compilationSnapshot = useSelector(

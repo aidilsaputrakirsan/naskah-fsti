@@ -3,10 +3,11 @@ use crate::workspace::{
     AdminStorageUser, AdminStorageUserListResponse, CreateDocumentInput, CreateProjectCopyInput,
     CreateProjectFileInput, CreateProjectInput, Document, DocumentsResponse, MoveProjectFileInput,
     PdfArtifact, Project, ProjectAsset, ProjectAssetContentResponse, ProjectAssetListResponse,
-    ProjectListResponse, ProjectSettings, ProjectTreeResponse, StorageQuotaSetting, StorageUsage,
-    UpdateDocumentInput, UpdateProjectArchivedInput, UpdateProjectEntryFileInput,
-    UpdateProjectLatexEngineInput, UpdateProjectNameInput, UploadAssetInput,
-    UploadPdfArtifactInput, UploadProjectThumbnailInput, UpsertDocumentByPathInput,
+    ProjectExportEventInput, ProjectListResponse, ProjectSettings, ProjectTreeResponse,
+    StorageQuotaSetting, StorageUsage, UpdateDocumentInput, UpdateProjectArchivedInput,
+    UpdateProjectEntryFileInput, UpdateProjectLatexEngineInput, UpdateProjectNameInput,
+    UploadAssetInput, UploadPdfArtifactInput, UploadProjectThumbnailInput,
+    UpsertDocumentByPathInput,
 };
 
 json_operation!(
@@ -265,4 +266,12 @@ json_operation!(
     StorageQuotaSetting,
     200,
     AdminStorageUser
+);
+empty_operation!(
+    record_project_export,
+    post,
+    "/v1/projects/{project_id}/export-events",
+    "workspace",
+    ProjectExportEventInput,
+    204
 );

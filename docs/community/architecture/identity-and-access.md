@@ -218,6 +218,23 @@ The Workspace context owns the storage quota (`backend/src/workspace/storage_quo
   project names or document content. Changes are audited as
   `admin.storage_quota.update`.
 
+## Audit log (Naskah FSTI)
+
+`audit_events` stores who did what, never document content. Payloads hold
+IDs, paths, project names, roles and email domains. Besides the upstream
+project, document, file and Git events, Naskah FSTI records:
+
+- Sign-in: `auth.local.login`, `auth.local.login_failed` (email domain only),
+  `auth.oidc.callback`, `auth.oidc.domain_rejected`, `auth.logout`.
+- Sharing: `project.share_link.create|enable|revoke|join`,
+  `project.invitation.*`, `project.member.remove`, `project.role.upsert`.
+- Export: `project.export.zip`, `project.export.pdf_artifact`, and
+  `project.export.pdf`. Typst PDFs are compiled in the browser, so the web
+  client reports a saved PDF through `POST /v1/projects/{project_id}/export-events`
+  (Read permission; recorded with `reported_by: "client"`).
+- Administration: `admin.storage_quota.update` and the upstream `admin.*`
+  events.
+
 `scripts/idor-check.mjs` checks every `/v1/projects/{project_id}` operation in
 `protocol/openapi.json`, and both realtime websockets, against an outsider, an
 anonymous caller and a read-only member. It runs as part of

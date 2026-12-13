@@ -90,8 +90,15 @@ pub(crate) async fn download_latest_project_pdf_artifact(
     headers: HeaderMap,
     Path(project_id): Path<Uuid>,
 ) -> Result<impl IntoResponse, ApiError> {
-    ensure_project_role(&state.db, &headers, project_id, AccessNeed::Read).await?;
+    let actor = ensure_project_role(&state.db, &headers, project_id, AccessNeed::Read).await?;
     let artifact = load_latest_pdf_artifact(&state.db, project_id).await?;
+    record_event(
+        &state.db,
+        Some(actor),
+        "project.export.pdf_artifact",
+        serde_json::json!({"project_id": project_id}),
+    )
+    .await;
     let mut response = axum::http::Response::new(Body::from(artifact.pdf_bytes));
     response.headers_mut().insert(
         header::CONTENT_TYPE,

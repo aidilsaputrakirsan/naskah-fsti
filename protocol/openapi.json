@@ -1672,6 +1672,49 @@
         }
       }
     },
+    "/v1/projects/{project_id}/export-events": {
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "workspace"
+        ],
+        "operationId": "record_project_export",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectExportEventInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/storage/users": {
       "get": {
         "tags": [
@@ -5734,6 +5777,12 @@
           "mahasiswa"
         ]
       },
+      "ClientExportFormat": {
+        "type": "string",
+        "enum": [
+          "pdf"
+        ]
+      },
       "CreateBuiltinTemplateProjectInput": {
         "type": "object",
         "required": [
@@ -8097,6 +8146,17 @@
             "items": {
               "$ref": "#/components/schemas/ProjectAsset"
             }
+          }
+        }
+      },
+      "ProjectExportEventInput": {
+        "type": "object",
+        "required": [
+          "format"
+        ],
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/ClientExportFormat"
           }
         }
       },

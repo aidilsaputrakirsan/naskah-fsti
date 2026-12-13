@@ -39,3 +39,13 @@ export async function updateAdminStorageQuota(userId: string, setting: StorageQu
   });
   return parseJsonOrThrow<AdminStorageUser>(response, "api.updateStorageQuota");
 }
+
+/** Naskah FSTI: best-effort audit of a PDF compiled and saved in the browser. */
+export async function reportProjectExport(projectId: string, format: "pdf") {
+  await fetch(apiUrl(`/v1/projects/${projectId}/export-events`), {
+    method: "POST",
+    credentials: authCredentials(),
+    headers: authHeaders({ "content-type": "application/json" }),
+    body: JSON.stringify({ format })
+  });
+}

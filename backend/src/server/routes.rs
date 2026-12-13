@@ -51,10 +51,10 @@ use crate::workspace::{
     download_project_archive, get_document, get_my_storage, get_project_asset,
     get_project_asset_raw, get_project_settings, get_project_thumbnail, get_project_tree,
     list_admin_storage_users, list_documents, list_project_assets, list_projects,
-    move_project_file, update_admin_storage_quota, update_document, update_project_archived,
-    update_project_entry_file, update_project_latex_engine, update_project_name,
-    upload_project_asset, upload_project_pdf_artifact, upload_project_thumbnail,
-    upsert_document_by_path,
+    move_project_file, record_project_export, update_admin_storage_quota, update_document,
+    update_project_archived, update_project_entry_file, update_project_latex_engine,
+    update_project_name, upload_project_asset, upload_project_pdf_artifact,
+    upload_project_thumbnail, upsert_document_by_path,
 };
 use axum::middleware;
 use axum::routing::{any, delete, get, patch, post, put};
@@ -192,6 +192,10 @@ pub(super) fn build_router() -> Router<AppState> {
         .route(
             "/v1/projects/{project_id}/builds",
             post(create_latex_pdf_build),
+        )
+        .route(
+            "/v1/projects/{project_id}/export-events",
+            post(record_project_export),
         )
         .route(
             "/v1/projects/{project_id}/exports/pptx",

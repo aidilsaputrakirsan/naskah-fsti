@@ -117,5 +117,6 @@ export {
 export {
   getMyStorage,
   listAdminStorageUsers,
+  reportProjectExport,
   updateAdminStorageQuota
 } from "@/lib/api/storage";

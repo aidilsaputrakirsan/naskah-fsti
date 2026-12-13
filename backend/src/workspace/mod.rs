@@ -10,6 +10,7 @@ mod document_mutations;
 mod documents;
 mod documents_http;
 mod documents_persistence;
+mod export_audit_http;
 mod file_model;
 mod file_policy;
 mod files_http;
@@ -84,6 +85,7 @@ pub(crate) use documents_http::{
     upsert_document_by_path, CreateDocumentInput, DocumentsResponse, UpdateDocumentInput,
     UpsertDocumentByPathInput,
 };
+pub(crate) use export_audit_http::{record_project_export, ProjectExportEventInput};
 pub(crate) use file_model::ProjectFileKind;
 pub(crate) use file_policy::{
     guess_content_type, is_document_text_path, looks_like_text, sanitize_project_path,

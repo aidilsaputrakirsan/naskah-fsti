@@ -50,7 +50,13 @@ pub(crate) async fn local_login(
     Json(input): Json<LocalLoginInput>,
 ) -> Result<axum::response::Response, ApiError> {
     let settings = load_auth_settings(&state).await?;
-    let user_id = authentication::authenticate(
+    // Naskah FSTI: audit sign-ins; failures record the email domain only.
+    let email_domain = input
+        .email
+        .trim()
+        .rsplit_once('@')
+        .map(|(_, domain)| domain.to_ascii_lowercase());
+    let user_id = match authentication::authenticate(
         &state.db,
         settings.allow_local_login,
         LocalLoginCommand {
@@ -59,7 +65,26 @@ pub(crate) async fn local_login(
         },
     )
     .await
-    .map_err(local_login_api_error)?;
+    {
+        Ok(user_id) => user_id,
+        Err(error) => {
+            record_event(
+                &state.db,
+                None,
+                "auth.local.login_failed",
+                serde_json::json!({"email_domain": email_domain}),
+            )
+            .await;
+            return Err(local_login_api_error(error));
+        }
+    };
+    record_event(
+        &state.db,
+        Some(user_id),
+        "auth.local.login",
+        serde_json::json!({}),
+    )
+    .await;
     issue_session_response(&state.db, &headers, user_id)
         .await
         .map_err(session_issue_api_error)

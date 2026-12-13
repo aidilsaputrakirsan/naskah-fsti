@@ -185,6 +185,7 @@ pub use external_repositories::ExternalGitCheckpointResponse;
         templates::create_from_builtin_template,
         workspace::list_projects,
         workspace::get_my_storage,
+        workspace::record_project_export,
         workspace::list_admin_storage_users,
         workspace::update_admin_storage_quota,
         workspace::create_project,

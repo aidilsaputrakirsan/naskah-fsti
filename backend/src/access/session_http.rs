@@ -82,8 +82,19 @@ pub(crate) async fn auth_me(
 
 pub(crate) async fn auth_logout(
     State(state): State<AppState>,
+    headers: HeaderMap,
     jar: CookieJar,
 ) -> axum::response::Response {
+    // Naskah FSTI: audit sign-outs of a known account.
+    if let Ok(Some(user_id)) = super::principal::request_user_id(&state.db, &headers).await {
+        crate::audit::record_event(
+            &state.db,
+            Some(user_id),
+            "auth.logout",
+            serde_json::json!({}),
+        )
+        .await;
+    }
     if let Some(token) = jar
         .get(&auth_cookie_name(SESSION_COOKIE))
         .map(|cookie| cookie.value().to_string())

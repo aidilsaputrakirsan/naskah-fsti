@@ -247,6 +247,7 @@ files/assets when moving between nearby history states.
 - `DELETE /v1/projects/{project_id}/roles/{user_id}`: remove a direct member (never the owner)
 - `GET|POST /v1/projects/{project_id}/invitations`: invite by email; pending until first OIDC sign-in
 - `DELETE /v1/projects/{project_id}/invitations/{invitation_id}`
+- `POST /v1/projects/{project_id}/export-events`: audit a PDF exported in the browser (Naskah FSTI)
 - `GET /v1/projects/{project_id}/access-users`
 - `GET /v1/projects/{project_id}/organization-access`
 - `PUT|DELETE /v1/projects/{project_id}/organization-access/{org_id}`

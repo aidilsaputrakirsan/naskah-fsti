@@ -202,7 +202,8 @@ const bodies = {
   "PATCH /v1/projects/{project_id}/archive": { archived: true },
   "POST /v1/projects/{project_id}/pdf-artifacts": { content_base64: "JVBERi0xLjQK", content_type: "application/pdf" },
   "POST /v1/projects/{project_id}/builds": {},
-  "POST /v1/projects/{project_id}/exports/pptx": {}
+  "POST /v1/projects/{project_id}/exports/pptx": {},
+  "POST /v1/projects/{project_id}/export-events": { format: "pdf" }
 };
 
 // Operations a read-only member may legitimately perform with a non-GET verb.
@@ -210,6 +211,8 @@ const readerAllowedWrites = new Set([
   // Archiving is a per-user list preference, not a project mutation.
   "PATCH /v1/projects/{project_id}/archive",
   "POST /v1/projects/{project_id}/copy",
+  // Reports a PDF the member compiled in the browser; it only writes audit.
+  "POST /v1/projects/{project_id}/export-events",
   "POST /v1/projects/{project_id}/builds",
   "POST /v1/projects/{project_id}/exports/pptx"
 ]);

@@ -17,7 +17,8 @@ pub(crate) async fn download_project_archive(
     headers: HeaderMap,
     Path(project_id): Path<Uuid>,
 ) -> Result<impl IntoResponse, ApiError> {
-    ensure_project_access(&state.db, &headers, project_id, AccessNeed::Read).await?;
+    let principal =
+        ensure_project_access(&state.db, &headers, project_id, AccessNeed::Read).await?;
     let bytes = capture_current_project_archive(
         &state.db,
         state.storage.as_ref(),
@@ -25,6 +26,13 @@ pub(crate) async fn download_project_archive(
         project_id,
     )
     .await?;
+    crate::audit::record_event(
+        &state.db,
+        principal.user_id,
+        "project.export.zip",
+        serde_json::json!({"project_id": project_id, "size_bytes": bytes.len()}),
+    )
+    .await;
     let mut response = axum::http::Response::new(Body::from(bytes));
     response.headers_mut().insert(
         header::CONTENT_TYPE,

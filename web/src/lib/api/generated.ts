@@ -967,6 +967,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{project_id}/export-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["record_project_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{project_id}/exports/pptx": {
         parameters: {
             query?: never;
@@ -1886,6 +1904,8 @@ export interface components {
         };
         /** @enum {string} */
         CampusRole: "dosen" | "staf" | "mahasiswa";
+        /** @enum {string} */
+        ClientExportFormat: "pdf";
         CreateBuiltinTemplateProjectInput: {
             name: string;
         };
@@ -2468,6 +2488,9 @@ export interface components {
         };
         ProjectAssetListResponse: {
             assets: components["schemas"]["ProjectAsset"][];
+        };
+        ProjectExportEventInput: {
+            format: components["schemas"]["ClientExportFormat"];
         };
         /** @enum {string} */
         ProjectFileKind: "file" | "directory";
@@ -5060,6 +5083,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Document"];
                 };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    record_project_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectExportEventInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error response */
             default: {
