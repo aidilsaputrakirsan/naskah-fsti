@@ -25,7 +25,7 @@ import {
   type ExternalGitProvider
 } from "@/lib/api";
 import type { Translator } from "@/lib/i18n";
-import { ProfilePage } from "@/pages/ProfilePage";
+import { ProfilePage, type ProfileAccount } from "@/pages/ProfilePage";
 
 vi.mock("@/components/ui", () => ({
   UiBadge: ({ children }: PropsWithChildren) => <span>{children}</span>,
@@ -131,14 +131,19 @@ function connection(
 
 const t: Translator = (key) => key;
 
-function renderProfile() {
+function renderProfile(account: ProfileAccount | null = null) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
   });
   return render(
     <MemoryRouter initialEntries={["/profile"]}>
       <QueryClientProvider client={queryClient}>
-        <ProfilePage externalGitProviders={[provider]} locale="en" t={t} />
+        <ProfilePage
+          account={account}
+          externalGitProviders={[provider]}
+          locale="en"
+          t={t}
+        />
       </QueryClientProvider>
     </MemoryRouter>
   );
@@ -149,6 +154,33 @@ afterEach(() => {
 });
 
 describe("ProfilePage", () => {
+  it("shows the account summary before the advanced token tools", async () => {
+    vi.mocked(getExternalGitConnectionStatus).mockResolvedValue(connection(null));
+    vi.mocked(listPersonalAccessTokens).mockResolvedValue({ tokens: [] });
+
+    renderProfile({
+      displayName: "Dosen Satu",
+      email: "dosen.satu@example.test",
+      username: "dosen.satu",
+      isAdmin: false
+    });
+
+    expect(screen.getByText("Dosen Satu")).toBeTruthy();
+    expect(screen.getByText("dosen.satu@example.test")).toBeTruthy();
+    expect(screen.getByText("profile.roleMember")).toBeTruthy();
+    expect(screen.getByText("DS")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "profile.advancedTitle" })).toBeTruthy();
+  });
+
+  it("omits the account summary when no account is given", () => {
+    vi.mocked(getExternalGitConnectionStatus).mockResolvedValue(connection(null));
+    vi.mocked(listPersonalAccessTokens).mockResolvedValue({ tokens: [] });
+
+    renderProfile();
+
+    expect(screen.queryByRole("heading", { name: "profile.advancedTitle" })).toBeNull();
+  });
+
   it("does not allow the last provider login method to be disconnected", async () => {
     vi.mocked(getExternalGitConnectionStatus).mockResolvedValue(
       connection("last_login_method")

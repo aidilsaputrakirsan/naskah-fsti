@@ -206,9 +206,19 @@ function ShareRoute() {
 }
 
 function ProfileRoute() {
-  const { authConfig, locale, t } = useAppContext();
+  const { authConfig, authUser, hasAdminAccess, locale, t } = useAppContext();
   return (
     <ProfilePage
+      account={
+        authUser
+          ? {
+              displayName: authUser.display_name,
+              email: authUser.email,
+              username: authUser.username,
+              isAdmin: hasAdminAccess
+            }
+          : null
+      }
       externalGitProviders={authConfig.external_git_providers}
       locale={locale}
       t={t}

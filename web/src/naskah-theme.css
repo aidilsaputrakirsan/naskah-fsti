@@ -83,11 +83,17 @@ html .ui-page-heading-icon {
   display: none;
 }
 
+/* nve typography forces regular weight with !important on [nve-text~=heading],
+   so the page title needs !important to get the semibold weight used elsewhere. */
 html .ui-page-heading-title-row h1 {
   font-size: 1.5rem;
-  font-weight: var(--toss-font-weight-semibold);
+  font-weight: var(--toss-font-weight-semibold) !important;
   line-height: 1.25;
   letter-spacing: -0.01em;
+}
+
+html .ui-page-heading-copy {
+  gap: 4px;
 }
 
 html .ui-page-heading-copy p {
@@ -310,4 +316,99 @@ html .preview-title-group h2 {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Gallery: source and featured markers become small neutral chips instead
+   of solid colored circles (green, blue, purple, yellow). */
+html .gallery-source-marker,
+html .gallery-featured-marker {
+  width: 26px;
+  height: 26px;
+  border: var(--toss-border-width) solid var(--toss-border);
+  color: var(--toss-text-muted);
+  background: var(--toss-surface);
+}
+
+html .gallery-featured-marker {
+  color: var(--toss-brand-primary);
+}
+
+html .gallery-thumbnail-placeholder {
+  color: var(--toss-text-muted);
+}
+
+/* About: the ITK emblem source is 60 px, so keep it small and crisp. */
+html .about-institution img {
+  width: 36px;
+  height: 36px;
+}
+
+/* Profile: account summary card, then the token tools under "Advanced". */
+html .profile-account {
+  display: flex;
+  align-items: center;
+  gap: var(--toss-space-lg);
+}
+
+html .profile-account-avatar {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--toss-brand-contrast);
+  background: var(--toss-brand-primary);
+  font-size: 20px;
+  font-weight: var(--toss-font-weight-semibold);
+}
+
+html .profile-account-fields {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--toss-space-md) var(--toss-space-xl);
+  margin: 0;
+}
+
+html .profile-account-fields dt {
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+}
+
+html .profile-account-fields dd {
+  margin: 2px 0 0;
+  font-size: var(--toss-font-size-body);
+  overflow: hidden;
+  color: var(--toss-text-emphasis);
+  font-weight: var(--toss-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html .profile-advanced-heading {
+  margin-top: var(--toss-space-md);
+}
+
+html .profile-advanced-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: var(--toss-font-weight-semibold);
+}
+
+html .profile-advanced-heading p {
+  margin: 4px 0 0;
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-label);
+}
+
+@media (max-width: 560px) {
+  html .profile-account {
+    align-items: flex-start;
+  }
+
+  html .profile-account-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

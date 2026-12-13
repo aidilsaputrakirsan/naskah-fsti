@@ -72,6 +72,8 @@ The home page shows a real editor screenshot
 single centered card. In the workspace, project owners get a **Share**
 ("Bagikan") button that opens Settings directly on the Access section; panel
 toggles use a quiet tint so Share is the only solid button.
+The profile page opens with an account summary (name, email, username, role)
+and groups personal access tokens under "Advanced access".
 The workspace also offers a **LaTeX → Typst** auxiliary panel
 (`web/src/features/latexTypstHelp`) with a searchable equivalence table and
 copyable Typst snippets.

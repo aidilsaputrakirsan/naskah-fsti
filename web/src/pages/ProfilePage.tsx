@@ -23,6 +23,7 @@ import {
   ShieldX,
   TriangleAlert
 } from "lucide-react";
+import { accountInitials } from "@/components/NaskahAccountMenu";
 import { ProviderBrandMark } from "@/components/ProviderBrandMark";
 import {
   UiButton,
@@ -91,11 +92,21 @@ function TokenMetadata({
   );
 }
 
+/** Signed-in account shown at the top of the profile (Naskah FSTI). */
+export type ProfileAccount = {
+  displayName: string;
+  email: string;
+  username: string;
+  isAdmin: boolean;
+};
+
 export function ProfilePage({
+  account,
   externalGitProviders,
   locale,
   t
 }: {
+  account?: ProfileAccount | null;
   externalGitProviders: ExternalGitProvider[];
   locale: UiLocale;
   t: Translator;
@@ -269,6 +280,43 @@ export function ProfilePage({
       />
 
       <div className="profile-content">
+        {account ? (
+          <UiCard className="profile-account-card">
+            <div className="profile-account">
+              <span className="profile-account-avatar" aria-hidden>
+                {accountInitials(account.displayName)}
+              </span>
+              <dl className="profile-account-fields">
+                <div>
+                  <dt>{t("profile.accountName")}</dt>
+                  <dd>{account.displayName}</dd>
+                </div>
+                <div>
+                  <dt>{t("profile.accountEmail")}</dt>
+                  <dd>{account.email}</dd>
+                </div>
+                <div>
+                  <dt>{t("profile.accountUsername")}</dt>
+                  <dd>{account.username}</dd>
+                </div>
+                <div>
+                  <dt>{t("profile.accountRole")}</dt>
+                  <dd>
+                    {account.isAdmin ? t("profile.roleAdmin") : t("profile.roleMember")}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </UiCard>
+        ) : null}
+
+        {account ? (
+          <div className="profile-advanced-heading">
+            <h2>{t("profile.advancedTitle")}</h2>
+            <p>{t("profile.advancedDescription")}</p>
+          </div>
+        ) : null}
+
         {externalGitProviders.length > 0 ? (
           <UiCard className="profile-provider-card" accented>
             <UiSectionHeading
