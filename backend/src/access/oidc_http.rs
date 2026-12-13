@@ -142,12 +142,17 @@ pub(crate) async fn oidc_login(
     };
     let state_token = Alphanumeric.sample_string(&mut rand::rng(), 32);
     let nonce_token = Alphanumeric.sample_string(&mut rand::rng(), 32);
-    let authorize_url = match authorization_url(&configuration, &state_token, &nonce_token).await {
-        Ok(authorize_url) => authorize_url,
+    let authorization = match authorization_url(&configuration, &state_token, &nonce_token).await {
+        Ok(authorization) => authorization,
         Err(protocol_error) => return oidc_protocol_error(protocol_error).into_response(),
     };
-    if let Err(state_error) =
-        oidc_state::create_oidc_state(&state.db, &state_token, &nonce_token).await
+    if let Err(state_error) = oidc_state::create_oidc_state(
+        &state.db,
+        &state_token,
+        &nonce_token,
+        &authorization.pkce_verifier,
+    )
+    .await
     {
         return ApiError::new(
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -162,7 +167,7 @@ pub(crate) async fn oidc_login(
     if let Some(return_to) = query.return_to.as_deref().and_then(safe_return_path) {
         jar = jar.add(oidc_return_to_cookie(return_to.to_string()));
     }
-    (jar, Redirect::to(&authorize_url)).into_response()
+    (jar, Redirect::to(&authorization.url)).into_response()
 }
 
 pub(crate) async fn oidc_callback(
@@ -176,11 +181,18 @@ pub(crate) async fn oidc_callback(
         Err(error) => return error.into_response(),
     };
     let callback_state = query.state.as_deref().unwrap_or_default();
-    let nonce = match consume_callback_nonce(&state, &jar, callback_state).await {
-        Ok(nonce) => nonce,
+    let login_state = match consume_callback_nonce(&state, &jar, callback_state).await {
+        Ok(login_state) => login_state,
         Err(error) => return error.into_response(),
     };
-    let identity = match authenticate_callback(&configuration, &query.code, nonce).await {
+    let identity = match authenticate_callback(
+        &configuration,
+        &query.code,
+        login_state.nonce,
+        login_state.pkce_verifier,
+    )
+    .await
+    {
         Ok(identity) => identity,
         Err(OidcProtocolError::UnverifiedEmail) => {
             return sign_in_error_redirect(jar, EMAIL_UNVERIFIED);
@@ -248,8 +260,21 @@ pub(crate) async fn oidc_callback(
         }
     }
     match sync_oidc_identity_groups(&state.db, user_id, &identity.groups).await {
-        Ok(affected_projects) => {
-            for project_id in affected_projects {
+        Ok(outcome) => {
+            // Naskah FSTI (AUDIT M3): membership changes can open project
+            // content through organization access, so they are audited.
+            if !outcome.changed_organization_ids.is_empty() {
+                crate::audit::record_event(
+                    &state.db,
+                    Some(user_id),
+                    "organization.membership.sync",
+                    serde_json::json!({
+                        "organization_ids": outcome.changed_organization_ids
+                    }),
+                )
+                .await;
+            }
+            for project_id in outcome.affected_projects {
                 state.collaboration.access_changed(project_id).await;
             }
         }
@@ -269,7 +294,7 @@ async fn consume_callback_nonce(
     state: &AppState,
     jar: &CookieJar,
     callback_state: &str,
-) -> Result<String, ApiError> {
+) -> Result<oidc_state::ConsumedOidcState, ApiError> {
     let cookie_state = jar
         .get(&auth_cookie_name(OIDC_STATE_COOKIE))
         .map(|cookie| cookie.value())
@@ -282,7 +307,7 @@ async fn consume_callback_nonce(
         ));
     }
     match oidc_state::consume_oidc_state(&state.db, callback_state).await {
-        Ok(Some(nonce)) => Ok(nonce),
+        Ok(Some(login_state)) => Ok(login_state),
         Ok(None) => Err(ApiError::new(
             StatusCode::UNAUTHORIZED,
             ApiErrorCode::Unauthorized,

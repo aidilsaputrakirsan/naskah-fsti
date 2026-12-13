@@ -1032,6 +1032,10 @@ export const idServerErrorMessages: Record<string, string> = {
   "Type your email address exactly to confirm": "Ketik alamat email Anda persis untuk konfirmasi",
   "Make another account a faculty administrator before deleting this one":
     "Jadikan akun lain admin fakultas sebelum menghapus akun ini",
+  "Too many sign-in attempts. Wait a minute and try again":
+    "Terlalu banyak percobaan masuk. Tunggu satu menit lalu coba lagi",
+  "You cannot map an OIDC group you belong to. Ask another site administrator":
+    "Anda tidak bisa memetakan grup OIDC yang Anda ikuti sendiri. Minta administrator lain melakukannya",
   "Storage quota exceeded. Delete files you no longer need or ask the faculty administrator for more space":
     "Kuota penyimpanan penuh. Hapus berkas yang tidak diperlukan atau minta tambahan ruang ke admin fakultas",
   "Storage quota cannot be negative": "Kuota penyimpanan tidak boleh negatif",

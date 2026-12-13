@@ -2136,6 +2136,8 @@ export function formatDateTime(locale: UiLocale, value: string | number | Date) 
 const zhServerErrorMessages: Record<string, string> = {
   "Type your email address exactly to confirm": "请准确输入你的邮箱地址以确认",
   "Make another account a faculty administrator before deleting this one": "删除此账号前，请先将另一个账号设为学院管理员",
+  "Too many sign-in attempts. Wait a minute and try again": "登录尝试次数过多。请等待一分钟后重试",
+  "You cannot map an OIDC group you belong to. Ask another site administrator": "不能映射您自己所在的 OIDC 组。请让其他站点管理员操作",
   "Storage quota exceeded. Delete files you no longer need or ask the faculty administrator for more space": "存储配额已满。请删除不再需要的文件，或联系学院管理员增加空间",
   "Storage quota cannot be negative": "存储配额不能为负数",
   "Account not found": "未找到账号",

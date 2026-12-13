@@ -32,6 +32,7 @@ use tracing::{info, warn};
 
 mod ai_runtime;
 mod origin_fence;
+mod rate_limit;
 mod routes;
 mod runtime;
 mod web_build_manifest;
@@ -45,6 +46,31 @@ const APP_BOOT_SCRIPT_CLOSE: &str = "</script>";
 const DEFAULT_DRAIN_TIMEOUT_SECONDS: u64 = 30;
 const MAX_DRAIN_TIMEOUT_SECONDS: u64 = 300;
 const GOOGLE_OIDC_ISSUER: &str = "https://accounts.google.com";
+
+fn env_flag(name: &str) -> bool {
+    env::var(name)
+        .map(|value| value.trim() == "1" || value.trim().eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+/// Naskah FSTI (AUDIT L1): `x-user-id` impersonation is for local tests only.
+/// Refuse to start when it is enabled on a deployment that looks public.
+fn ensure_dev_header_is_not_used_in_production(
+    dev_header_enabled: bool,
+    cookie_secure: bool,
+    app_url: Option<&str>,
+) -> Result<(), String> {
+    let public_url = app_url
+        .map(|url| url.trim().to_ascii_lowercase().starts_with("https://"))
+        .unwrap_or(false);
+    if dev_header_enabled && (cookie_secure || public_url) {
+        return Err(
+            "AUTH_DEV_HEADER_ENABLED must not be enabled when COOKIE_SECURE is true or APP_URL uses https"
+                .to_string(),
+        );
+    }
+    Ok(())
+}
 
 fn non_empty_env(name: &str) -> Option<String> {
     env::var(name)
@@ -323,6 +349,14 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         restricted = campus_policy.is_restricted(),
         "campus email-domain policy loaded"
     );
+    ensure_dev_header_is_not_used_in_production(
+        env_flag("AUTH_DEV_HEADER_ENABLED"),
+        env_flag("COOKIE_SECURE"),
+        env::var("APP_URL").ok().as_deref(),
+    )
+    .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidInput, error))?;
+    let auth_rate_limiter = rate_limit::AuthRateLimiter::from_env()
+        .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidInput, error))?;
     crate::access::ShareLinkPolicy::from_env().map_err(|error| {
         std::io::Error::new(std::io::ErrorKind::InvalidInput, error.to_string())
     })?;
@@ -501,6 +535,10 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         ))
         .merge(ai_runtime::router(ai_runtime_assets))
         .layer(middleware::from_fn(origin_fence::same_origin_fence))
+        .layer(middleware::from_fn_with_state(
+            auth_rate_limiter,
+            rate_limit::auth_rate_limit,
+        ))
         .layer(DefaultBodyLimit::max(max_request_body_bytes))
         .fallback_service(static_service)
         .layer(middleware::from_fn_with_state(
@@ -512,6 +550,12 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             HeaderValue::from_static(
                 "camera=(), microphone=(), geolocation=(), display-capture=()",
             ),
+        ))
+        // Naskah FSTI (AUDIT M4): HSTS only behind HTTPS (COOKIE_SECURE). No
+        // includeSubDomains: the parent domain is shared with other apps.
+        .layer(SetResponseHeaderLayer::if_not_present(
+            HeaderName::from_static("strict-transport-security"),
+            env_flag("COOKIE_SECURE").then(|| HeaderValue::from_static("max-age=31536000")),
         ))
         .layer(SetResponseHeaderLayer::if_not_present(
             HeaderName::from_static("x-content-type-options"),
@@ -526,16 +570,30 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             application_csp,
         ))
         .layer(PropagateRequestIdLayer::x_request_id())
-        .layer(TraceLayer::new_for_http())
+        // Naskah FSTI (AUDIT L5): log the path only. Query strings can carry
+        // WebSocket credentials (share_token, guest_session, session_token).
+        .layer(TraceLayer::new_for_http().make_span_with(
+            |request: &axum::http::Request<axum::body::Body>| {
+                tracing::debug_span!(
+                    "request",
+                    method = %request.method(),
+                    path = %request.uri().path(),
+                    version = ?request.version(),
+                )
+            },
+        ))
         .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid))
         .with_state(state.clone());
 
     let (stop_accepting, accept_shutdown) = tokio::sync::oneshot::channel::<()>();
-    let server = axum::serve(listener, app)
-        .with_graceful_shutdown(async move {
-            let _ = accept_shutdown.await;
-        })
-        .into_future();
+    let server = axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(async move {
+        let _ = accept_shutdown.await;
+    })
+    .into_future();
     tokio::pin!(server);
     let (shutdown_reason, mut completed_server_result, shutdown_signal_error) = tokio::select! {
         result = &mut server => ("server stopped", Some(result), None),
@@ -614,6 +672,16 @@ mod tests {
         assert_ne!(first, second);
         assert!(application_content_security_policy("<html></html>").is_err());
         Ok(())
+    }
+
+    #[test]
+    fn dev_header_is_refused_on_public_deployments() {
+        use super::ensure_dev_header_is_not_used_in_production as check;
+        assert!(check(false, true, Some("https://naskah.example")).is_ok());
+        assert!(check(true, false, Some("http://localhost:8080")).is_ok());
+        assert!(check(true, false, None).is_ok());
+        assert!(check(true, true, None).is_err());
+        assert!(check(true, false, Some("HTTPS://naskah.example")).is_err());
     }
 
     #[test]

@@ -32,6 +32,7 @@ pub(crate) async fn create_oidc_state(
     db: &PgPool,
     state: &str,
     nonce: &str,
+    pkce_verifier: &str,
 ) -> Result<(), OidcStateStoreError> {
     let mut transaction = db.begin().await.map_err(|source| OidcStateStoreError {
         operation: OidcStateOperation::Create,
@@ -45,7 +46,7 @@ pub(crate) async fn create_oidc_state(
             stage: OidcStateStage::DeleteExpired,
             source,
         })?;
-    oidc_persistence::upsert_state(&mut transaction, state, nonce, Utc::now())
+    oidc_persistence::upsert_state(&mut transaction, state, nonce, pkce_verifier, Utc::now())
         .await
         .map_err(|source| OidcStateStoreError {
             operation: OidcStateOperation::Create,
@@ -65,13 +66,13 @@ pub(crate) async fn create_oidc_state(
 pub(crate) async fn consume_oidc_state(
     db: &PgPool,
     state: &str,
-) -> Result<Option<String>, OidcStateStoreError> {
+) -> Result<Option<ConsumedOidcState>, OidcStateStoreError> {
     let mut transaction = db.begin().await.map_err(|source| OidcStateStoreError {
         operation: OidcStateOperation::Consume,
         stage: OidcStateStage::Begin,
         source,
     })?;
-    let nonce = oidc_persistence::consume_state(&mut transaction, state)
+    let consumed = oidc_persistence::consume_state(&mut transaction, state)
         .await
         .map_err(|source| OidcStateStoreError {
             operation: OidcStateOperation::Consume,
@@ -86,5 +87,15 @@ pub(crate) async fn consume_oidc_state(
             stage: OidcStateStage::Commit,
             source,
         })?;
-    Ok(nonce)
+    Ok(consumed.map(|(nonce, pkce_verifier)| ConsumedOidcState {
+        nonce,
+        pkce_verifier,
+    }))
+}
+
+/// The secrets stored for one OIDC login while the user is at the provider.
+pub(crate) struct ConsumedOidcState {
+    pub nonce: String,
+    /// `None` only for logins started before PKCE was introduced.
+    pub pkce_verifier: Option<String>,
 }

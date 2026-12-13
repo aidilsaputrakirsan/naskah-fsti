@@ -36,6 +36,22 @@ pub(crate) async fn replace_user_groups(
     Ok(())
 }
 
+/// Naskah FSTI (AUDIT M3): whether the identity provider last reported
+/// `user_id` as a member of `group_name`.
+pub(crate) async fn user_has_group(
+    db: &PgPool,
+    user_id: Uuid,
+    group_name: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "select exists(select 1 from user_oidc_groups where user_id = $1 and group_name = $2)",
+    )
+    .bind(user_id)
+    .bind(group_name)
+    .fetch_one(db)
+    .await
+}
+
 pub(crate) async fn list_group_mappings(
     connection: &mut PgConnection,
 ) -> Result<Vec<OrganizationGroupMapping>, sqlx::Error> {
@@ -123,4 +139,51 @@ pub(crate) async fn delete_organization_mapping(
     .await?
     .rows_affected()
         > 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{replace_user_groups, user_has_group};
+    use sqlx::PgPool;
+    use uuid::Uuid;
+
+    async fn migrated_test_pool() -> Result<Option<PgPool>, Box<dyn std::error::Error>> {
+        let Ok(url) = std::env::var("TEST_DATABASE_URL").or_else(|_| std::env::var("DATABASE_URL"))
+        else {
+            return Ok(None);
+        };
+        let pool = PgPool::connect(&url).await?;
+        sqlx::migrate!("./migrations").run(&pool).await?;
+        Ok(Some(pool))
+    }
+
+    #[tokio::test]
+    async fn user_has_group_reflects_the_last_synchronized_groups(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let Some(db) = migrated_test_pool().await? else {
+            return Ok(());
+        };
+        let user_id = Uuid::new_v4();
+        sqlx::query(
+            "insert into users (id, email, display_name, created_at, username)
+             values ($1, $2, 'Uji', now(), $3)",
+        )
+        .bind(user_id)
+        .bind(format!("g-{}@example.test", user_id.simple()))
+        .bind(format!("u{}", user_id.simple()))
+        .execute(&db)
+        .await?;
+        let mut connection = db.acquire().await?;
+        replace_user_groups(
+            &mut connection,
+            user_id,
+            &["prodi-informatika".to_string()],
+            chrono::Utc::now(),
+        )
+        .await?;
+        drop(connection);
+        assert!(user_has_group(&db, user_id, "prodi-informatika").await?);
+        assert!(!user_has_group(&db, user_id, "prodi-sipil").await?);
+        Ok(())
+    }
 }

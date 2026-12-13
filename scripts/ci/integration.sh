@@ -65,6 +65,7 @@ echo "[ci:integration] start backend monolith"
     DATA_DIR="$TMP_DIR/data" \
     GIT_STORAGE_PATH="$TMP_DIR/git" \
     AUTH_DEV_HEADER_ENABLED=1 \
+    AUTH_RATE_LIMIT_PER_MINUTE=0 \
     WEB_STATIC_DIR="$WEB_STATIC_DIR" \
     exec "$CORE_API_BIN" >"$CORE_LOG" 2>&1
 ) &

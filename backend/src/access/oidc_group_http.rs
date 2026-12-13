@@ -50,6 +50,37 @@ pub(crate) async fn upsert_org_group_role_mapping(
     Json(input): Json<UpsertOrgGroupRoleMappingInput>,
 ) -> Result<Json<OrgGroupRoleMapping>, ApiError> {
     let actor = ensure_site_admin(&state.db, &headers).await?;
+    // Naskah FSTI (AUDIT M3): a site admin must not grant themselves an
+    // organization role (and with it the organization's project content) by
+    // mapping a group they belong to. Another administrator has to do it.
+    let member_of_group =
+        oidc_group_persistence::user_has_group(&state.db, actor, input.group_name.trim())
+            .await
+            .map_err(|database_error| {
+                ApiError::new(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    ApiErrorCode::InternalError,
+                    "Failed to update OIDC group mapping",
+                )
+                .with_diagnostic("OIDC group membership lookup failed", database_error)
+            })?;
+    if member_of_group {
+        record_event(
+            &state.db,
+            Some(actor),
+            "admin.org_group_role.self_mapping_refused",
+            serde_json::json!({
+                "organization_id": organization_id,
+                "group_name": input.group_name.trim()
+            }),
+        )
+        .await;
+        return Err(ApiError::new(
+            StatusCode::FORBIDDEN,
+            ApiErrorCode::Forbidden,
+            "You cannot map an OIDC group you belong to. Ask another site administrator",
+        ));
+    }
     let mapping = upsert_organization_group_mapping(
         &state.db,
         organization_id,

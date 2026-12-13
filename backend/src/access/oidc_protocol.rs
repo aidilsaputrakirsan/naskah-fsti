@@ -8,7 +8,8 @@ use openidconnect::core::{
     CoreRequestTokenError,
 };
 use openidconnect::{
-    AuthorizationCode, ClientId, ClientSecret, CsrfToken, Nonce, RedirectUrl, Scope, TokenResponse,
+    AuthorizationCode, ClientId, ClientSecret, CsrfToken, Nonce, PkceCodeChallenge,
+    PkceCodeVerifier, RedirectUrl, Scope, TokenResponse,
 };
 use reqwest::redirect::Policy;
 use std::time::Duration;
@@ -139,7 +140,7 @@ pub(crate) async fn authorization_url(
     configuration: &OidcConfiguration,
     state_token: &str,
     nonce_token: &str,
-) -> Result<String, OidcProtocolError> {
+) -> Result<OidcAuthorizationRequest, OidcProtocolError> {
     let (provider_metadata, _http_client, redirect_uri) = discover_provider(configuration).await?;
     let client = CoreClient::from_provider_metadata(
         provider_metadata,
@@ -149,6 +150,9 @@ pub(crate) async fn authorization_url(
     .set_redirect_uri(redirect_uri);
     let csrf_secret = state_token.to_string();
     let nonce_secret = nonce_token.to_string();
+    // Naskah FSTI (AUDIT L3): PKCE (S256) binds the authorization code to
+    // this login, so an intercepted code cannot be redeemed elsewhere.
+    let (pkce_challenge, pkce_verifier) = PkceCodeChallenge::new_random_sha256();
     let mut request = client
         .authorize_url(
             CoreAuthenticationFlow::AuthorizationCode,
@@ -157,21 +161,32 @@ pub(crate) async fn authorization_url(
         )
         .add_scope(Scope::new("openid".to_string()))
         .add_scope(Scope::new("profile".to_string()))
-        .add_scope(Scope::new("email".to_string()));
+        .add_scope(Scope::new("email".to_string()))
+        .set_pkce_challenge(pkce_challenge);
     if let Some(hosted_domain) = configuration.hosted_domain.as_deref() {
         request = request.add_extra_param("hd", hosted_domain.to_string());
     }
     let (authorize_url, _csrf, _nonce) = request.url();
-    Ok(authorize_url.to_string())
+    Ok(OidcAuthorizationRequest {
+        url: authorize_url.to_string(),
+        pkce_verifier: pkce_verifier.secret().clone(),
+    })
+}
+
+/// Where to send the browser, and the PKCE verifier to keep until the callback.
+pub(crate) struct OidcAuthorizationRequest {
+    pub url: String,
+    pub pkce_verifier: String,
 }
 
 pub(crate) async fn authenticate_callback(
     configuration: &OidcConfiguration,
     authorization_code: &str,
     nonce: String,
+    pkce_verifier: Option<String>,
 ) -> Result<AuthenticatedOidcIdentity, OidcProtocolError> {
     let verified_tokens =
-        exchange_verified_tokens(configuration, authorization_code, nonce).await?;
+        exchange_verified_tokens(configuration, authorization_code, nonce, pkce_verifier).await?;
     resolve_identity(configuration, verified_tokens)
 }
 
@@ -179,6 +194,7 @@ async fn exchange_verified_tokens(
     configuration: &OidcConfiguration,
     authorization_code: &str,
     nonce: String,
+    pkce_verifier: Option<String>,
 ) -> Result<VerifiedOidcTokens, OidcProtocolError> {
     let (provider_metadata, http_client, redirect_uri) = discover_provider(configuration).await?;
     let client = CoreClient::from_provider_metadata(
@@ -187,9 +203,12 @@ async fn exchange_verified_tokens(
         Some(ClientSecret::new(configuration.client_secret.clone())),
     )
     .set_redirect_uri(redirect_uri);
-    let token_request = client
+    let mut token_request = client
         .exchange_code(AuthorizationCode::new(authorization_code.to_string()))
         .map_err(|source| OidcProtocolError::TokenRequestConfiguration { source })?;
+    if let Some(pkce_verifier) = pkce_verifier {
+        token_request = token_request.set_pkce_verifier(PkceCodeVerifier::new(pkce_verifier));
+    }
     let tokens = token_request
         .request_async(&http_client)
         .await

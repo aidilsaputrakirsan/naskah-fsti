@@ -50,9 +50,17 @@ pub(crate) fn default_auth_settings(oidc: &OidcProviderDefaults) -> AuthSettings
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| "Typst Collaboration".to_string());
+    // Naskah FSTI (AUDIT M4): a campus-restricted deployment signs in through
+    // the campus identity provider, so local passwords start disabled. An
+    // explicit AUTH_ALLOW_LOCAL_* value or the Admin setting still wins.
+    let local_accounts_by_default = local_accounts_enabled_by_default(
+        crate::access::CampusPolicy::from_env()
+            .map(|policy| policy.is_restricted())
+            .unwrap_or(false),
+    );
     AuthSettings {
-        allow_local_login: true,
-        allow_local_registration: true,
+        allow_local_login: local_accounts_by_default,
+        allow_local_registration: local_accounts_by_default,
         allow_oidc: true,
         anonymous_mode: AnonymousMode::Off,
         site_name,
@@ -193,6 +201,10 @@ fn parse_bool_override(value: &str) -> Option<bool> {
     }
 }
 
+fn local_accounts_enabled_by_default(campus_restricted: bool) -> bool {
+    !campus_restricted
+}
+
 fn bool_environment_override(name: &str) -> Option<bool> {
     env::var(name).ok().as_deref().and_then(parse_bool_override)
 }
@@ -243,7 +255,16 @@ fn apply_environment_overrides(
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_bool_override, prepare_auth_settings_update, UpdateAuthSettingsCommand};
+    #[test]
+    fn campus_restricted_deployments_start_without_local_accounts() {
+        assert!(local_accounts_enabled_by_default(false));
+        assert!(!local_accounts_enabled_by_default(true));
+    }
+
+    use super::{
+        local_accounts_enabled_by_default, parse_bool_override, prepare_auth_settings_update,
+        UpdateAuthSettingsCommand,
+    };
     use crate::access::AnonymousMode;
     use crate::distribution::DistributionConfig;
 

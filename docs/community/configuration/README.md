@@ -69,6 +69,13 @@ defaults to 30. The platform termination grace period must exceed it.
   campus role. Units are binary, and `0` or `unlimited` removes the limit. An
   invalid value stops the server at startup. Site administrators override
   the quota per account in Admin → Accounts and storage.
+- Naskah FSTI: `AUTH_RATE_LIMIT_PER_MINUTE` (default `20`, `0` disables)
+  limits sign-in attempts per client IP; `RATE_LIMIT_TRUST_FORWARDED_FOR=true`
+  takes the client from `X-Forwarded-For` and is only safe behind a proxy
+  that appends to it. With `ALLOWED_EMAIL_DOMAINS` set, local login and
+  registration default to off until `AUTH_ALLOW_LOCAL_*` or the Admin page
+  enables them. `COOKIE_SECURE=true` also sends HSTS, and
+  `AUTH_DEV_HEADER_ENABLED` is refused at startup on an HTTPS deployment.
 - Deployment TOML never reads provider credentials from fields in the document; secret
   environment names are derived from the validated instance ID.
 - Distribution-relative file paths resolve from the distribution JSON.

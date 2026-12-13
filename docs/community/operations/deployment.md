@@ -234,9 +234,12 @@ Use `.env.example` as the canonical common application template. At minimum a
 production deployment must provide:
 
 - `DATABASE_URL`;
-- a high-entropy `SESSION_SECRET`;
 - `COOKIE_SECURE=true` behind HTTPS (also switches authentication cookies to the
-  `__Host-` prefix; existing sessions must sign in again once);
+  `__Host-` prefix and sends HSTS; existing sessions must sign in again once).
+  Session tokens are random and stored as fingerprints, so no session signing
+  secret is needed;
+- Naskah FSTI behind Dokploy's Traefik: `RATE_LIMIT_TRUST_FORWARDED_FOR=true`,
+  so the sign-in rate limit sees client addresses instead of the proxy;
 - the reverse proxy must forward the original `Host` header, because Core
   rejects unsafe-method requests and WebSocket upgrades whose `Origin` differs
   from `Host`;

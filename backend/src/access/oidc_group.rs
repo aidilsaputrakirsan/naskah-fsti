@@ -137,7 +137,7 @@ pub(crate) async fn sync_oidc_identity_groups(
     db: &PgPool,
     user_id: Uuid,
     groups: &[String],
-) -> Result<Vec<Uuid>, SyncOidcGroupsError> {
+) -> Result<GroupSyncOutcome, SyncOidcGroupsError> {
     let mut transaction = db.begin().await.map_err(|source| SyncOidcGroupsError {
         stage: SyncOidcGroupsStage::Begin,
         user_id,
@@ -248,7 +248,18 @@ pub(crate) async fn sync_oidc_identity_groups(
             organization_id: None,
             source,
         })?;
-    Ok(affected_projects)
+    Ok(GroupSyncOutcome {
+        affected_projects,
+        changed_organization_ids,
+    })
+}
+
+/// What one identity-group synchronization changed.
+pub(crate) struct GroupSyncOutcome {
+    /// Projects whose organization-derived access may have changed.
+    pub affected_projects: Vec<Uuid>,
+    /// Organizations the user joined, left or changed role in.
+    pub changed_organization_ids: Vec<Uuid>,
 }
 
 #[derive(Debug)]

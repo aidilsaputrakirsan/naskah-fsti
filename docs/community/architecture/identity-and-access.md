@@ -81,6 +81,27 @@ not recoverable. Personal access token plaintext is returned once at creation.
 Project share links are intentionally recoverable and store one canonical token
 value so managers can copy an existing link.
 
+Naskah FSTI hardening (`AUDIT.md`):
+
+- OIDC login uses PKCE (S256). The code verifier is kept with the one-time
+  login state in `oidc_states.pkce_verifier` and sent with the code exchange,
+  so an intercepted authorization code cannot be redeemed elsewhere.
+- With `COOKIE_SECURE=true` responses also carry
+  `Strict-Transport-Security: max-age=31536000`, without `includeSubDomains`
+  because the parent domain is shared with other applications.
+- Sign-in endpoints are rate-limited per client IP in memory, in a one-minute
+  window: `AUTH_RATE_LIMIT_PER_MINUTE` (default 20) for password login,
+  registration and share-link temporary login, and six times that for
+  `/v1/auth/oidc/*`, since a campus NAT may put many lecturers behind one
+  address. Excess requests get `429` with `Retry-After`. `0` disables the
+  limit (CI does). Behind Dokploy's Traefik set
+  `RATE_LIMIT_TRUST_FORWARDED_FOR=true`, so the client is the right-most
+  `X-Forwarded-For` entry rather than the proxy.
+- Request tracing logs the path without the query string, because WebSocket
+  URLs may carry `share_token`, `guest_session` or `session_token`. The web
+  client authenticates its WebSockets with the session cookie and never puts
+  a session token in the URL.
+
 Provider OAuth grants are encrypted with the deployment-level external Git key.
 Tokens never appear in browser configuration, Git URLs, provider TOML, or
 distribution JSON.
@@ -107,6 +128,24 @@ stale connections reauthorize.
 Organizations own memberships and administrators. OIDC group synchronization
 may grant organization roles but cannot silently downgrade an existing owner.
 
+Naskah FSTI: organization membership opens the content of projects shared
+with that organization, so a site administrator cannot map an OIDC group they
+belong to (`403`, audited as `admin.org_group_role.self_mapping_refused`).
+Another administrator has to create that mapping. Every membership change made
+by group synchronization at sign-in is audited as
+`organization.membership.sync` with the organization IDs.
+
+### Administrator roles (Naskah FSTI)
+
+- **Admin fakultas** is a site administrator (owner of the built-in site
+  organization). They manage sign-in settings, organizations, OIDC group
+  mappings, storage quotas and the audit log, and see account and project
+  metadata (names, owners, sizes). Site administrators have no bypass in
+  project authorization, so they cannot open a lecturer's documents.
+- **Admin prodi** is the owner of a study-programme organization. They manage
+  that organization's members but likewise see project content only when a
+  project is shared with them or with their organization by its owner.
+
 A signed-in user redeeming a share link receives a durable project role. A
 named temporary guest receives a scoped, expiring project session. Revoking a
 link prevents new redemption; it does not silently revoke an authenticated
@@ -132,7 +171,8 @@ first intended administrator authenticates, then manage access through normal
 policy.
 
 `AUTH_DEV_HEADER_ENABLED` is a development-only identity override and must be
-disabled in production.
+disabled in production. Naskah FSTI refuses to start when it is enabled
+together with `COOKIE_SECURE=true` or an `https://` `APP_URL`.
 
 ## Campus email-domain policy (Naskah FSTI)
 
@@ -157,6 +197,11 @@ role from it (`backend/src/access/campus_policy.rs`):
   from owning new projects. `access::ensure_can_create_projects` enforces this
   on project creation, copy, built-in template instantiation, external Git
   import and PPTX import. Students still open projects they were invited to.
+- When `ALLOWED_EMAIL_DOMAINS` is set and the Admin authentication settings
+  have never been saved, local password login and registration start
+  disabled: campus accounts sign in through the identity provider.
+  `AUTH_ALLOW_LOCAL_LOGIN`/`AUTH_ALLOW_LOCAL_REGISTRATION=true` or the Admin
+  page turn them back on.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` select Google
   (`https://accounts.google.com`) as the OIDC provider unless `OIDC_*` values
   are set. `GOOGLE_HOSTED_DOMAIN` adds the `hd` hint, which only affects the
@@ -248,7 +293,8 @@ IDs, paths, project names, roles and email domains. Besides the upstream
 project, document, file and Git events, Naskah FSTI records:
 
 - Sign-in: `auth.local.login`, `auth.local.login_failed` (email domain only),
-  `auth.oidc.callback`, `auth.oidc.domain_rejected`, `auth.logout`.
+  `auth.oidc.callback`, `auth.oidc.domain_rejected`, `auth.logout`,
+  `organization.membership.sync`.
 - Sharing: `project.share_link.create|enable|revoke|join`,
   `project.invitation.*`, `project.member.remove`, `project.role.upsert`.
 - Export: `project.export.zip`, `project.export.pdf_artifact`, and
@@ -256,7 +302,8 @@ project, document, file and Git events, Naskah FSTI records:
   client reports a saved PDF through `POST /v1/projects/{project_id}/export-events`
   (Read permission; recorded with `reported_by: "client"`).
 - Data: `project.delete`, `account.delete`, `account.data_export`.
-- Administration: `admin.storage_quota.update` and the upstream `admin.*`
+- Administration: `admin.storage_quota.update`,
+  `admin.org_group_role.self_mapping_refused` and the upstream `admin.*`
   events.
 
 `scripts/idor-check.mjs` checks every `/v1/projects/{project_id}` operation in
