@@ -14,6 +14,25 @@ pub(crate) async fn organization_user_is_site_admin(
     organization_persistence::user_is_owner(db, SITE_ADMIN_ORGANIZATION_ID, user_id).await
 }
 
+/// Naskah FSTI: true when `user_id` is the only site administrator left.
+pub(crate) async fn user_is_last_site_admin(
+    db: &PgPool,
+    user_id: Uuid,
+) -> Result<bool, sqlx::Error> {
+    if !organization_user_is_site_admin(db, user_id).await? {
+        return Ok(false);
+    }
+    let others: i64 = sqlx::query_scalar(
+        "select count(*) from organization_memberships
+         where organization_id = $1 and role = 'owner' and user_id <> $2",
+    )
+    .bind(SITE_ADMIN_ORGANIZATION_ID)
+    .bind(user_id)
+    .fetch_one(db)
+    .await?;
+    Ok(others == 0)
+}
+
 pub(crate) async fn grant_site_admin_membership(
     connection: &mut PgConnection,
     user_id: Uuid,

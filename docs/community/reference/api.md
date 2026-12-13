@@ -66,8 +66,9 @@ valid for non-Web clients; this fence is not a public API version.
 - `GET /v1/auth/gitlab/login`
 - `GET /v1/auth/gitlab/callback`
 - `GET /v1/auth/external-git/{provider_id}/login`
-- `GET /v1/auth/me`
+- `GET|DELETE /v1/auth/me`: current account; DELETE removes it and every owned project (Naskah FSTI)
 - `GET /v1/auth/me/storage`: storage used and quota (Naskah FSTI)
+- `GET /v1/auth/me/export`: ZIP of all the caller's data (Naskah FSTI)
 - `POST /v1/auth/logout`
 
 `GET /v1/auth/config` returns sanitized runtime policy and distribution fields,
@@ -142,7 +143,7 @@ Malformed or unknown events are ignored by the browser.
 - `GET|POST /v1/organizations`
 - `GET /v1/organizations/mine`
 - `GET|POST /v1/projects`
-- `PATCH /v1/projects/{project_id}`
+- `PATCH|DELETE /v1/projects/{project_id}`: rename; delete permanently (owner only, Naskah FSTI)
 - `POST /v1/projects/{project_id}/copy`
 - `GET|PATCH /v1/projects/{project_id}/archive`
 - `GET|PUT /v1/projects/{project_id}/thumbnail`

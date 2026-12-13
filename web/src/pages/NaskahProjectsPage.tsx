@@ -11,6 +11,7 @@ import {
   FolderOpen,
   LayoutTemplate,
   Pencil,
+  Trash2,
   Plus,
   Search,
   Share2,
@@ -25,7 +26,12 @@ import {
   UiInput,
   UiSelect
 } from "@/components/ui";
-import type { ExternalGitProvider, OrganizationMembership, Project } from "@/lib/api";
+import {
+  deleteProjectPermanently,
+  type ExternalGitProvider,
+  type OrganizationMembership,
+  type Project
+} from "@/lib/api";
 import { formatDateTime, type Translator, type UiLocale } from "@/lib/i18n";
 import type { ProjectType } from "@/lib/deploymentCapabilities";
 import { formatRelativeTime, newProjectNameIssue } from "@/pages/ProjectsPage";
@@ -94,6 +100,7 @@ export function NaskahProjectsPage({
   const [createBusy, setCreateBusy] = useState(false);
   const [renameDialog, setRenameDialog] = useState<{ project: Project; name: string } | null>(null);
   const [copyDialog, setCopyDialog] = useState<{ project: Project; name: string } | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState<{ project: Project; typed: string } | null>(null);
   const [dialogBusy, setDialogBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [externalGitImportDialogOpen, setExternalGitImportDialogOpen] = useState(false);
@@ -174,6 +181,22 @@ export function NaskahProjectsPage({
       navigate(`/project/${created.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("projects.copyFailed"));
+    } finally {
+      setDialogBusy(false);
+    }
+  }
+
+  // Naskah FSTI: permanent deletion, confirmed by typing the project name.
+  async function submitDelete() {
+    if (!deleteDialog || deleteDialog.typed.trim() !== deleteDialog.project.name.trim()) return;
+    try {
+      setDialogBusy(true);
+      await deleteProjectPermanently(deleteDialog.project.id);
+      setDeleteDialog(null);
+      await refreshProjects();
+    } catch (err) {
+      setDeleteDialog(null);
+      setError(err instanceof Error ? err.message : t("projects.deleteFailed"));
     } finally {
       setDialogBusy(false);
     }
@@ -397,6 +420,18 @@ export function NaskahProjectsPage({
                     >
                       {project.archived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
                     </UiIconButton>
+                    {project.my_role === "Owner" && (
+                      <UiIconButton
+                        tooltip={t("projects.delete")}
+                        label={t("projects.deleteNamed", { name: project.name })}
+                        onClick={() => {
+                          setError(null);
+                          setDeleteDialog({ project, typed: "" });
+                        }}
+                      >
+                        <Trash2 size={15} />
+                      </UiIconButton>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -497,6 +532,41 @@ export function NaskahProjectsPage({
           label={t("projects.namePlaceholder")}
           value={copyDialog?.name ?? ""}
           onChange={(event) => setCopyDialog((current) => (current ? { ...current, name: event.target.value } : current))}
+        />
+      </UiDialog>
+
+      <UiDialog
+        open={!!deleteDialog}
+        title={t("projects.deleteDialogTitle")}
+        description={
+          deleteDialog ? t("projects.deleteDialogHint", { name: deleteDialog.project.name }) : undefined
+        }
+        onClose={() => setDeleteDialog(null)}
+        actions={
+          <>
+            <UiButton onClick={() => setDeleteDialog(null)}>{t("common.cancel")}</UiButton>
+            <UiButton
+              variant="danger"
+              data-action="delete-project"
+              onClick={submitDelete}
+              disabled={
+                dialogBusy ||
+                !deleteDialog ||
+                deleteDialog.typed.trim() !== deleteDialog.project.name.trim()
+              }
+            >
+              {dialogBusy ? t("projects.deleting") : t("projects.deleteAction")}
+            </UiButton>
+          </>
+        }
+      >
+        <UiInput
+          label={t("projects.deleteTypeName")}
+          autoComplete="off"
+          value={deleteDialog?.typed ?? ""}
+          onChange={(event) =>
+            setDeleteDialog((current) => (current ? { ...current, typed: event.target.value } : current))
+          }
         />
       </UiDialog>
 

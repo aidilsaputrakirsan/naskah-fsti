@@ -581,3 +581,29 @@ html .admin-storage-error {
   color: #b42318;
   font-size: var(--toss-font-size-label);
 }
+
+/* Your data and account (Naskah FSTI). */
+html .account-data-copy {
+  margin: 8px 0 12px;
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-label);
+  line-height: 1.5;
+}
+
+html .account-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html .account-data-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html .account-data-error {
+  margin-top: 8px;
+  color: #b42318;
+  font-size: var(--toss-font-size-label);
+}

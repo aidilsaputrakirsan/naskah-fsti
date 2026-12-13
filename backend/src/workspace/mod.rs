@@ -1,5 +1,6 @@
 //! Project lifecycle, content, tree, settings, and Workspace version ownership.
 
+mod account_data_http;
 mod activity;
 mod assets_http;
 mod assets_persistence;
@@ -33,6 +34,7 @@ mod project_copy;
 mod project_copy_http;
 mod project_copy_persistence;
 mod project_creation;
+mod project_deletion;
 mod project_entry_point;
 mod project_file_creation;
 mod project_file_deletion;
@@ -56,6 +58,9 @@ mod settings_persistence;
 mod storage_quota;
 mod storage_quota_http;
 
+pub(crate) use account_data_http::{
+    delete_my_account, delete_project, export_my_data, DeleteAccountInput,
+};
 pub(crate) use activity::mark_project_dirty;
 use activity::record_collaborative_document_activity;
 pub(crate) use assets_http::{

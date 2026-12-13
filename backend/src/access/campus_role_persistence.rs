@@ -64,3 +64,23 @@ pub(crate) async fn account_summaries(db: &PgPool) -> Result<Vec<AccountSummary>
         })
         .collect())
 }
+
+pub(crate) async fn account_summary(
+    db: &PgPool,
+    user_id: Uuid,
+) -> Result<Option<AccountSummary>, sqlx::Error> {
+    Ok(account_summaries(db)
+        .await?
+        .into_iter()
+        .find(|account| account.user_id == user_id))
+}
+
+/// Naskah FSTI: removes the account row. The caller deletes the account's own
+/// projects first; sessions, tokens, memberships and grants cascade.
+pub(crate) async fn delete_account(db: &PgPool, user_id: Uuid) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query("delete from users where id = $1")
+        .bind(user_id)
+        .execute(db)
+        .await?;
+    Ok(result.rows_affected() > 0)
+}

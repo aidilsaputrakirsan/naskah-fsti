@@ -50,6 +50,14 @@ pub(super) fn project_repository_path(project_id: Uuid) -> PathBuf {
     storage_root().join(project_id.to_string())
 }
 
+/// Naskah FSTI: removes the local Git repository of a deleted project.
+pub(crate) async fn remove_project_repository(project_id: Uuid) -> std::io::Result<()> {
+    match tokio::fs::remove_dir_all(project_repository_path(project_id)).await {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
 pub(super) fn ensure_initialized(
     repository_path: &str,
     default_branch: &str,

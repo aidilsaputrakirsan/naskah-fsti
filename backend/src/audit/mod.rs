@@ -26,3 +26,13 @@ pub(crate) async fn record_event(
         error!(%database_error, event_type, "audit event insert failed");
     }
 }
+
+/// Naskah FSTI: the audit events an account caused, for "download all my
+/// data". Newest first, at most `limit`.
+pub(crate) async fn events_by_actor(
+    db: &PgPool,
+    actor_user_id: Uuid,
+    limit: i64,
+) -> Result<Vec<serde_json::Value>, sqlx::Error> {
+    persistence::events_by_actor(db, actor_user_id, limit).await
+}

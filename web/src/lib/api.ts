@@ -120,3 +120,9 @@ export {
   reportProjectExport,
   updateAdminStorageQuota
 } from "@/lib/api/storage";
+
+export {
+  deleteMyAccount,
+  deleteProjectPermanently,
+  downloadMyData
+} from "@/lib/api/accountData";

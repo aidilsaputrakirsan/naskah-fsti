@@ -64,7 +64,9 @@ pub(crate) use authorization::{
     ProjectAuthorizationError, ProjectCatalogAccess,
 };
 pub(crate) use campus_policy::{ensure_can_create_projects, CampusPolicy, CampusRole};
-pub(crate) use campus_role_persistence::{account_summaries, campus_role as user_campus_role};
+pub(crate) use campus_role_persistence::{
+    account_summaries, account_summary, campus_role as user_campus_role, delete_account,
+};
 pub(crate) use federated_account::{
     bind_federated_identity, federated_identity_user_id, provision_federated_account,
     remove_federated_identity, BindFederatedIdentityError, LoginAuthorityKind,
@@ -96,7 +98,7 @@ pub(crate) use oidc_group_http::{
 };
 pub(crate) use oidc_group_model::OrgGroupRoleMapping;
 pub(crate) use oidc_http::{oidc_callback, oidc_login};
-pub(crate) use organization::grant_site_admin_membership;
+pub(crate) use organization::{grant_site_admin_membership, user_is_last_site_admin};
 pub(crate) use organization_http::{
     create_organization, list_my_organizations, list_organizations, CreateOrganizationInput,
     OrganizationListResponse, OrganizationMembershipListResponse,

@@ -24,3 +24,24 @@ pub(super) async fn insert(
     .await?;
     Ok(())
 }
+
+pub(super) async fn events_by_actor(
+    db: &PgPool,
+    actor_user_id: Uuid,
+    limit: i64,
+) -> Result<Vec<serde_json::Value>, sqlx::Error> {
+    sqlx::query_scalar(
+        "select jsonb_build_object(
+                  'event_type', event_type,
+                  'payload', payload,
+                  'created_at', created_at)
+         from audit_events
+         where actor_user_id = $1
+         order by created_at desc
+         limit $2",
+    )
+    .bind(actor_user_id)
+    .bind(limit)
+    .fetch_all(db)
+    .await
+}

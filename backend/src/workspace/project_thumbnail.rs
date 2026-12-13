@@ -197,6 +197,17 @@ async fn read_project_thumbnail_bytes(
     }
 }
 
+/// Naskah FSTI: removes the thumbnail file of a deleted project.
+pub(super) async fn remove_project_thumbnail_file(
+    data_dir: &Path,
+    project_id: Uuid,
+) -> std::io::Result<()> {
+    match tokio::fs::remove_file(project_thumbnail_path(data_dir, project_id)).await {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
 fn project_thumbnail_path(data_dir: &Path, project_id: Uuid) -> PathBuf {
     data_dir
         .join("thumbnails")

@@ -1,3 +1,4 @@
+import { AccountDataCard } from "@/features/account/AccountDataCard";
 import { StorageUsageCard } from "@/features/storage/StorageUsageCard";
 import {
   useMutation,
@@ -326,6 +327,8 @@ export function ProfilePage({
         ) : null}
 
         {account ? <StorageUsageCard locale={locale} t={t} /> : null}
+
+        {account ? <AccountDataCard email={account.email} t={t} /> : null}
 
         {account ? (
           <div className="profile-advanced-heading">

@@ -1,12 +1,12 @@
 use super::ApiErrorResponse;
 use crate::workspace::{
     AdminStorageUser, AdminStorageUserListResponse, CreateDocumentInput, CreateProjectCopyInput,
-    CreateProjectFileInput, CreateProjectInput, Document, DocumentsResponse, MoveProjectFileInput,
-    PdfArtifact, Project, ProjectAsset, ProjectAssetContentResponse, ProjectAssetListResponse,
-    ProjectExportEventInput, ProjectListResponse, ProjectSettings, ProjectTreeResponse,
-    StorageQuotaSetting, StorageUsage, UpdateDocumentInput, UpdateProjectArchivedInput,
-    UpdateProjectEntryFileInput, UpdateProjectLatexEngineInput, UpdateProjectNameInput,
-    UploadAssetInput, UploadPdfArtifactInput, UploadProjectThumbnailInput,
+    CreateProjectFileInput, CreateProjectInput, DeleteAccountInput, Document, DocumentsResponse,
+    MoveProjectFileInput, PdfArtifact, Project, ProjectAsset, ProjectAssetContentResponse,
+    ProjectAssetListResponse, ProjectExportEventInput, ProjectListResponse, ProjectSettings,
+    ProjectTreeResponse, StorageQuotaSetting, StorageUsage, UpdateDocumentInput,
+    UpdateProjectArchivedInput, UpdateProjectEntryFileInput, UpdateProjectLatexEngineInput,
+    UpdateProjectNameInput, UploadAssetInput, UploadPdfArtifactInput, UploadProjectThumbnailInput,
     UpsertDocumentByPathInput,
 };
 
@@ -274,4 +274,26 @@ empty_operation!(
     "workspace",
     ProjectExportEventInput,
     204
+);
+empty_operation!(
+    delete_project,
+    delete,
+    "/v1/projects/{project_id}",
+    "workspace",
+    204
+);
+empty_operation!(
+    delete_my_account,
+    delete,
+    "/v1/auth/me",
+    "workspace",
+    DeleteAccountInput,
+    204
+);
+binary_operation!(
+    export_my_data,
+    get,
+    "/v1/auth/me/export",
+    "workspace",
+    "application/zip"
 );

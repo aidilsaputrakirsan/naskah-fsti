@@ -218,6 +218,29 @@ The Workspace context owns the storage quota (`backend/src/workspace/storage_quo
   project names or document content. Changes are audited as
   `admin.storage_quota.update`.
 
+## Deleting projects and accounts, and exporting data (Naskah FSTI)
+
+- `DELETE /v1/projects/{project_id}` (owner only) deletes a project for
+  everyone (`backend/src/workspace/project_deletion.rs`). Rows go through
+  `ON DELETE CASCADE`. External objects under `projects/{project_id}/` are
+  queued on `object_deletion_queue` for the cleanup worker, and the local Git
+  repository and the thumbnail file are removed. Open editors reload. The
+  project list asks the owner to type the project name first.
+- `DELETE /v1/auth/me` with `{confirm_email}` deletes every project the caller
+  owns, then the account. Sessions, tokens, memberships and grants cascade.
+  Traces in other people's projects stay and lose the account reference
+  (`ON DELETE SET NULL`, migration `202612130004`). Git commit metadata in
+  those projects keeps the author name. External Git links the account made
+  are removed with its OAuth grant. The last site administrator cannot delete
+  their account. Audit events keep the deleted account's id as a plain value.
+- `GET /v1/auth/me/export` streams a ZIP with `account.json`, `projects.json`
+  (every project the caller can open, with their role), one ZIP per owned
+  project under `projects/`, `activity.json` (the caller's audit events) and
+  a README. It is built in an anonymous temporary file under `DATA_DIR`, so it
+  never has to fit in memory. Profile → "Data dan akun Anda" offers both
+  actions.
+- Audited as `project.delete`, `account.delete` and `account.data_export`.
+
 ## Audit log (Naskah FSTI)
 
 `audit_events` stores who did what, never document content. Payloads hold
@@ -232,6 +255,7 @@ project, document, file and Git events, Naskah FSTI records:
   `project.export.pdf`. Typst PDFs are compiled in the browser, so the web
   client reports a saved PDF through `POST /v1/projects/{project_id}/export-events`
   (Read permission; recorded with `reported_by: "client"`).
+- Data: `project.delete`, `account.delete`, `account.data_export`.
 - Administration: `admin.storage_quota.update` and the upstream `admin.*`
   events.
 
