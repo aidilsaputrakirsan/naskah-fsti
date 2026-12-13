@@ -235,6 +235,14 @@ export function SettingsPanel({
       : "project";
   });
 
+  // A request to open a specific section (for example from the Share button)
+  // must also apply when the panel is already open.
+  useEffect(() => {
+    if (preferredSection && availableSections.has(preferredSection)) {
+      setActiveSection(preferredSection);
+    }
+  }, [availableSections, preferredSection]);
+
   useEffect(() => {
     if (!availableSections.has(activeSection)) {
       setActiveSection("project");

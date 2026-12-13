@@ -208,6 +208,7 @@ export const idMessages: Record<string, string> = {
   "workspace.files": "Berkas",
   "workspace.editor": "Editor",
   "workspace.view": "Tampilan",
+  "workspace.share": "Bagikan",
   "workspace.preview": "Pratinjau",
   "workspace.assistant": "Asisten",
   "workspace.settings": "Pengaturan",

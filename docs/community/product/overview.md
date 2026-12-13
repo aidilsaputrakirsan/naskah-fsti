@@ -67,6 +67,11 @@ leaves upstream stylesheets untouched.
 The `/projects` route renders `NaskahProjectsPage` (Overleaf-style sidebar with a
 "New project" menu and All / Yours / Shared / Archived filters, plus a compact
 project table); upstream `ProjectsPage` stays in the tree for merges.
+The home page shows a real editor screenshot
+(`web/src/assets/naskah/product-editor.webp`, dummy content) and sign-in is a
+single centered card. In the workspace, project owners get a **Share**
+("Bagikan") button that opens Settings directly on the Access section; panel
+toggles use a quiet tint so Share is the only solid button.
 The workspace also offers a **LaTeX → Typst** auxiliary panel
 (`web/src/features/latexTypstHelp`) with a searchable equivalence table and
 copyable Typst snippets.

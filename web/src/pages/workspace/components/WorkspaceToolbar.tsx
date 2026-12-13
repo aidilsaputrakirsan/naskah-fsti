@@ -9,6 +9,7 @@ import {
   LogOut,
   Pencil,
   Settings,
+  UserPlus,
   UserRound
 } from "lucide-react";
 import {
@@ -47,6 +48,7 @@ export function WorkspaceToolbar({
   readOnly,
   locale,
   onLocaleChange,
+  onShare,
   t
 }: {
   projectId: string;
@@ -72,6 +74,8 @@ export function WorkspaceToolbar({
   readOnly: boolean;
   locale: UiLocale;
   onLocaleChange: (locale: UiLocale) => void;
+  /** Opens project access settings; omitted when the user cannot share. */
+  onShare?: () => void;
   t: Translator;
 }) {
   const [editingProjectName, setEditingProjectName] = useState(false);
@@ -397,6 +401,18 @@ export function WorkspaceToolbar({
               </UiButton>
             )}
           </>
+        )}
+        {onShare && (
+          <UiButton
+            className="workspace-share-button"
+            variant="primary"
+            aria-label={t("workspace.share")}
+            title={t("workspace.share")}
+            onClick={onShare}
+          >
+            <UserPlus size={14} aria-hidden />
+            <span>{t("workspace.share")}</span>
+          </UiButton>
         )}
       </div>
     </div>

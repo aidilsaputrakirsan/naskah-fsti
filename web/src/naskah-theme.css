@@ -265,3 +265,49 @@ html .about-logo {
   height: 120px;
   margin-top: 24px;
 }
+
+/* Editor toolbar: active panel toggles use a quiet tint, not solid brand,
+   so the one solid button is "Share" (as in familiar editors). */
+html nve-button.workspace-toolbar-toggle.active {
+  --border: var(--toss-border-width) solid var(--toss-brand-highlight);
+  --background: var(--toss-brand-subtle);
+  --color: var(--toss-brand-ink);
+}
+
+html nve-button.workspace-share-button {
+  --height: var(--toss-control-height-md);
+  --padding: 0 var(--toss-space-md);
+  --font-size: var(--toss-font-size-label);
+  margin-inline-start: var(--toss-space-sm);
+  gap: var(--toss-space-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  html nve-button.workspace-share-button {
+    --padding: 0 var(--toss-space-sm);
+    margin-inline-start: 0;
+  }
+
+  html nve-button.workspace-share-button span {
+    display: none;
+  }
+}
+
+/* Editor top bar is crowded: the account menu shows only the avatar there
+   (name and email stay in the menu header). */
+html .topbar.workspace .naskah-account-name {
+  display: none;
+}
+
+/* Preview header: keep "page n/m" intact; the panel title gives way first. */
+html .preview-page-jump-wrap {
+  flex-shrink: 0;
+}
+
+html .preview-title-group h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -258,6 +258,10 @@ function ResolvedWorkspacePage({
     setPreferredSettingsSection(AI_ASSISTANT_PANEL_ID);
     openPanel("settings");
   }, [openPanel]);
+  const openShareSettings = useCallback(() => {
+    setPreferredSettingsSection("access");
+    openPanel("settings");
+  }, [openPanel]);
   useEffect(() => {
     if (effectiveShowSettingsPanel && preferredSettingsSection) {
       setPreferredSettingsSection(null);
@@ -1234,6 +1238,11 @@ function ResolvedWorkspacePage({
             readOnly={projectReadOnly}
             locale={locale}
             onLocaleChange={onLocaleChange}
+            onShare={
+              featureAvailability.projectAccess && canManageProject
+                ? openShareSettings
+                : undefined
+            }
             t={t}
           />,
           toolbarPortal,
