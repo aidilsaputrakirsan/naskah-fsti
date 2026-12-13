@@ -130,7 +130,8 @@ pub(crate) async fn list_template_gallery(
             project_id: Some(template.id),
             name: LocalizedText {
                 en: template.name.clone(),
-                zh_cn: template.name,
+                zh_cn: template.name.clone(),
+                id: Some(template.name),
             },
             description,
             category: "custom".to_string(),
@@ -158,17 +159,20 @@ fn custom_template_description(description: &str, personal: bool) -> LocalizedTe
         return LocalizedText {
             en: description.to_string(),
             zh_cn: description.to_string(),
+            id: Some(description.to_string()),
         };
     }
     if personal {
         LocalizedText {
             en: "A reusable template from your projects.".to_string(),
             zh_cn: "从你的项目创建的可复用模板。".to_string(),
+            id: Some("Template yang dapat dipakai ulang dari proyek Anda.".to_string()),
         }
     } else {
         LocalizedText {
             en: "A template shared with you.".to_string(),
             zh_cn: "与你共享的模板。".to_string(),
+            id: Some("Template yang dibagikan kepada Anda.".to_string()),
         }
     }
 }

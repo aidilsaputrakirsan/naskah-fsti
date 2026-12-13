@@ -164,6 +164,8 @@ pub(super) struct LocalizedHelpSourceFile {
     pub(super) en: String,
     #[serde(rename = "zh-CN")]
     pub(super) zh_cn: String,
+    #[serde(default)]
+    pub(super) id: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -198,6 +200,8 @@ pub(super) struct LocalizedTextFile {
     pub(super) en: String,
     #[serde(rename = "zh-CN")]
     pub(super) zh_cn: String,
+    #[serde(default)]
+    pub(super) id: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

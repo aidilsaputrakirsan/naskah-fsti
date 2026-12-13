@@ -155,6 +155,7 @@ impl Default for DistributionConfig {
                 description: LocalizedText {
                     en: "Collaborative Typst editing with live browser preview.".to_string(),
                     zh_cn: "带浏览器实时预览的 Typst 协作编辑平台。".to_string(),
+                    id: None,
                 },
                 name_managed: false,
                 brand_mark: "T".to_string(),
@@ -187,20 +188,24 @@ impl Default for DistributionConfig {
                     headline: LocalizedText {
                         en: "Write together. Preview instantly.".to_string(),
                         zh_cn: "共同创作，即时预览。".to_string(),
+                        id: None,
                     },
                     summary: LocalizedText {
                         en: "Create, review, and share Typst projects directly in the browser."
                             .to_string(),
                         zh_cn: "直接在浏览器中创建、评审和共享 Typst 项目。".to_string(),
+                        id: None,
                     },
                     highlights: vec![LandingHighlight {
                         title: LocalizedText {
                             en: "Live collaboration".to_string(),
                             zh_cn: "实时协作".to_string(),
+                            id: None,
                         },
                         description: LocalizedText {
                             en: "Edit the same source with your team.".to_string(),
                             zh_cn: "与团队共同编辑同一份源文件。".to_string(),
+                            id: None,
                         },
                     }],
                 },
@@ -210,10 +215,12 @@ impl Default for DistributionConfig {
                     label: LocalizedText {
                         en: "Typst documentation".to_string(),
                         zh_cn: "Typst 官方文档".to_string(),
+                        id: None,
                     },
                     description: LocalizedText {
                         en: "Language tutorial and reference.".to_string(),
                         zh_cn: "Typst 语言教程与参考。".to_string(),
+                        id: None,
                     },
                     url: "https://typst.app/docs/".to_string(),
                     visibility: ExperienceVisibility::Public,
@@ -226,10 +233,12 @@ impl Default for DistributionConfig {
                 name: LocalizedText {
                     en: "Blank document".to_string(),
                     zh_cn: "空白文档".to_string(),
+                    id: None,
                 },
                 description: LocalizedText {
                     en: "Start with a minimal Typst document.".to_string(),
                     zh_cn: "从最简 Typst 文档开始。".to_string(),
+                    id: None,
                 },
                 category: "document".to_string(),
                 tags: vec!["blank".to_string()],

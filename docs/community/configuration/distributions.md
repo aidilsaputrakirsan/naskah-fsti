@@ -174,6 +174,14 @@ use private no-store caching with cookie/authorization variance.
 Localized Help Center files are runtime product content. They remain bilingual
 even though the engineering wiki is English-only.
 
+Every localized value requires `en` and `zh-CN`. A distribution may also add an
+optional Indonesian `id` value (and `sources.id` for Help topics); it is
+validated like the others when present and omitted from API responses when
+absent, so clients fall back to `en`. The web UI ships Indonesian (`id`,
+default), English, and Simplified Chinese messages; the language switcher offers
+Indonesian and English. The browser AI runtime has no Indonesian prompts and
+uses English when the UI is Indonesian.
+
 Help topics may declare typed `availability.project_types`,
 `availability.frontend_features`, and `availability.processing_operations`
 requirements. Distribution loading rejects impossible requirements. Runtime

@@ -178,6 +178,18 @@ pub(super) fn load_experience(
                     &topic.sources.zh_cn,
                     "experience.help.topics[].sources.zh-CN",
                 )?,
+                id: topic
+                    .sources
+                    .id
+                    .as_deref()
+                    .map(|source| {
+                        load_help_topic_source(
+                            base_dir,
+                            source,
+                            "experience.help.topics[].sources.id",
+                        )
+                    })
+                    .transpose()?,
             },
             visibility: topic.visibility,
             availability,

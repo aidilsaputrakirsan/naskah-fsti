@@ -6740,6 +6740,13 @@
           },
           "zh-CN": {
             "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Indonesian (Naskah FSTI). Optional so upstream distributions stay valid;\nclients fall back to `en` when it is absent."
           }
         }
       },

@@ -491,6 +491,7 @@ mod tests {
         LocalizedTextFile {
             en: en.to_string(),
             zh_cn: zh_cn.to_string(),
+            id: None,
         }
     }
 

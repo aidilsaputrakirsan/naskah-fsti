@@ -925,6 +925,7 @@ mod tests {
         LocalizedText {
             en: value.to_string(),
             zh_cn: value.to_string(),
+            id: None,
         }
     }
 
