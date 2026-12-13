@@ -22,6 +22,7 @@ import {
   type ApplicationBootstrap
 } from "@/applicationSession";
 import { BrandMark } from "@/components/BrandMark";
+import { PRODUCT_ICON_URL } from "@/lib/naskah";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { UiButton, UiDialog, UiIconButton } from "@/components/ui";
 import {
@@ -536,7 +537,12 @@ export function App() {
             className={`topbar ${onWorkspaceRoute ? "workspace" : ""}`}
           >
             <Link slot="prefix" to={homePath} className="topbar-brand-link" aria-label={siteName}>
-              <BrandMark className="topbar-brand-mark" mark={brandMark} label={siteName} />
+              <BrandMark
+                className="topbar-brand-mark"
+                mark={brandMark}
+                label={siteName}
+                iconSrc={PRODUCT_ICON_URL}
+              />
               <strong className="topbar-brand">{siteName}</strong>
             </Link>
             {onWorkspaceRoute && (

@@ -134,8 +134,8 @@ function HelpRoute() {
 }
 
 function AboutRoute() {
-  const { t } = useAppContext();
-  return <AboutPage t={t} />;
+  const { authUser, t } = useAppContext();
+  return <AboutPage t={t} signedIn={!!authUser} />;
 }
 
 function ProjectsRoute() {

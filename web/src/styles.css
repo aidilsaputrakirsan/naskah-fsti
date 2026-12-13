@@ -614,3 +614,9 @@ a {
   }
 
 }
+
+.brand-mark--icon {
+  padding: 0;
+  background: transparent;
+  object-fit: contain;
+}

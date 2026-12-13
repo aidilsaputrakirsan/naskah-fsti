@@ -422,6 +422,8 @@ mod tests {
             DistributionConfig::load(&repository_path("distributions/naskah-fsti/toss.json"))?;
         assert_eq!(config.id, "naskah-fsti");
         assert_eq!(config.product.name, "Naskah FSTI ITK");
+        // The product name is fixed by the distribution, not by admin settings.
+        assert!(config.product.name_managed);
         assert_eq!(config.product.brand_mark, "N");
         assert!(!config.product.indexing);
         assert!(config.product.description.id.is_some());

@@ -3,7 +3,6 @@ import { UiPageHeading } from "@/components/ui";
 import type { Translator } from "@/lib/i18n";
 import {
   NASKAH_CREDIT_NAME,
-  NASKAH_CREDIT_URL,
   NASKAH_SOURCE_CODE_URL,
   NASKAH_TYPST_URL,
   NASKAH_UPSTREAM_URL
@@ -20,7 +19,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-export function AboutPage({ t }: { t: Translator }) {
+export function AboutPage({ t, signedIn }: { t: Translator; signedIn: boolean }) {
   return (
     <section className="about-page app-page">
       <UiPageHeading icon={<Info size={24} />} title={t("about.title")} description={t("about.subtitle")} />
@@ -51,9 +50,13 @@ export function AboutPage({ t }: { t: Translator }) {
           <h2>{t("about.licenseTitle")}</h2>
           <p>{t("about.licenseBody")}</p>
           <ul>
-            <li>
-              <ExternalLink href={NASKAH_SOURCE_CODE_URL}>{t("about.sourceCode")}</ExternalLink>
-            </li>
+            {/* AGPL-3.0 §13: users of this service are offered the source. The
+                link is shown to signed-in faculty users, not anonymous visitors. */}
+            {signedIn && (
+              <li>
+                <ExternalLink href={NASKAH_SOURCE_CODE_URL}>{t("about.sourceCode")}</ExternalLink>
+              </li>
+            )}
             <li>
               <ExternalLink href={NASKAH_UPSTREAM_URL}>{t("about.upstream")}</ExternalLink>
             </li>
@@ -61,10 +64,7 @@ export function AboutPage({ t }: { t: Translator }) {
         </section>
         <section>
           <h2>{t("about.creditTitle")}</h2>
-          <p>
-            {t("about.creditBody")}{" "}
-            <ExternalLink href={NASKAH_CREDIT_URL}>{`${NASKAH_CREDIT_NAME} (myst-tech.com)`}</ExternalLink>
-          </p>
+          <p>{`${t("about.creditBody")} ${NASKAH_CREDIT_NAME}.`}</p>
         </section>
       </article>
     </section>

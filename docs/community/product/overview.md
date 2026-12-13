@@ -55,10 +55,12 @@ compatible worker identity in the deployment TOML; contracts remain in that
 non-secret topology and token contents remain in mounted secret files. See
 [Distribution configuration](../configuration/distributions.md).
 
-Naskah FSTI (this fork) adds a site footer on non-workspace pages with the
-AGPL-3.0 source-code link, the license, and the developer credit, plus an
-`/about` page ("Naskah FSTI – berbasis Typst"). The links are defined once in
-`web/src/lib/naskah.ts`.
+Naskah FSTI (this fork) adds a minimal site footer on non-workspace pages
+(copyright and a link to `/about`). The About page ("Naskah FSTI – berbasis
+Typst") carries the AGPL-3.0 notice and the developer credit; the link to this
+fork's source repository is shown to signed-in users. The product name is
+fixed by the distribution (`name_managed: true`), and the distribution favicon
+doubles as the top-bar logo. Links live in `web/src/lib/naskah.ts`.
 The workspace also offers a **LaTeX → Typst** auxiliary panel
 (`web/src/features/latexTypstHelp`) with a searchable equivalence table and
 copyable Typst snippets.

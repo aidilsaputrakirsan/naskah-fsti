@@ -1,35 +1,43 @@
-/* Naskah FSTI footer: AGPL source offer and credit. */
+/* Naskah FSTI footer, pinned to the bottom of short pages. */
+
+/* Make the scrolling page area a column so the footer can sit at the bottom
+   even when the page content is shorter than the viewport. */
+.app-content.page-content:has(> .naskah-footer) {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-content.page-content:has(> .naskah-footer) > * {
+  flex-shrink: 0;
+}
 
 .naskah-footer {
   margin-top: auto;
-  padding: 18px clamp(18px, 4vw, 44px);
+  padding: 14px clamp(18px, 4vw, 44px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 20px;
-  border-top: var(--toss-border-width) solid var(--toss-border);
+  gap: 6px 20px;
+  border-top: var(--toss-border-width) solid var(--toss-border-subtle);
+  background: var(--toss-surface-subtle);
   color: var(--toss-text-muted);
   font-size: 0.8125rem;
 }
 
 .naskah-footer-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: 16px;
 }
 
 .naskah-footer a {
   color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 
 .naskah-footer a:hover,
 .naskah-footer a:focus-visible {
   color: var(--toss-brand-primary);
-}
-
-.naskah-footer-credit {
-  margin: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

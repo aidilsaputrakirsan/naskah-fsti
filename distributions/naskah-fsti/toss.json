@@ -8,7 +8,7 @@
       "zh-CN": "面向 FSTI ITK 教师的可自托管 Typst 协作写作空间。",
       "id": "Ruang kerja penulisan Typst kolaboratif yang di-host sendiri untuk dosen FSTI ITK."
     },
-    "name_managed": false,
+    "name_managed": true,
     "brand_mark": "N",
     "accent_color": "#1E7F5C",
     "accent_text_color": "#ffffff",

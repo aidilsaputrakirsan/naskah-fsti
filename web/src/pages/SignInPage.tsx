@@ -1,5 +1,6 @@
 import { AuthForm } from "@/components/AuthForm";
 import { BrandMark } from "@/components/BrandMark";
+import { PRODUCT_ICON_URL } from "@/lib/naskah";
 import "@/pages/sign-in.css";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { UiCard } from "@/components/ui";
@@ -86,6 +87,7 @@ export function SignInPage({
           <div className="auth-brand">
             <BrandMark
               className="auth-brand-mark"
+              iconSrc={PRODUCT_ICON_URL}
               mark={config?.brand_mark?.trim() || "T"}
               label={config?.site_name?.trim() || t("brand.name")}
             />
