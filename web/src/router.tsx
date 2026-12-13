@@ -15,6 +15,9 @@ import { HomePage } from "@/pages/HomePage";
 import { SignInPage } from "@/pages/SignInPage";
 import { StatusPage } from "@/pages/StatusPage";
 
+const AboutPage = lazy(() =>
+  import("@/pages/AboutPage").then((module) => ({ default: module.AboutPage }))
+);
 const AdminPage = lazy(() =>
   import("@/pages/AdminPage").then((module) => ({ default: module.AdminPage }))
 );
@@ -128,6 +131,11 @@ function HelpRoute() {
       t={t}
     />
   );
+}
+
+function AboutRoute() {
+  const { t } = useAppContext();
+  return <AboutPage t={t} />;
 }
 
 function ProjectsRoute() {
@@ -284,6 +292,12 @@ export const router = createBrowserRouter([
         path: "help",
         Component: HelpRoute,
         handle: handle({ page: "help", nav: "help", titleKey: "help.title" })
+      },
+      {
+        id: "about",
+        path: "about",
+        Component: AboutRoute,
+        handle: handle({ page: "about", titleKey: "about.title" })
       },
       {
         id: "share",

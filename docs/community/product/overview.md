@@ -55,6 +55,11 @@ compatible worker identity in the deployment TOML; contracts remain in that
 non-secret topology and token contents remain in mounted secret files. See
 [Distribution configuration](../configuration/distributions.md).
 
+Naskah FSTI (this fork) adds a site footer on non-workspace pages with the
+AGPL-3.0 source-code link, the license, and the developer credit, plus an
+`/about` page ("Naskah FSTI – berbasis Typst"). The links are defined once in
+`web/src/lib/naskah.ts`.
+
 ## Compilation and durable processing
 
 Interactive compilation and durable processing are different product actions:

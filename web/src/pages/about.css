@@ -1,0 +1,46 @@
+/* Naskah FSTI About page. */
+
+.about-page {
+  padding: clamp(28px, 5vw, 56px) clamp(18px, 4vw, 44px) 48px;
+  max-width: 860px;
+}
+
+.about-institution {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--toss-text-muted);
+}
+
+.about-institution img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.about-institution p {
+  margin: 0;
+}
+
+.about-sections {
+  margin-top: 28px;
+  display: grid;
+  gap: 24px;
+  line-height: 1.6;
+}
+
+.about-sections h2 {
+  margin: 0 0 6px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.about-sections p,
+.about-sections ul {
+  margin: 0;
+}
+
+.about-sections a {
+  color: var(--toss-brand-primary);
+}

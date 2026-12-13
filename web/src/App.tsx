@@ -54,11 +54,12 @@ import {
 } from "@/lib/i18n";
 import { clearProjectSnapshotCaches } from "@/lib/projectCache";
 import { StatusPage } from "@/pages/StatusPage";
+import { NaskahFooter } from "@/components/NaskahFooter";
 import { ProcessingTaskCenter } from "@/pages/processing/ProcessingTaskCenter";
 import { useProjectCatalog } from "@/projects/projectCatalog";
 
 export type AppRouteHandle = {
-  page?: "home" | "signin" | "projects" | "gallery" | "help" | "profile" | "admin" | "project" | "share" | "not-found";
+  page?: "home" | "signin" | "about" | "projects" | "gallery" | "help" | "profile" | "admin" | "project" | "share" | "not-found";
   nav?: "projects" | "gallery" | "help" | "profile" | "admin";
   titleKey?: string;
   workspace?: boolean;
@@ -734,6 +735,7 @@ export function App() {
             >
               <Outlet />
             </Suspense>
+            {!onWorkspaceRoute && <NaskahFooter t={t} />}
           </section>
       </nve-page>
       <UiDialog
