@@ -3,7 +3,7 @@
 use super::http_error::project_service_unavailable;
 use super::project_copy::{self, CopyProject, CopyProjectError};
 use super::{Project, ProjectName};
-use crate::access::required_request_user_id;
+use crate::access::ensure_can_create_projects;
 use crate::app_state::AppState;
 use crate::audit::record_event;
 use crate::http_response::ApiError;
@@ -24,7 +24,7 @@ pub(crate) async fn copy_project(
     Path(source_project_id): Path<Uuid>,
     Json(input): Json<CreateProjectCopyInput>,
 ) -> Result<Json<Project>, ApiError> {
-    let actor_user_id = required_request_user_id(&state.db, &headers).await?;
+    let actor_user_id = ensure_can_create_projects(&state.db, &headers).await?;
     let name = ProjectName::parse(&input.name)?;
     let project = project_copy::copy_project(
         &state.db,

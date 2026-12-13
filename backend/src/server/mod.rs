@@ -44,6 +44,14 @@ const APP_BOOT_SCRIPT_OPEN: &str = "<script>";
 const APP_BOOT_SCRIPT_CLOSE: &str = "</script>";
 const DEFAULT_DRAIN_TIMEOUT_SECONDS: u64 = 30;
 const MAX_DRAIN_TIMEOUT_SECONDS: u64 = 300;
+const GOOGLE_OIDC_ISSUER: &str = "https://accounts.google.com";
+
+fn non_empty_env(name: &str) -> Option<String> {
+    env::var(name)
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+}
 
 struct ContextTask {
     owner: &'static str,
@@ -304,11 +312,22 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     run_migrations(&db).await?;
 
+    // Naskah FSTI: GOOGLE_CLIENT_ID/SECRET configure Google as the OIDC provider
+    // (issuer accounts.google.com) unless the generic OIDC_* values are set.
+    let google_client_id = non_empty_env("GOOGLE_CLIENT_ID");
+    let google_login = google_client_id.is_some();
+    let campus_policy = crate::access::CampusPolicy::from_env().map_err(|error| {
+        std::io::Error::new(std::io::ErrorKind::InvalidInput, error.to_string())
+    })?;
+    info!(
+        restricted = campus_policy.is_restricted(),
+        "campus email-domain policy loaded"
+    );
     let identity_provider_id = env::var("IDENTITY_PROVIDER_ID")
         .ok()
         .map(|value| value.trim().to_ascii_lowercase())
         .filter(|value| !value.is_empty())
-        .unwrap_or_else(|| "oidc".to_string());
+        .unwrap_or_else(|| if google_login { "google" } else { "oidc" }.to_string());
     if !identity_provider_id.chars().all(|character| {
         character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
     }) {
@@ -325,6 +344,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_else(|| {
             if identity_provider_id == "gitlab" {
                 "GitLab".to_string()
+            } else if google_login {
+                "Google".to_string()
             } else {
                 "OpenID Connect".to_string()
             }
@@ -332,9 +353,15 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let oidc_defaults = OidcProviderDefaults {
         provider_id: identity_provider_id,
         provider_display_name: identity_provider_display_name,
-        issuer: env::var("OIDC_ISSUER").unwrap_or_else(|_| "".to_string()),
-        client_id: env::var("OIDC_CLIENT_ID").unwrap_or_else(|_| "".to_string()),
-        client_secret: env::var("OIDC_CLIENT_SECRET").unwrap_or_else(|_| "".to_string()),
+        issuer: non_empty_env("OIDC_ISSUER")
+            .or_else(|| google_login.then(|| GOOGLE_OIDC_ISSUER.to_string()))
+            .unwrap_or_default(),
+        client_id: non_empty_env("OIDC_CLIENT_ID")
+            .or(google_client_id)
+            .unwrap_or_default(),
+        client_secret: non_empty_env("OIDC_CLIENT_SECRET")
+            .or_else(|| non_empty_env("GOOGLE_CLIENT_SECRET"))
+            .unwrap_or_default(),
         redirect_uri: env::var("OIDC_REDIRECT_URI").unwrap_or_else(|_| "".to_string()),
         groups_claim: env::var("OIDC_GROUPS_CLAIM").unwrap_or_else(|_| "groups".to_string()),
     };

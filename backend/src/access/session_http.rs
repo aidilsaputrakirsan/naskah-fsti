@@ -1,4 +1,6 @@
 use super::authenticated_user_id;
+use super::campus_policy::{current_policy, CampusRole};
+use super::campus_role_persistence;
 use super::session::{self, IssueSessionCommand, IssueSessionError};
 use crate::app_state::AppState;
 use crate::http_response::ApiError;
@@ -26,6 +28,11 @@ pub(crate) struct AuthMeResponse {
     pub username: String,
     pub display_name: String,
     pub session_expires_at: chrono::DateTime<Utc>,
+    /// Naskah FSTI campus role from the verified email domain; null when the
+    /// deployment has no domain allowlist or for local accounts.
+    pub campus_role: Option<CampusRole>,
+    /// Presentation hint only; every project-creating endpoint enforces it.
+    pub can_create_projects: bool,
 }
 
 pub(crate) async fn auth_me(
@@ -52,7 +59,19 @@ pub(crate) async fn auth_me(
             .with_diagnostic("authenticated user lookup failed", database_error));
         }
     };
+    let campus_role = campus_role_persistence::campus_role(&state.db, user.id)
+        .await
+        .map_err(|database_error| {
+            ApiError::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                ApiErrorCode::InternalError,
+                "Failed to load the authenticated user",
+            )
+            .with_diagnostic("campus role lookup failed", database_error)
+        })?;
     Ok(Json(AuthMeResponse {
+        campus_role,
+        can_create_projects: current_policy().can_create_projects(campus_role),
         user_id: user.id,
         email: user.email,
         username: user.username,

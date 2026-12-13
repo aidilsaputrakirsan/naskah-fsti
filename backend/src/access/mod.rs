@@ -6,6 +6,8 @@ mod auth_settings_http;
 mod auth_settings_model;
 mod auth_settings_persistence;
 mod authorization;
+mod campus_policy;
+mod campus_role_persistence;
 mod federated_account;
 mod federated_account_persistence;
 mod grant;
@@ -58,6 +60,7 @@ pub(crate) use authorization::{
     project_access_epoch, project_user_has_catalog_access, AccessNeed, ProjectAccessEpochMatch,
     ProjectAuthorizationError, ProjectCatalogAccess,
 };
+pub(crate) use campus_policy::{ensure_can_create_projects, CampusPolicy};
 pub(crate) use federated_account::{
     bind_federated_identity, federated_identity_user_id, provision_federated_account,
     remove_federated_identity, BindFederatedIdentityError, LoginAuthorityKind,

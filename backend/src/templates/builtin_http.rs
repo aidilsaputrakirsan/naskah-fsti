@@ -1,7 +1,7 @@
 //! HTTP transport for built-in template assets and instantiation.
 
 use super::builtin_instantiation::instantiate_builtin_template;
-use crate::access::required_request_user_id;
+use crate::access::{ensure_can_create_projects, required_request_user_id};
 use crate::app_state::AppState;
 use crate::audit::record_event;
 use crate::http_response::ApiError;
@@ -48,7 +48,7 @@ pub(crate) async fn create_project_from_builtin_template(
     Path(template_id): Path<String>,
     Json(input): Json<CreateBuiltinTemplateProjectInput>,
 ) -> Result<Json<Project>, ApiError> {
-    let actor = required_request_user_id(&state.db, &headers).await?;
+    let actor = ensure_can_create_projects(&state.db, &headers).await?;
     let name = ProjectName::parse(&input.name)?;
     let template = state
         .distribution

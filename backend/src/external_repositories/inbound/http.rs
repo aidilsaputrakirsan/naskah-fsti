@@ -9,7 +9,7 @@ use super::import_creation::{create_import_project, CreateImportError, CreateImp
 use super::job_queries::{job_by_id, JobLookupError};
 use super::sync_enqueue::{enqueue_sync, EnqueueInboundSync, EnqueueSyncError};
 use crate::access::{
-    ensure_project_access, ensure_project_role, required_request_user_id, AccessNeed,
+    ensure_can_create_projects, ensure_project_access, ensure_project_role, AccessNeed,
 };
 use crate::app_state::AppState;
 use crate::audit::record_event;
@@ -87,7 +87,7 @@ pub(crate) async fn create_external_git_import(
     headers: HeaderMap,
     Json(input): Json<CreateExternalGitImportInput>,
 ) -> axum::response::Response {
-    let actor = match required_request_user_id(&state.db, &headers).await {
+    let actor = match ensure_can_create_projects(&state.db, &headers).await {
         Ok(actor) => actor,
         Err(error) => return ApiError::from(error).into_response(),
     };

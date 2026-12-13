@@ -37,6 +37,7 @@ export const browserAuthUser: AuthUser = {
   display_name: "Browser workspace",
   email: "browser@localhost.invalid",
   session_expires_at: "9999-12-31T23:59:59Z",
+  can_create_projects: true,
 };
 
 export function browserExperience(): Experience {

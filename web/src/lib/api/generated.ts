@@ -1730,6 +1730,9 @@ export interface components {
             site_name_managed: boolean;
         };
         AuthMeResponse: {
+            campus_role?: null | components["schemas"]["CampusRole"];
+            /** @description Presentation hint only; every project-creating endpoint enforces it. */
+            can_create_projects: boolean;
             display_name: string;
             email: string;
             /** Format: date-time */
@@ -1753,6 +1756,8 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /** @enum {string} */
+        CampusRole: "dosen" | "staf" | "mahasiswa";
         CreateBuiltinTemplateProjectInput: {
             name: string;
         };

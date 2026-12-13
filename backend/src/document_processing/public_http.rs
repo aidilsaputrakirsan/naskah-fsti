@@ -15,8 +15,8 @@ use super::project_input::{
     capture_project_bundle, CaptureProjectBundleError, CapturedProjectBundle, ProjectBundleCapture,
 };
 use crate::access::{
-    ensure_project_role, ensure_project_role_for_user, required_request_user_id, AccessNeed,
-    ProjectAuthorizationError,
+    ensure_can_create_projects, ensure_project_role, ensure_project_role_for_user,
+    required_request_user_id, AccessNeed, ProjectAuthorizationError,
 };
 use crate::app_state::AppState;
 use crate::http_response::ApiError;
@@ -149,7 +149,7 @@ pub(crate) async fn create_pptx_import(
     let operation = ProcessingOperation::PptxImportTypstV1;
     ensure_operation_enabled(&state, operation)?;
     require_pptx_content_type(&headers)?;
-    let actor = required_request_user_id(&state.db, &headers).await?;
+    let actor = ensure_can_create_projects(&state.db, &headers).await?;
     let (filename, project_name) = normalize_import_filename(&input.filename)?;
     let input_profile = resolve_input_profile(
         state

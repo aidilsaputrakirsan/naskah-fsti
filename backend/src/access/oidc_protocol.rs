@@ -67,6 +67,9 @@ pub(crate) struct OidcConfiguration {
     client_secret: String,
     redirect_uri: String,
     groups_claim: String,
+    /// Google `hd` parameter: only a hint for the account chooser. Admission is
+    /// decided by the campus policy on the verified email after the callback.
+    hosted_domain: Option<String>,
 }
 
 impl OidcConfiguration {
@@ -88,6 +91,10 @@ impl OidcConfiguration {
             client_secret,
             redirect_uri,
             groups_claim: settings.oidc_groups_claim,
+            hosted_domain: std::env::var("GOOGLE_HOSTED_DOMAIN")
+                .ok()
+                .map(|value| value.trim().to_ascii_lowercase())
+                .filter(|value| !value.is_empty()),
         })
     }
 }
@@ -142,7 +149,7 @@ pub(crate) async fn authorization_url(
     .set_redirect_uri(redirect_uri);
     let csrf_secret = state_token.to_string();
     let nonce_secret = nonce_token.to_string();
-    let (authorize_url, _csrf, _nonce) = client
+    let mut request = client
         .authorize_url(
             CoreAuthenticationFlow::AuthorizationCode,
             move || CsrfToken::new(csrf_secret),
@@ -150,8 +157,11 @@ pub(crate) async fn authorization_url(
         )
         .add_scope(Scope::new("openid".to_string()))
         .add_scope(Scope::new("profile".to_string()))
-        .add_scope(Scope::new("email".to_string()))
-        .url();
+        .add_scope(Scope::new("email".to_string()));
+    if let Some(hosted_domain) = configuration.hosted_domain.as_deref() {
+        request = request.add_extra_param("hd", hosted_domain.to_string());
+    }
+    let (authorize_url, _csrf, _nonce) = request.url();
     Ok(authorize_url.to_string())
 }
 

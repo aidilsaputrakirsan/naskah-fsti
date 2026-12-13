@@ -38,7 +38,8 @@ const authUser: AuthUser = {
   email: "user-a@example.test",
   session_expires_at: "2026-07-13T00:00:00Z",
   user_id: "user-a",
-  username: "user-a"
+  username: "user-a",
+  can_create_projects: true
 };
 
 const t: Translator = (key) => key;

@@ -127,6 +127,39 @@ policy.
 `AUTH_DEV_HEADER_ENABLED` is a development-only identity override and must be
 disabled in production.
 
+## Campus email-domain policy (Naskah FSTI)
+
+Naskah FSTI admits OIDC sign-ins by verified email domain and derives a campus
+role from it (`backend/src/access/campus_policy.rs`):
+
+- `ALLOWED_EMAIL_DOMAINS` lists `domain=role` pairs, with roles `dosen`, `staf`
+  or `mahasiswa`. The domain after the last `@` must equal a listed domain
+  exactly, so look-alikes such as `lecturer.itk.ac.id.evil.com` and
+  sub-subdomains are rejected. Empty keeps the upstream behaviour: any verified
+  email is accepted, without a role. A malformed value stops the server at
+  startup.
+- The check runs in the OIDC callback after ID-token verification and the
+  `email_verified` requirement, and before account provisioning or
+  `BOOTSTRAP_ADMIN_EMAILS` promotion. Rejected sign-ins redirect to
+  `/signin?auth_error=domain_not_allowed`, and an unverified email redirects to
+  `auth_error=email_unverified`. A rejection is audited as
+  `auth.oidc.domain_rejected`, which records the domain only.
+- The role is stored in `users.campus_role` and replaced on every sign-in.
+  `/v1/auth/me` returns `campus_role` and a `can_create_projects` hint.
+- `STUDENT_CAN_CREATE_PROJECT=false` (the default) stops `mahasiswa` accounts
+  from owning new projects. `access::ensure_can_create_projects` enforces this
+  on project creation, copy, built-in template instantiation, external Git
+  import and PPTX import. Students still open projects they were invited to.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` select Google
+  (`https://accounts.google.com`) as the OIDC provider unless `OIDC_*` values
+  are set. `GOOGLE_HOSTED_DOMAIN` adds the `hd` hint, which only affects the
+  account chooser.
+
+`AUTH_ANONYMOUS_MODE`, when set, also binds request authorization for share
+tokens and guest sessions, not only the settings shown to clients.
+
+The operator walkthrough is in `SETUP-GOOGLE.md` at the repository root.
+
 ## Related
 
 - [External repositories](./external-repositories.md)

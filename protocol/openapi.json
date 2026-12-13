@@ -5276,7 +5276,8 @@
           "email",
           "username",
           "display_name",
-          "session_expires_at"
+          "session_expires_at",
+          "can_create_projects"
         ],
         "properties": {
           "user_id": {
@@ -5295,6 +5296,21 @@
           "session_expires_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "campus_role": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CampusRole",
+                "description": "Naskah FSTI campus role from the verified email domain; null when the\ndeployment has no domain allowlist or for local accounts."
+              }
+            ]
+          },
+          "can_create_projects": {
+            "type": "boolean",
+            "description": "Presentation hint only; every project-creating endpoint enforces it."
           }
         }
       },
@@ -5365,6 +5381,14 @@
             "format": "date-time"
           }
         }
+      },
+      "CampusRole": {
+        "type": "string",
+        "enum": [
+          "dosen",
+          "staf",
+          "mahasiswa"
+        ]
       },
       "CreateBuiltinTemplateProjectInput": {
         "type": "object",

@@ -1,5 +1,7 @@
 //! HTTP transport for the Access context's OpenID Connect flow.
 
+use super::campus_policy::{current_policy, DomainDecision};
+use super::campus_role_persistence::set_campus_role;
 use super::federated_account::{
     provision_federated_account, LoginAuthorityKind, ProvisionFederatedAccountCommand,
     ProvisionFederatedAccountError,
@@ -179,12 +181,46 @@ pub(crate) async fn oidc_callback(
     };
     let identity = match authenticate_callback(&configuration, &query.code, nonce).await {
         Ok(identity) => identity,
+        Err(OidcProtocolError::UnverifiedEmail) => {
+            return sign_in_error_redirect(jar, EMAIL_UNVERIFIED);
+        }
         Err(protocol_error) => return oidc_protocol_error(protocol_error).into_response(),
+    };
+    // Naskah FSTI: the verified email domain decides admission and campus role
+    // before any account is created or promoted.
+    let campus_policy = current_policy();
+    let campus_role = match campus_policy.decide(&identity.email) {
+        DomainDecision::Unrestricted => None,
+        DomainDecision::Allowed(role) => Some(role),
+        DomainDecision::Rejected => {
+            record_event(
+                &state.db,
+                None,
+                "auth.oidc.domain_rejected",
+                serde_json::json!({
+                    "email_domain": identity.email.rsplit_once('@').map(|(_, domain)| domain),
+                    "identity_provider": state.oidc_defaults.provider_id.as_str()
+                }),
+            )
+            .await;
+            return sign_in_error_redirect(jar, DOMAIN_NOT_ALLOWED);
+        }
     };
     let user_id = match provision_account(&state, &identity).await {
         Ok(user_id) => user_id,
         Err(error) => return error.into_response(),
     };
+    if campus_policy.is_restricted() {
+        if let Err(role_error) = set_campus_role(&state.db, user_id, campus_role).await {
+            return ApiError::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                ApiErrorCode::InternalError,
+                "Failed to provision user account",
+            )
+            .with_diagnostic("campus role update failed", role_error)
+            .into_response();
+        }
+    }
     match sync_oidc_identity_groups(&state.db, user_id, &identity.groups).await {
         Ok(affected_projects) => {
             for project_id in affected_projects {
@@ -319,6 +355,17 @@ fn oidc_state_cookie(state_token: String) -> Cookie<'static> {
 
 fn oidc_return_to_cookie(return_to: String) -> Cookie<'static> {
     auth_cookie(OIDC_RETURN_TO_COOKIE, return_to)
+}
+
+/// Sign-in error codes the web sign-in page explains (`/signin?auth_error=`).
+const DOMAIN_NOT_ALLOWED: &str = "domain_not_allowed";
+const EMAIL_UNVERIFIED: &str = "email_unverified";
+
+fn sign_in_error_redirect(jar: CookieJar, code: &str) -> Response {
+    let jar = jar
+        .remove(auth_cookie_removal(OIDC_STATE_COOKIE))
+        .remove(auth_cookie_removal(OIDC_RETURN_TO_COOKIE));
+    (jar, Redirect::to(&format!("/signin?auth_error={code}"))).into_response()
 }
 
 fn callback_redirect(jar: CookieJar, session_token: String) -> Response {

@@ -104,7 +104,8 @@ epoch* sehingga koneksi lama diputus/di-reauthorize (`:719`). Update dipersist s
 | M5 | Sedang | Tidak ada kuota penyimpanan per user | – |
 | L1 | Rendah | `AUTH_DEV_HEADER_ENABLED=true` → impersonasi siapa pun via header `x-user-id` | `access/principal.rs:18` |
 | L2 | Rendah | Oracle keberadaan proyek (404 vs 403) | `workspace/project_copy.rs` |
-| L3 | Rendah | Tanpa PKCE di OIDC; nama tampilan Google jadi "OIDC User" | `access/oidc_protocol.rs` |
+| L3 | Rendah | Tanpa PKCE di OIDC. Nama tampilan sudah diambil dari klaim `name` (Google), jadi tidak lagi "OIDC User". PKCE belum | `access/oidc_protocol.rs` |
+| L6 | ✅ Diperbaiki Fase 3 (Sedang) | `AUTH_ANONYMOUS_MODE` di env tidak berlaku saat otorisasi share token/sesi tamu (`authorization.rs` membaca DB langsung), sehingga mode tamu yang dinyalakan lewat panel Admin tetap aktif walau env `off` | `access/authorization.rs` |
 | L4 | Rendah | `SESSION_SECRET` di `.env.example` tidak dipakai kode (menyesatkan) | `.env.example` |
 | L5 | Rendah–Sedang | WebSocket menerima `?session_token=` / `?share_token=` di query URL, sehingga token bisa tercatat di log akses proxy (Traefik Dokploy) | `collaboration/websocket.rs:268-280` |
 | O1 | Operasional | Image `minio/minio` dan `minio/mc` sudah tidak bisa ditarik dari Docker Hub, jadi `compose.build.yaml` default gagal | `compose.build.yaml` |
@@ -130,6 +131,9 @@ lokal aktif secara default. Akibatnya, siapa pun yang mendaftar lebih dulu denga
 admin akan menjadi site admin. Mitigasi Fase 3: matikan login/registrasi lokal, wajibkan
 `email_verified=true`, cocokkan akhiran domain secara persis, dan promosikan admin hanya
 lewat identitas OIDC terverifikasi.
+**Status Fase 3:** allowlist domain persis + peran kampus (`access/campus_policy.rs`)
+sudah ada, dan dicek sebelum provisioning maupun promosi admin. Konfigurasi produksi
+(login/registrasi lokal mati, mode tamu mati) ada di `SETUP-GOOGLE.md`.
 
 **H3: pdf.js.** Versi `pdfjs-dist` di lockfile terkena advisory "Arbitrary JavaScript
 execution upon opening a malicious PDF" (rentang `>=5.6.83 <6.2.108`). PDF yang diunggah
