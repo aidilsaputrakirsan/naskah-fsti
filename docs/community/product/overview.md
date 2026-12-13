@@ -61,6 +61,9 @@ Typst") carries the AGPL-3.0 notice and the developer credit; the link to this
 fork's source repository is shown to signed-in users. The product name is
 fixed by the distribution (`name_managed: true`), and the distribution favicon
 doubles as the top-bar logo. Links live in `web/src/lib/naskah.ts`.
+Decorative upstream effects (accent edge lines, glows, gradients, tilted
+mockups) are flattened in `web/src/naskah-theme.css`, an override layer that
+leaves upstream stylesheets untouched.
 The workspace also offers a **LaTeX → Typst** auxiliary panel
 (`web/src/features/latexTypstHelp`) with a searchable equivalence table and
 copyable Typst snippets.

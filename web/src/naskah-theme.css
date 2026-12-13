@@ -1,0 +1,85 @@
+/*
+ * Naskah FSTI theme: flat, professional surfaces.
+ *
+ * Overrides upstream decorative effects (accent edge lines, glows, blurred
+ * blobs, grid patterns, tilted 3D mockups, gradients) without editing the
+ * upstream stylesheets, so TOSS updates still merge cleanly. Every selector is
+ * prefixed with `html` to win over route stylesheets that load later.
+ * Functional loading shimmers are kept.
+ */
+
+/* Top bar: plain bottom border instead of the accent stripe. */
+html .topbar {
+  box-shadow: none;
+}
+
+/* Active and hover states: tinted background, no accent edge line. */
+html .projects-row:hover,
+html .help-topic-nav button.active,
+html .tree-node.active,
+html .admin-oidc-section,
+html .admin-mapping-item,
+html .token-reveal,
+html .profile-token-item {
+  box-shadow: none;
+}
+
+html .help-topic-nav button.active,
+html .tree-node.active {
+  font-weight: var(--toss-font-weight-semibold);
+}
+
+/* Sign-in: flat canvas, no gradient blobs, grid pattern, or rings. */
+html .auth-shell {
+  background: var(--toss-canvas);
+}
+
+html .auth-shell::before,
+html .auth-shell::after,
+html .auth-showcase::before {
+  display: none;
+}
+
+html .auth-showcase-window {
+  transform: none;
+  box-shadow: var(--toss-shadow-overlay);
+}
+
+/* Home: no blurred blob or tilted mockup; no eyebrow dash. */
+html .home-product-visual::before,
+html .home-eyebrow::before {
+  display: none;
+}
+
+html .home-visual-window {
+  transform: none;
+  box-shadow: var(--toss-shadow-overlay);
+}
+
+/* Placeholders and empty states: flat surfaces. */
+html .gallery-thumbnail-placeholder,
+html .project-thumb.placeholder {
+  background: var(--toss-surface-subtle);
+}
+
+html .gallery-source-marker,
+html .gallery-featured-marker {
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+html .gallery-card:hover {
+  transform: none;
+}
+
+html .preview-initial-loading {
+  background: var(--toss-surface-preview);
+}
+
+html .file-icon {
+  background: var(--toss-surface-subtle);
+}
+
+html .external-git-sync-flow {
+  background: var(--toss-surface);
+}

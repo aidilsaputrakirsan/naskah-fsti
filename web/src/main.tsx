@@ -9,6 +9,7 @@ import "@/elements";
 import "@/design-tokens.css";
 import "@/design-system.css";
 import "@/styles.css";
+import "@/naskah-theme.css";
 import { startApplication } from "@/targetEntry";
 
 startApplication();
