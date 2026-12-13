@@ -30,3 +30,37 @@ pub(crate) async fn set_campus_role(
         .await?;
     Ok(())
 }
+
+/// Account metadata an administrator may see. Never includes document content.
+#[derive(Clone, Debug)]
+pub(crate) struct AccountSummary {
+    pub user_id: Uuid,
+    pub email: String,
+    pub display_name: String,
+    pub campus_role: Option<CampusRole>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+}
+
+pub(crate) async fn account_summaries(db: &PgPool) -> Result<Vec<AccountSummary>, sqlx::Error> {
+    use sqlx::Row;
+    let rows = sqlx::query(
+        "select id, email, display_name, campus_role, created_at
+         from users
+         order by lower(email)",
+    )
+    .fetch_all(db)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| AccountSummary {
+            user_id: row.get("id"),
+            email: row.get("email"),
+            display_name: row.get("display_name"),
+            campus_role: row
+                .get::<Option<String>, _>("campus_role")
+                .as_deref()
+                .and_then(CampusRole::parse),
+            created_at: row.get("created_at"),
+        })
+        .collect())
+}

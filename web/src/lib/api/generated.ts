@@ -88,6 +88,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/storage/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_admin_storage_users"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/storage/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_admin_storage_quota"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/config": {
         parameters: {
             query?: never;
@@ -210,6 +244,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["auth_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/me/storage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_my_storage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1743,6 +1793,28 @@ export interface components {
             managed_fields: string[];
             settings: components["schemas"]["AuthSettings"];
         };
+        AdminStorageUser: {
+            campus_role?: null | components["schemas"]["CampusRole"];
+            /** Format: date-time */
+            created_at: string;
+            display_name: string;
+            email: string;
+            /** Format: int64 */
+            project_count: number;
+            /**
+             * Format: int64
+             * @description `null` means unlimited.
+             */
+            quota_bytes?: number | null;
+            quota_source: components["schemas"]["StorageQuotaSource"];
+            /** Format: int64 */
+            used_bytes: number;
+            /** Format: uuid */
+            user_id: string;
+        };
+        AdminStorageUserListResponse: {
+            users: components["schemas"]["AdminStorageUser"][];
+        };
         AiAssistantClientConfigResponse: {
             /** @enum {string} */
             kind: "user_defined";
@@ -2661,6 +2733,30 @@ export interface components {
             /** Format: uuid */
             user_id: string;
         };
+        StorageQuotaSetting: {
+            /** @enum {string} */
+            kind: "role_default";
+        } | {
+            /** @enum {string} */
+            kind: "limited";
+            /** Format: int64 */
+            quota_bytes: number;
+        } | {
+            /** @enum {string} */
+            kind: "unlimited";
+        };
+        /** @enum {string} */
+        StorageQuotaSource: "role" | "override";
+        StorageUsage: {
+            /**
+             * Format: int64
+             * @description `null` means unlimited.
+             */
+            quota_bytes?: number | null;
+            quota_source: components["schemas"]["StorageQuotaSource"];
+            /** Format: int64 */
+            used_bytes: number;
+        };
         TemplateGalleryItem: {
             accent_color: string;
             can_edit: boolean;
@@ -3008,6 +3104,70 @@ export interface operations {
             };
         };
     };
+    list_admin_storage_users: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStorageUserListResponse"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_admin_storage_quota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageQuotaSetting"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStorageUser"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     auth_config: {
         parameters: {
             query?: never;
@@ -3238,6 +3398,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuthMeResponse"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_my_storage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageUsage"];
                 };
             };
             /** @description Error response */

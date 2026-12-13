@@ -52,6 +52,12 @@ pub(crate) async fn upload_project_pdf_artifact(
                 "PDF artifact input is invalid",
             )
         })?;
+    super::storage_quota::ensure_project_storage(
+        &state.db,
+        project_id,
+        i64::try_from(bytes.len()).unwrap_or(i64::MAX),
+    )
+    .await?;
     let artifact = upload_pdf_artifact(
         &state.db,
         UploadPdfArtifact {

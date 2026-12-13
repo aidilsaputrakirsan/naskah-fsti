@@ -53,6 +53,14 @@ pub(crate) async fn create_project_file(
     let actor = principal.user_id;
     let path = sanitize_project_path(&input.path)?;
     let kind = input.kind;
+    super::storage_quota::ensure_project_storage(
+        &state.db,
+        project_id,
+        input.content.as_deref().map_or(1, |content| {
+            i64::try_from(content.len()).unwrap_or(i64::MAX)
+        }),
+    )
+    .await?;
     project_file_creation::create_project_file(
         &state.db,
         state.storage.as_ref(),

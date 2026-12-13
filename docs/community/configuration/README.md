@@ -63,6 +63,12 @@ defaults to 30. The platform termination grace period must exceed it.
   `STUDENT_CAN_CREATE_PROJECT` and `SHARE_LINK_MAX_DAYS` (default 90; `0`
   allows links that never expire) are environment-only (see
   [Identity and access](../architecture/identity-and-access.md)).
+- Naskah FSTI: `STORAGE_QUOTA_DOSEN` (default `2GB`), `STORAGE_QUOTA_STAF`
+  (`1GB`), `STORAGE_QUOTA_MAHASISWA` (`500MB`) and `STORAGE_QUOTA_DEFAULT`
+  (`2GB`, for accounts without a campus role) set the storage quota per
+  campus role. Units are binary, and `0` or `unlimited` removes the limit. An
+  invalid value stops the server at startup. Site administrators override
+  the quota per account in Admin → Accounts and storage.
 - Deployment TOML never reads provider credentials from fields in the document; secret
   environment names are derived from the validated instance ID.
 - Distribution-relative file paths resolve from the distribution JSON.

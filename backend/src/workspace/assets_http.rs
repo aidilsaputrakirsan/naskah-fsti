@@ -67,6 +67,12 @@ pub(crate) async fn upload_project_asset(
                 "Project asset input is invalid",
             )
         })?;
+    super::storage_quota::ensure_project_storage(
+        &state.db,
+        project_id,
+        i64::try_from(bytes.len()).unwrap_or(i64::MAX),
+    )
+    .await?;
     let record = project_asset_upload::upload_project_asset(
         &state.db,
         state.storage.as_ref(),

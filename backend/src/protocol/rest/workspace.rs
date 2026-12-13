@@ -1,12 +1,12 @@
 use super::ApiErrorResponse;
 use crate::workspace::{
-    CreateDocumentInput, CreateProjectCopyInput, CreateProjectFileInput, CreateProjectInput,
-    Document, DocumentsResponse, MoveProjectFileInput, PdfArtifact, Project, ProjectAsset,
-    ProjectAssetContentResponse, ProjectAssetListResponse, ProjectListResponse, ProjectSettings,
-    ProjectTreeResponse, UpdateDocumentInput, UpdateProjectArchivedInput,
-    UpdateProjectEntryFileInput, UpdateProjectLatexEngineInput, UpdateProjectNameInput,
-    UploadAssetInput, UploadPdfArtifactInput, UploadProjectThumbnailInput,
-    UpsertDocumentByPathInput,
+    AdminStorageUser, AdminStorageUserListResponse, CreateDocumentInput, CreateProjectCopyInput,
+    CreateProjectFileInput, CreateProjectInput, Document, DocumentsResponse, MoveProjectFileInput,
+    PdfArtifact, Project, ProjectAsset, ProjectAssetContentResponse, ProjectAssetListResponse,
+    ProjectListResponse, ProjectSettings, ProjectTreeResponse, StorageQuotaSetting, StorageUsage,
+    UpdateDocumentInput, UpdateProjectArchivedInput, UpdateProjectEntryFileInput,
+    UpdateProjectLatexEngineInput, UpdateProjectNameInput, UploadAssetInput,
+    UploadPdfArtifactInput, UploadProjectThumbnailInput, UpsertDocumentByPathInput,
 };
 
 json_operation!(
@@ -239,4 +239,30 @@ binary_operation!(
     "/v1/projects/{project_id}/pdf-artifacts/latest",
     "workspace",
     "application/pdf"
+);
+
+json_operation!(
+    get_my_storage,
+    get,
+    "/v1/auth/me/storage",
+    "workspace",
+    200,
+    StorageUsage
+);
+json_operation!(
+    list_admin_storage_users,
+    get,
+    "/v1/admin/storage/users",
+    "workspace",
+    200,
+    AdminStorageUserListResponse
+);
+json_operation!(
+    update_admin_storage_quota,
+    put,
+    "/v1/admin/storage/users/{user_id}",
+    "workspace",
+    StorageQuotaSetting,
+    200,
+    AdminStorageUser
 );

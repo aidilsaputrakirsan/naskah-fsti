@@ -3,7 +3,6 @@
 use super::http_error::project_service_unavailable;
 use super::project_copy::{self, CopyProject, CopyProjectError};
 use super::{Project, ProjectName};
-use crate::access::ensure_can_create_projects;
 use crate::app_state::AppState;
 use crate::audit::record_event;
 use crate::http_response::ApiError;
@@ -24,7 +23,20 @@ pub(crate) async fn copy_project(
     Path(source_project_id): Path<Uuid>,
     Json(input): Json<CreateProjectCopyInput>,
 ) -> Result<Json<Project>, ApiError> {
-    let actor_user_id = ensure_can_create_projects(&state.db, &headers).await?;
+    let actor_user_id = super::ensure_can_own_new_project(&state.db, &headers, 1).await?;
+    // Naskah FSTI: the copy must fit in the caller's quota. Only measure a
+    // project the caller can read, so the quota cannot reveal others' sizes.
+    crate::access::ensure_project_role(
+        &state.db,
+        &headers,
+        source_project_id,
+        crate::access::AccessNeed::Read,
+    )
+    .await?;
+    let copy_size = super::storage_quota::project_size_bytes(&state.db, source_project_id)
+        .await
+        .map_err(super::storage_quota::StorageQuotaError::from)?;
+    super::storage_quota::ensure_user_storage(&state.db, actor_user_id, copy_size).await?;
     let name = ProjectName::parse(&input.name)?;
     let project = project_copy::copy_project(
         &state.db,

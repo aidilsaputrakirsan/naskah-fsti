@@ -88,6 +88,12 @@ pub(crate) async fn create_document(
     Json(input): Json<CreateDocumentInput>,
 ) -> Result<Json<Document>, ApiError> {
     let actor = ensure_project_role(&state.db, &headers, project_id, AccessNeed::Write).await?;
+    super::storage_quota::ensure_project_storage(
+        &state.db,
+        project_id,
+        i64::try_from(input.content.len()).unwrap_or(i64::MAX),
+    )
+    .await?;
     let document = document_mutations::create_document(
         &state.db,
         document_mutations::CreateDocumentCommand {
@@ -127,11 +133,19 @@ pub(crate) async fn upsert_document_by_path(
     let principal =
         ensure_project_access(&state.db, &headers, project_id, AccessNeed::Write).await?;
     let expected_content_epoch = required_content_epoch(&headers)?;
+    let path = sanitize_project_path(&path)?;
+    super::storage_quota::ensure_document_storage(
+        &state.db,
+        project_id,
+        super::storage_quota::ReplacedDocument::Path(&path),
+        input.content.len(),
+    )
+    .await?;
     let document = document_mutations::upsert_document_by_path(
         &state.db,
         document_mutations::UpsertDocumentByPathCommand {
             project_id,
-            path: sanitize_project_path(&path)?,
+            path,
             content: input.content,
             expected_content_epoch,
             actor_user_id: principal.user_id,
@@ -184,6 +198,13 @@ pub(crate) async fn update_document(
 ) -> Result<Json<Document>, ApiError> {
     let principal =
         ensure_project_access(&state.db, &headers, project_id, AccessNeed::Write).await?;
+    super::storage_quota::ensure_document_storage(
+        &state.db,
+        project_id,
+        super::storage_quota::ReplacedDocument::Id(document_id),
+        input.content.len(),
+    )
+    .await?;
     let document = document_mutations::update_document(
         &state.db,
         document_mutations::UpdateDocumentCommand {

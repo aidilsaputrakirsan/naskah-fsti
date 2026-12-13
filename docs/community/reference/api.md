@@ -67,6 +67,7 @@ valid for non-Web clients; this fence is not a public API version.
 - `GET /v1/auth/gitlab/callback`
 - `GET /v1/auth/external-git/{provider_id}/login`
 - `GET /v1/auth/me`
+- `GET /v1/auth/me/storage`: storage used and quota (Naskah FSTI)
 - `POST /v1/auth/logout`
 
 `GET /v1/auth/config` returns sanitized runtime policy and distribution fields,
@@ -342,6 +343,8 @@ and record their last successful use.
 ## Administration
 
 - `GET|PUT /v1/admin/settings/auth`
+- `GET /v1/admin/storage/users`: account metadata and storage use, no content (Naskah FSTI)
+- `PUT /v1/admin/storage/users/{user_id}`: set a storage quota override
 - `GET|POST /v1/admin/orgs/{org_id}/oidc-group-role-mappings`
 - `DELETE /v1/admin/orgs/{org_id}/oidc-group-role-mappings/{group_name}`
 

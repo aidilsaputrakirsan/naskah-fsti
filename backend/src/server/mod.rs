@@ -326,6 +326,9 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     crate::access::ShareLinkPolicy::from_env().map_err(|error| {
         std::io::Error::new(std::io::ErrorKind::InvalidInput, error.to_string())
     })?;
+    crate::workspace::StorageQuotaConfig::from_env().map_err(|error| {
+        std::io::Error::new(std::io::ErrorKind::InvalidInput, error.to_string())
+    })?;
     let identity_provider_id = env::var("IDENTITY_PROVIDER_ID")
         .ok()
         .map(|value| value.trim().to_ascii_lowercase())

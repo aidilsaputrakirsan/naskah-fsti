@@ -48,12 +48,13 @@ use crate::versioning::{
 use crate::workspace::{
     copy_project, create_document, create_project, create_project_file, delete_document,
     delete_project_asset, delete_project_file, download_latest_project_pdf_artifact,
-    download_project_archive, get_document, get_project_asset, get_project_asset_raw,
-    get_project_settings, get_project_thumbnail, get_project_tree, list_documents,
-    list_project_assets, list_projects, move_project_file, update_document,
-    update_project_archived, update_project_entry_file, update_project_latex_engine,
-    update_project_name, upload_project_asset, upload_project_pdf_artifact,
-    upload_project_thumbnail, upsert_document_by_path,
+    download_project_archive, get_document, get_my_storage, get_project_asset,
+    get_project_asset_raw, get_project_settings, get_project_thumbnail, get_project_tree,
+    list_admin_storage_users, list_documents, list_project_assets, list_projects,
+    move_project_file, update_admin_storage_quota, update_document, update_project_archived,
+    update_project_entry_file, update_project_latex_engine, update_project_name,
+    upload_project_asset, upload_project_pdf_artifact, upload_project_thumbnail,
+    upsert_document_by_path,
 };
 use axum::middleware;
 use axum::routing::{any, delete, get, patch, post, put};
@@ -122,6 +123,12 @@ pub(super) fn build_router() -> Router<AppState> {
             get(external_git_login),
         )
         .route("/v1/auth/me", get(auth_me))
+        .route("/v1/auth/me/storage", get(get_my_storage))
+        .route("/v1/admin/storage/users", get(list_admin_storage_users))
+        .route(
+            "/v1/admin/storage/users/{user_id}",
+            put(update_admin_storage_quota),
+        )
         .route("/v1/auth/logout", post(auth_logout))
         .route(
             "/v1/external-git/providers/{provider_id}/connection",

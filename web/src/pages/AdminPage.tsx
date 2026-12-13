@@ -1,3 +1,4 @@
+import { AdminStorageCard } from "@/features/storage/AdminStorageCard";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import "@/pages/admin.css";
@@ -242,6 +243,8 @@ export function AdminPage({ t }: { t: Translator }) {
       />
 
       <div className="admin-content">
+        <AdminStorageCard t={t} />
+
         <UiCard className="admin-auth-card" accented>
           <UiSectionHeading
             headingLevel={2}

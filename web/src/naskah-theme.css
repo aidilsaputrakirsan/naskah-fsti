@@ -481,3 +481,103 @@ html .settings-user-card > .ui-tooltip {
   grid-column: 4;
   grid-row: 1;
 }
+
+/* Storage quota (Naskah FSTI). */
+html .naskah-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+html .storage-usage-card .storage-usage-summary {
+  margin: 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html .storage-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--toss-surface-subtle);
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  overflow: hidden;
+}
+
+html .storage-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--toss-accent, #1f7a4d);
+}
+
+html .storage-meter-high > span {
+  background: #b7791f;
+}
+
+html .storage-meter-full > span {
+  background: #b42318;
+}
+
+html .storage-usage-note,
+html .admin-storage-description {
+  display: block;
+  margin-top: 8px;
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-label);
+  line-height: 1.45;
+}
+
+html .admin-storage-table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+html .admin-storage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+html .admin-storage-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--toss-text-muted);
+  font-size: 12px;
+  padding: 6px 8px;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+html .admin-storage-table td {
+  padding: 8px;
+  vertical-align: top;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+html .admin-storage-table td small {
+  display: block;
+  color: var(--toss-text-muted);
+  font-size: 11px;
+}
+
+html .admin-storage-table td.is-full {
+  color: #b42318;
+  font-weight: 600;
+}
+
+html .admin-storage-editor {
+  display: grid;
+  gap: 6px;
+  min-width: 200px;
+}
+
+html .admin-storage-editor-actions {
+  display: flex;
+  gap: 6px;
+}
+
+html .admin-storage-error {
+  color: #b42318;
+  font-size: var(--toss-font-size-label);
+}

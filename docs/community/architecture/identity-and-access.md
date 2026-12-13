@@ -196,6 +196,28 @@ Project managers invite by email from Settings → Access
   `project.invitation.accepted` and `project.member.remove`. Invitations send
   no email. The inviter tells the invitee to sign in.
 
+## Storage quota (Naskah FSTI)
+
+The Workspace context owns the storage quota (`backend/src/workspace/storage_quota.rs`):
+
+- Usage is the document text, uploaded assets and uploaded PDF artifacts of
+  every project an account owns. Writes by collaborators count against the
+  project owner. Revision history is not counted.
+- The quota follows the campus role (`STORAGE_QUOTA_*`), unless a site
+  administrator stored an override in `user_storage_quotas`.
+- Asset and PDF uploads, file creation, and REST document writes are refused
+  with `403` when they would pass the owner's quota. Document updates count
+  only their growth. New projects (create, copy, built-in template, PPTX or
+  external Git import) need room left, and a copy needs room for the source
+  project's size. Text typed through realtime collaboration is not blocked
+  mid-edit.
+- `GET /v1/auth/me/storage` returns the caller's usage. Profile shows it.
+- `GET /v1/admin/storage/users` and `PUT /v1/admin/storage/users/{user_id}`
+  (site administrators only) list account metadata with usage and set
+  `{kind: "role_default" | "limited" | "unlimited"}`. The list never includes
+  project names or document content. Changes are audited as
+  `admin.storage_quota.update`.
+
 `scripts/idor-check.mjs` checks every `/v1/projects/{project_id}` operation in
 `protocol/openapi.json`, and both realtime websockets, against an outsider, an
 anonymous caller and a read-only member. It runs as part of

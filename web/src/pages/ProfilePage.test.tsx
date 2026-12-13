@@ -20,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   disconnectExternalGitConnection,
   getExternalGitConnectionStatus,
+  getMyStorage,
   listPersonalAccessTokens,
   type ExternalGitConnectionStatus,
   type ExternalGitProvider
@@ -91,6 +92,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
     createPersonalAccessToken: vi.fn(),
     disconnectExternalGitConnection: vi.fn(),
     getExternalGitConnectionStatus: vi.fn(),
+    getMyStorage: vi.fn(),
     listPersonalAccessTokens: vi.fn(),
     revokePersonalAccessToken: vi.fn()
   };
@@ -170,6 +172,27 @@ describe("ProfilePage", () => {
     expect(screen.getByText("profile.roleMember")).toBeTruthy();
     expect(screen.getByText("DS")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "profile.advancedTitle" })).toBeTruthy();
+  });
+
+  it("shows how much of the storage quota is used", async () => {
+    vi.mocked(getExternalGitConnectionStatus).mockResolvedValue(connection(null));
+    vi.mocked(listPersonalAccessTokens).mockResolvedValue({ tokens: [] });
+    vi.mocked(getMyStorage).mockResolvedValue({
+      used_bytes: 512 * 1024 ** 2,
+      quota_bytes: 2 * 1024 ** 3,
+      quota_source: "role"
+    });
+
+    renderProfile({
+      displayName: "Dosen Satu",
+      email: "dosen.satu@example.test",
+      username: "dosen.satu",
+      isAdmin: false,
+      campusRole: "dosen"
+    });
+
+    expect(await screen.findByRole("heading", { name: "storage.title" })).toBeTruthy();
+    expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("25");
   });
 
   it("shows the campus role, with administrator when granted", () => {

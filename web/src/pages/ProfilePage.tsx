@@ -1,3 +1,4 @@
+import { StorageUsageCard } from "@/features/storage/StorageUsageCard";
 import {
   useMutation,
   useQueries,
@@ -323,6 +324,8 @@ export function ProfilePage({
             </div>
           </UiCard>
         ) : null}
+
+        {account ? <StorageUsageCard locale={locale} t={t} /> : null}
 
         {account ? (
           <div className="profile-advanced-heading">

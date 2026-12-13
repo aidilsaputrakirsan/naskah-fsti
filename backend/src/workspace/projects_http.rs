@@ -5,9 +5,7 @@ use super::project_catalog::{self, ListProjectsError};
 use super::project_creation::{self, CreateProject, CreateProjectError};
 use super::project_rename::{self, RenameProjectError};
 use super::{LatexEngine, Project, ProjectName, ProjectType};
-use crate::access::{
-    ensure_can_create_projects, ensure_project_role, required_request_user_id, AccessNeed,
-};
+use crate::access::{ensure_project_role, required_request_user_id, AccessNeed};
 use crate::app_state::AppState;
 use crate::audit::record_event;
 use crate::http_response::ApiError;
@@ -61,7 +59,7 @@ pub(crate) async fn create_project(
     headers: HeaderMap,
     Json(input): Json<CreateProjectInput>,
 ) -> Result<Json<Project>, ApiError> {
-    let actor_user_id = ensure_can_create_projects(&state.db, &headers).await?;
+    let actor_user_id = super::ensure_can_own_new_project(&state.db, &headers, 1).await?;
     let name = ProjectName::parse(&input.name)?;
     let project = project_creation::create_project(
         &state.db,

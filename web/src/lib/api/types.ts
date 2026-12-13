@@ -124,6 +124,10 @@ export type ExternalGitCheckpointResponse =
 
 export type ProjectShareLink = ApiSchema<"ProjectShareLink">;
 export type ProjectInvitation = ApiSchema<"ProjectInvitation">;
+export type StorageUsage = ApiSchema<"StorageUsage">;
+export type StorageQuotaSetting = ApiSchema<"StorageQuotaSetting">;
+export type AdminStorageUser = ApiSchema<"AdminStorageUser">;
+export type AdminStorageUserListResponse = ApiSchema<"AdminStorageUserListResponse">;
 export type CreateProjectInvitationInput = ApiSchema<"CreateProjectInvitationInput">;
 export type CreateProjectInvitationResponse = ApiSchema<"CreateProjectInvitationResponse">;
 export type CreateProjectShareLinkResponse =

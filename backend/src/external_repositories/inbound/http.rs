@@ -8,9 +8,7 @@ use super::branch::SourceBranch;
 use super::import_creation::{create_import_project, CreateImportError, CreateImportProject};
 use super::job_queries::{job_by_id, JobLookupError};
 use super::sync_enqueue::{enqueue_sync, EnqueueInboundSync, EnqueueSyncError};
-use crate::access::{
-    ensure_can_create_projects, ensure_project_access, ensure_project_role, AccessNeed,
-};
+use crate::access::{ensure_project_access, ensure_project_role, AccessNeed};
 use crate::app_state::AppState;
 use crate::audit::record_event;
 use crate::http_response::ApiError;
@@ -87,9 +85,9 @@ pub(crate) async fn create_external_git_import(
     headers: HeaderMap,
     Json(input): Json<CreateExternalGitImportInput>,
 ) -> axum::response::Response {
-    let actor = match ensure_can_create_projects(&state.db, &headers).await {
+    let actor = match crate::workspace::ensure_can_own_new_project(&state.db, &headers, 1).await {
         Ok(actor) => actor,
-        Err(error) => return ApiError::from(error).into_response(),
+        Err(error) => return error.into_response(),
     };
     let repository_id = input.repository_id.trim();
     if repository_id.is_empty() {

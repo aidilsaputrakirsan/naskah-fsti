@@ -52,6 +52,8 @@ mod revision_paths;
 mod revision_paths_persistence;
 mod settings_http;
 mod settings_persistence;
+mod storage_quota;
+mod storage_quota_http;
 
 pub(crate) use activity::mark_project_dirty;
 use activity::record_collaborative_document_activity;
@@ -136,4 +138,9 @@ pub(crate) use revision_paths::{
 pub(crate) use settings_http::{
     get_project_settings, update_project_entry_file, update_project_latex_engine,
     UpdateProjectEntryFileInput, UpdateProjectLatexEngineInput,
+};
+pub(crate) use storage_quota::{StorageQuotaConfig, StorageQuotaSetting, StorageUsage};
+pub(crate) use storage_quota_http::{
+    ensure_can_own_new_project, get_my_storage, list_admin_storage_users,
+    update_admin_storage_quota, AdminStorageUser, AdminStorageUserListResponse,
 };

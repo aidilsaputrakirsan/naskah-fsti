@@ -113,3 +113,9 @@ export {
   getProjectProcessingCapabilities,
   listProcessingJobs
 } from "@/lib/api/processing";
+
+export {
+  getMyStorage,
+  listAdminStorageUsers,
+  updateAdminStorageQuota
+} from "@/lib/api/storage";
