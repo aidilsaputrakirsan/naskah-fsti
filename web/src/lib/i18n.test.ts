@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { distributionDefaultLocale } from "../../distributionBuildConfig";
 import {
+  DEFAULT_LOCALE,
   UI_LOCALE_STORAGE_KEY,
   apiStatusMessage,
   interpolateTranslation,
@@ -55,12 +57,17 @@ describe("locale persistence", () => {
     expect(readStoredLocale()).toBe("en");
   });
 
-  it("defaults to Indonesian when no preference is stored", () => {
+  it("defaults to the distribution locale regardless of browser language", () => {
     vi.stubGlobal("window", {
       localStorage: { getItem: () => null },
-      navigator: { language: "en-US", languages: ["en-US", "zh-TW"] }
+      navigator: { language: "zh-CN", languages: ["zh-CN", "zh-TW"] }
     });
-    expect(readStoredLocale()).toBe("id");
+    expect(readStoredLocale()).toBe(DEFAULT_LOCALE);
+  });
+
+  it("uses Indonesian for Naskah FSTI and English for other distributions", () => {
+    expect(distributionDefaultLocale("naskah-fsti")).toBe("id");
+    expect(distributionDefaultLocale("community")).toBe("en");
   });
 
   it("keeps a stored Indonesian or Chinese preference", () => {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +17,11 @@ function read(relative: string) {
   return readFileSync(path.join(distributionRoot, relative));
 }
 
-describe("Naskah FSTI research templates", () => {
+// The upstream community image build copies only its own distribution into the
+// build context, so these checks run only where the Naskah FSTI files exist.
+const distributionPresent = existsSync(path.join(distributionRoot, "toss.json"));
+
+describe.skipIf(!distributionPresent)("Naskah FSTI research templates", () => {
   it("keep identical copies of the shared LPPM ITK style module", () => {
     const [first, ...rest] = researchTemplates.map((id) =>
       read(`templates/gallery/${id}/lppm-itk.typ`).toString("utf8"),

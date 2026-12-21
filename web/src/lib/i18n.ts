@@ -5,8 +5,11 @@ export type UiLocale = "id" | "en" | "zh-CN";
 export type TranslationValues = Record<string, string | number>;
 export type Translator = (key: string, values?: TranslationValues) => string;
 
-// Naskah FSTI: Indonesian is the default UI language.
-const DEFAULT_LOCALE: UiLocale = "id";
+declare const __TOSS_BUILD_DEFAULT_LOCALE__: "id" | "en";
+
+// Naskah FSTI: the distribution chooses the default UI language at build time
+// (Indonesian for naskah-fsti, English for the upstream community build).
+export const DEFAULT_LOCALE: UiLocale = __TOSS_BUILD_DEFAULT_LOCALE__;
 /** Locales offered in the language switcher (zh-CN stays available in code). */
 export const SWITCHER_LOCALES: readonly UiLocale[] = ["id", "en"];
 export const UI_LOCALE_STORAGE_KEY = "toss.ui-locale";

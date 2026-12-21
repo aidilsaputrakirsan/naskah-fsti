@@ -21,6 +21,12 @@ type DistributionBuildConfig = {
 
 export type AiConnectionPolicyKind = "user_defined" | "managed_catalog";
 
+// Naskah FSTI: the faculty distribution defaults to Indonesian; every other
+// distribution (including upstream community CI) keeps the English default.
+export function distributionDefaultLocale(distributionId: string): "id" | "en" {
+  return distributionId === "naskah-fsti" ? "id" : "en";
+}
+
 export function resolveDistributionConfigPath() {
   const configuredPath = process.env.TOSS_CONFIG?.trim();
   return configuredPath
@@ -62,6 +68,7 @@ export function loadDistributionBuildConfig() {
     projectTypes,
     frontendFeatures: includedFrontendFeatures,
     aiConnectionPolicy: includesAi ? aiConnectionPolicy as AiConnectionPolicyKind : null,
-    latexEnabled
+    latexEnabled,
+    defaultLocale: distributionDefaultLocale(config.id)
   };
 }
