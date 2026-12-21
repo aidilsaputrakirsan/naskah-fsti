@@ -81,12 +81,26 @@ bila ukuran data proyek terus bertambah.
 
 ## Pembaruan dan rollback
 
-- **Pembaruan**: push ke `main`, tunggu workflow hijau, lalu **Redeploy**
-  aplikasi `naskah` (tag `latest` ditarik ulang).
+- **Pembaruan**: push ke `main`, tunggu workflow **Naskah FSTI image** hijau,
+  lalu klik **Deploy** pada aplikasi `naskah-fsti` (tag `latest` ditarik ulang).
 - **Rollback**: ganti image ke tag `sha-<commit>` versi sebelumnya (lihat
   ringkasan workflow atau daftar tag package), lalu **Deploy**. Migrasi bersifat
   maju saja, jadi rollback melewati migrasi baru hanya aman bila migrasi itu
   aditif; periksa `backend/migrations/` sebelum rollback jauh.
+
+### Halaman kosong (kerangka loading terus) setelah deploy
+
+Domain berada di belakang Cloudflare. Pada image sebelum perbaikan
+`static_assets` (backend), file JavaScript yang diminta saat pergantian
+container bisa dijawab dengan halaman HTML lalu disimpan Cloudflare hingga
+4 jam. Console browser menampilkan *"Expected a JavaScript-or-Wasm module
+script but the server responded with a MIME type of text/html"*.
+
+Perbaikan: Cloudflare > domain `myst-tech.com` > **Caching** > **Configuration**
+> **Purge Cache** > **Custom Purge**, isi URL file di folder `/assets/` yang
+gagal (lihat tab Network), atau **Purge Everything** bila banyak. Purge hanya
+menghapus cache, tidak menghapus data aplikasi. Sejak perbaikan itu, file aset
+yang tidak ada dijawab 404 tanpa cache sehingga masalah ini tidak terulang.
 
 ## Backup
 

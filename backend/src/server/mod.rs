@@ -35,6 +35,7 @@ mod origin_fence;
 mod rate_limit;
 mod routes;
 mod runtime;
+mod static_assets;
 mod web_build_manifest;
 
 use runtime::run_migrations;
@@ -530,7 +531,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             .precompressed_gzip()
             .append_index_html_on_directories(true)
             .fallback(ServeFile::new(branded_index_path)),
-    );
+    )
+    .layer(middleware::from_fn(static_assets::missing_asset_guard));
     let app = routes::build_router()
         .layer(middleware::from_fn(
             protocol_compatibility::protocol_epoch_fence,
