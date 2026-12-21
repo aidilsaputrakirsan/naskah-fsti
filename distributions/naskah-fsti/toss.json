@@ -486,6 +486,30 @@
               "latex"
             ]
           }
+        },
+        {
+          "id": "latex-ai-code",
+          "title": {
+            "en": "Using LaTeX code from AI tools",
+            "zh-CN": "使用 AI 工具生成的 LaTeX 代码",
+            "id": "Memakai kode LaTeX dari AI"
+          },
+          "summary": {
+            "en": "Make LaTeX from ChatGPT, Gemini and similar tools compile in the browser: fonts, LuaLaTeX-only code, and a ready-to-paste prompt.",
+            "zh-CN": "让 ChatGPT、Gemini 等工具生成的 LaTeX 在浏览器中编译：字体、仅限 LuaLaTeX 的代码，以及可直接粘贴的提示词。",
+            "id": "Agar kode LaTeX dari ChatGPT, Gemini, dan sejenisnya bisa dikompilasi di browser: font, kode khusus LuaLaTeX, dan prompt siap tempel."
+          },
+          "sources": {
+            "en": "help/en/latex-ai-code.md",
+            "zh-CN": "help/zh-CN/latex-ai-code.md",
+            "id": "help/id/latex-ai-code.md"
+          },
+          "visibility": "public",
+          "availability": {
+            "project_types": [
+              "latex"
+            ]
+          }
         }
       ]
     }

@@ -1,0 +1,69 @@
+/* Naskah FSTI: hints shown above LaTeX compile diagnostics. */
+.latex-hints {
+  display: grid;
+  gap: var(--toss-space-sm, 8px);
+  margin: 0 0 6px;
+  padding: 10px 12px;
+  border: var(--toss-border-width, 1px) solid var(--toss-border-subtle);
+  border-inline-start: 3px solid var(--toss-brand-primary);
+  border-radius: var(--toss-radius-panel, 6px);
+  background: var(--toss-surface-subtle);
+  font-size: 12px;
+}
+
+.latex-hint {
+  display: grid;
+  gap: 4px;
+}
+
+.latex-hint-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--toss-text-emphasis);
+}
+
+.latex-hint-body {
+  margin: 0;
+  color: var(--toss-text);
+  line-height: 1.45;
+}
+
+.latex-hint-snippet {
+  position: relative;
+}
+
+.latex-hint-snippet pre {
+  margin: 0;
+  padding: 6px 28px 6px 8px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: var(--toss-surface);
+  font-family: var(--toss-font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: pre;
+}
+
+.latex-hint-copy {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--toss-text-muted);
+  cursor: pointer;
+}
+
+.latex-hint-copy:hover,
+.latex-hint-copy:focus-visible {
+  color: var(--toss-brand-primary);
+  background: var(--toss-surface-subtle);
+}
+
+.latex-hints-more {
+  justify-self: start;
+  color: var(--toss-brand-primary);
+}

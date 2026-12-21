@@ -16,6 +16,7 @@ import {
   PptxExportControl,
   type PptxExportAction
 } from "@/pages/workspace/components/PptxExportControl";
+import { LatexCompileHints } from "@/features/latexHints";
 
 function boundedPercent(loaded: number, total: number): number | null {
   if (!Number.isFinite(loaded) || !Number.isFinite(total) || total <= 0) return null;
@@ -465,6 +466,9 @@ export function PreviewPanel({
             </div>
           )}
         </div>
+        {compileKind === "latex" && hasCompileFailure && (
+          <LatexCompileHints diagnostics={compileDiagnostics} errors={compileErrors} t={t} />
+        )}
         {compileDiagnostics.length > 0 && (
           <div className="panel-inline-error diagnostics">
             {compileDiagnostics.map((diagnostic, index) => (
