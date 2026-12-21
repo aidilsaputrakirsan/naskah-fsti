@@ -185,6 +185,12 @@ They cover collaboration, Git, workspace replacement, caching, and rendered
 browser behavior. Downstream integrations may add distribution-specific jobs;
 those commands are outside the Community contract.
 
+In the Naskah FSTI fork, `scripts/ci/integration.sh` skips the upstream
+headless browser scripts and the release replacement check by default, because
+they drive the original TOSS interface that the fork replaces. The API,
+authorization (IDOR), realtime, and Git checks still run. Set
+`NASKAH_UPSTREAM_BROWSER_CHECKS=1` to run the skipped scripts.
+
 ### Release replacement
 
 `npm --prefix web run test:release-resilience` requires built Core and Web
