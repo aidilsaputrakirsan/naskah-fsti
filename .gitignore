@@ -17,3 +17,6 @@ web/public/vendor/typst-assets/fonts
 web/public/typst-runtime
 web/public/busytex
 prebuilt/busytex/package
+
+# OAuth client secrets downloaded from Google Cloud Console (never commit)
+client_secret_*.json
