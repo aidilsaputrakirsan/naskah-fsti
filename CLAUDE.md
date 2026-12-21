@@ -30,7 +30,8 @@ Rust 1.97/Axum (backend), PostgreSQL 16, MinIO, React + CodeMirror + Yjs, Docker
 Node 24 (`.nvmrc`, via mise).
 
 ## Deploy (Server FSTI, panel Dokploy)
-- Panel: https://dokploy-fsti.myst-tech.com. Aplikasi di `aidil-<nama>.myst-tech.com`
+- Panel: https://dokploy-fsti.myst-tech.com. Naskah FSTI di `naskah-fsti.myst-tech.com`
+  (tanpa awalan nama, keputusan Aidil sebagai admin server; aplikasi lain tetap `aidil-<nama>`)
   (HTTPS otomatis; tab Domains: HTTPS nonaktif, Container Port 8080).
 - Batas: 1 CPU / 1 GB RAM per service. Tanpa privileged, `ports`, bind mount, atau
   mount folder host. Penyimpanan hanya lewat Volume Mount (`/data`).

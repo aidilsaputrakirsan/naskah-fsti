@@ -58,7 +58,7 @@ pengecekan domain selalu dilakukan di backend.
 4. **Authorized redirect URIs** (harus persis, termasuk path):
    - Lokal: `http://localhost:8080/v1/auth/oidc/callback`
    - Produksi: `https://<domain-produksi>/v1/auth/oidc/callback`,
-     misalnya `https://aidil-naskah-fsti.myst-tech.com/v1/auth/oidc/callback`
+     misalnya `https://naskah-fsti.myst-tech.com/v1/auth/oidc/callback`
 5. Simpan **Client ID** dan **Client secret**. Secret hanya diisi di panel
    Dokploy atau `.env` lokal, **jangan pernah di-commit**.
 

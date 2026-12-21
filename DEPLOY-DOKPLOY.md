@@ -9,7 +9,7 @@ Login Google dijelaskan terpisah di [SETUP-GOOGLE.md](SETUP-GOOGLE.md).
 | Service | Jenis | Domain | Container Port | Penyimpanan |
 |---|---|---|---|---|
 | `naskah-db` | Database PostgreSQL 16 | tanpa domain | - | dikelola Dokploy |
-| `naskah` | Application, sumber **Docker** | `aidil-naskah-fsti.myst-tech.com` | `8080` | Volume Mount `/data` |
+| `naskah` | Application, sumber **Docker** | `naskah-fsti.myst-tech.com` | `8080` | Volume Mount `/data` |
 
 - Image dibuild oleh GitHub Actions (`.github/workflows/naskah-image.yml`)
   setiap ada push ke `main`, lalu diterbitkan ke
@@ -56,20 +56,20 @@ bila ukuran data proyek terus bertambah.
 4. Tab **Environment**: tempel isi [deploy/dokploy.env.example](deploy/dokploy.env.example),
    lalu ganti setiap `<...>`:
    - `DATABASE_URL`: Internal Connection URL dari langkah 2.
-   - `<domain>`: `aidil-naskah-fsti.myst-tech.com`.
+   - `<domain>`: `naskah-fsti.myst-tech.com`.
    - Client ID/secret Google dan redirect URI sesuai SETUP-GOOGLE.md.
    - `BOOTSTRAP_ADMIN_EMAILS`: email admin fakultas.
    - `ZOTERO_API_KEY_ENCRYPTION_KEY`: hasil `openssl rand -base64 32`. Simpan
      salinannya di tempat aman (pengelola sandi); kunci ini tidak bisa
      dipulihkan.
-5. Tab **Domains** > **Add Domain**: Host `aidil-naskah-fsti.myst-tech.com`,
+5. Tab **Domains** > **Add Domain**: Host `naskah-fsti.myst-tech.com`,
    Path `/`, Container Port `8080`, **HTTPS nonaktif**, Custom Entrypoint
    nonaktif.
 6. **Deploy**. Migrasi database berjalan otomatis saat aplikasi mulai.
 
 ## 4. Pemeriksaan setelah deploy
 
-1. `https://aidil-naskah-fsti.myst-tech.com/ready` menjawab HTTP 200 (database
+1. `https://naskah-fsti.myst-tech.com/ready` menjawab HTTP 200 (database
    tersambung dan volume `/data` terpasang).
 2. Login dengan akun Google `@lecturer.itk.ac.id`; akun di
    `BOOTSTRAP_ADMIN_EMAILS` melihat menu Admin.
