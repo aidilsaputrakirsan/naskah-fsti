@@ -35,7 +35,8 @@ Node 24 (`.nvmrc`, via mise).
 - Batas: 1 CPU / 1 GB RAM per service. Tanpa privileged, `ports`, bind mount, atau
   mount folder host. Penyimpanan hanya lewat Volume Mount (`/data`).
 - Image dibuild di GitHub Actions → GHCR. Dokploy deploy dari sumber Docker image
-  (build Rust di server tidak muat dalam 1 GB).
+  (build Rust di server tidak muat dalam 1 GB). Workflow: `.github/workflows/naskah-image.yml`;
+  langkah panel dan kerangka Environment: `DEPLOY-DOKPLOY.md`, `deploy/dokploy.env.example`.
 - PostgreSQL dari Dokploy (internal URL, tanpa port eksternal). Worker LaTeX native
   tidak didukung server ini, jadi jangan diaktifkan.
 - `*.myst-tech.com` dipakai bersama aplikasi mahasiswa: cookie wajib `__Host-` +

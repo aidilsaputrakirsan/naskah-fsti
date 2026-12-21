@@ -1,0 +1,129 @@
+# Naskah FSTI: builds the production image for the Server FSTI (Dokploy).
+#
+# The Dokploy services there have 1 CPU and 1 GB of memory, which is enough to
+# run Naskah but not to compile Rust and the web bundle, so the image is built
+# here and Dokploy deploys it as a Docker image source. See DEPLOY-DOKPLOY.md.
+#
+# Tags: `latest` follows main; `sha-<short>` pins one commit for rollback.
+name: Naskah FSTI image
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "AUDIT.md"
+      - "README.md"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "SETUP-GOOGLE.md"
+      - "DEPLOY-DOKPLOY.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: naskah-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/naskah-fsti
+
+jobs:
+  image:
+    name: build, smoke test and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      packages: write
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: naskah
+          POSTGRES_PASSWORD: naskah-image-smoke
+          POSTGRES_DB: naskah
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U naskah -d naskah"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Image metadata
+        id: metadata
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,format=short,prefix=sha-
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+          labels: |
+            org.opencontainers.image.title=Naskah FSTI ITK
+            org.opencontainers.image.description=Platform penulisan Typst dan LaTeX untuk dosen FSTI ITK (fork TOSS)
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Build and load locally first, so a broken image is never published.
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: runtime-source
+          build-args: TOSS_DISTRIBUTION=naskah-fsti
+          platforms: linux/amd64
+          load: true
+          tags: naskah-fsti:candidate
+          labels: ${{ steps.metadata.outputs.labels }}
+          provenance: false
+          cache-from: type=gha,scope=naskah-core-image
+          cache-to: type=gha,mode=max,scope=naskah-core-image
+
+      - name: Smoke test image
+        env:
+          CONTAINER_IMAGE: naskah-fsti:candidate
+          DATABASE_URL: postgres://naskah:naskah-image-smoke@127.0.0.1:5432/naskah
+          CORE_API_PORT: "18080"
+          EXPECTED_DISTRIBUTION_ID: naskah-fsti
+        run: scripts/ci/core-image-smoke.sh
+
+      - name: Publish image
+        env:
+          TAGS: ${{ steps.metadata.outputs.tags }}
+        run: |
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            docker tag naskah-fsti:candidate "$tag"
+            docker push "$tag"
+          done <<<"$TAGS"
+
+      - name: Summary
+        env:
+          TAGS: ${{ steps.metadata.outputs.tags }}
+        run: |
+          {
+            echo "### Image Naskah FSTI"
+            echo
+            echo "Deploy di Dokploy dengan salah satu tag berikut:"
+            echo
+            while IFS= read -r tag; do [ -n "$tag" ] && echo "- \`$tag\`"; done <<<"$TAGS"
+          } >>"$GITHUB_STEP_SUMMARY"

@@ -6,6 +6,8 @@ set -euo pipefail
 : "${DATABASE_URL:?DATABASE_URL must point to a disposable PostgreSQL database}"
 
 CORE_API_PORT="${CORE_API_PORT:-18080}"
+# Naskah FSTI: the same smoke test checks the naskah-fsti distribution image.
+EXPECTED_DISTRIBUTION_ID="${EXPECTED_DISTRIBUTION_ID:-community}"
 CORE_API_URL="http://127.0.0.1:${CORE_API_PORT}"
 CONTAINER_NAME="toss-core-image-smoke-${GITHUB_RUN_ID:-$$}-${GITHUB_RUN_ATTEMPT:-0}"
 
@@ -43,8 +45,8 @@ fi
 
 curl --fail --silent "$CORE_API_URL/health" >/dev/null
 curl --fail --silent "$CORE_API_URL/v1/auth/config" \
-  | jq --exit-status \
-    '.distribution_id == "community" and (.enabled_project_types | index("typst") != null)' \
+  | jq --exit-status --arg distribution "$EXPECTED_DISTRIBUTION_ID" \
+    '.distribution_id == $distribution and (.enabled_project_types | index("typst") != null)' \
     >/dev/null
 
 echo "Core image smoke passed: $CONTAINER_IMAGE"
