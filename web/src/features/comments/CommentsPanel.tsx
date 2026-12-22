@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, MessageSquare, MessageSquarePlus, RotateCcw } from "lucide-react";
 import { UiBadge, UiButton, UiTextarea } from "@/components/ui";
 import { formatDateTime, type Translator, type UiLocale } from "@/lib/i18n";
@@ -9,6 +9,34 @@ import {
   type PlacedCommentThread
 } from "@/features/comments/commentThreads";
 import type { ProjectCommentsController } from "@/features/comments/useProjectComments";
+
+/** The quoted source line: three lines at most, with a toggle for the rest. */
+export function CommentQuote({ text, t }: { text: string; t: Translator }) {
+  const [expanded, setExpanded] = useState(false);
+  const [clipped, setClipped] = useState(false);
+  const ref = useRef<HTMLPreElement | null>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (element && !expanded) setClipped(element.scrollHeight > element.clientHeight + 1);
+  }, [expanded, text]);
+  return (
+    <div className="comment-thread-quote-wrap">
+      <pre ref={ref} className={`comment-thread-quote${expanded ? " is-expanded" : ""}`}>
+        {text}
+      </pre>
+      {(clipped || expanded) && (
+        <button
+          type="button"
+          className="comment-thread-quote-toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? t("comments.quoteLess") : t("comments.quoteMore")}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export type CommentDraft = { path: string; line: number; quotedText: string };
 
@@ -167,7 +195,7 @@ function ThreadCard({
           <UiBadge tone="success">{t("comments.resolvedBadge")}</UiBadge>
         )}
       </header>
-      {root.quoted_text && <pre className="comment-thread-quote">{root.quoted_text}</pre>}
+      {root.quoted_text && <CommentQuote text={root.quoted_text} t={t} />}
       <CommentItem
         comment={root}
         locale={locale}
@@ -357,7 +385,7 @@ export function CommentsPanel({
             <p className="comment-draft-location">
               {t("comments.draftLocation", { path: draft.path, line: draft.line })}
             </p>
-            {draft.quotedText && <pre className="comment-thread-quote">{draft.quotedText}</pre>}
+            {draft.quotedText && <CommentQuote text={draft.quotedText} t={t} />}
             <UiTextarea
               aria-label={t("comments.newThread")}
               placeholder={t("comments.placeholder")}

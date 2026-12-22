@@ -958,6 +958,8 @@ export const idMessages: Record<string, string> = {
   "comments.resolvedBadge": "Selesai",
   "comments.resolvedBy": "Diselesaikan oleh {name}",
   "comments.lineChanged": "Baris sudah berubah",
+  "comments.quoteMore": "Tampilkan semua",
+  "comments.quoteLess": "Ringkas",
   "comments.formerMember": "Akun terhapus",
   "comments.filterLabel": "Status utas",
   "comments.filterOpen": "Terbuka ({count})",
