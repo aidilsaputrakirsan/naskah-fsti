@@ -9,6 +9,7 @@ const webRoot = path.resolve(scriptDir, "..");
 const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), "toss-no-ai-build-"));
 const previousConfig = process.env.TOSS_CONFIG;
 const bundledModules = new Set();
+const entryModules = new Set();
 
 function sourceModule(id) {
   const filename = id.split("?", 1)[0];
@@ -27,7 +28,10 @@ try {
       generateBundle(_options, bundle) {
         for (const output of Object.values(bundle)) {
           if (output.type !== "chunk") continue;
-          for (const id of Object.keys(output.modules)) bundledModules.add(sourceModule(id));
+          for (const id of Object.keys(output.modules)) {
+            bundledModules.add(sourceModule(id));
+            if (output.isEntry) entryModules.add(sourceModule(id));
+          }
         }
       }
     }],
@@ -54,8 +58,12 @@ try {
   ))) {
     throw new Error("AI-excluded build contains an Assistant UI chunk");
   }
-  if (assets.some((name) => name.startsWith("KaTeX_"))) {
-    throw new Error("AI-excluded build contains KaTeX font assets");
+  // Naskah FSTI: KaTeX also draws math in the LaTeX Visual mode, so its
+  // fonts are expected here. It must stay a lazily loaded chunk, never part
+  // of the entry bundle; the AI-only modules are still checked below.
+  const eagerKatex = [...entryModules].find((module) => /(^|\/)node_modules\/katex\//.test(module));
+  if (eagerKatex) {
+    throw new Error(`AI-excluded build loads KaTeX eagerly (${eagerKatex})`);
   }
   const forbiddenModulePrefixes = [
     "src/ai-runtime/",
@@ -81,7 +89,7 @@ try {
   }
 
   console.log(
-    "[ai-excluded-build] no Assistant UI/style, candidate compiler, docs tool, KaTeX, or Runtime artifact"
+    "[ai-excluded-build] no Assistant UI/style, candidate compiler, docs tool, eager KaTeX, or Runtime artifact"
   );
 } finally {
   if (previousConfig === undefined) delete process.env.TOSS_CONFIG;
