@@ -979,6 +979,7 @@ export const idMessages: Record<string, string> = {
   "trackChanges.kind.replace": "Ganti",
   "trackChanges.line": "baris {line}",
   "trackChanges.unknownAuthor": "Anggota",
+  "cite.others": "dkk.",
   "trackChanges.insertedBy": "Ditambahkan oleh {name}",
   "trackChanges.deletedBy": "Dihapus oleh {name}",
   "trackChanges.note": "Saran disimpan bersama file dan terlihat oleh semua anggota proyek. Pratinjau memakai teks saat ini: tambahan ikut, hapusan tidak. Mengganti file dari luar editor (unggah, pulihkan riwayat, sinkron Zotero) menghapus saran file itu.",

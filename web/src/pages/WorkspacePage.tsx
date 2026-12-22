@@ -115,6 +115,7 @@ import {
   PREVIEW_MAX_ZOOM
 } from "@/pages/workspace/utils";
 import type { Translator, UiLocale } from "@/lib/i18n";
+import { citationEntries, createBibEntryCache } from "@/features/citeComplete";
 import type { WorkspaceSettingsSectionId } from "@/pages/workspace/types";
 import {
   coreWorkspaceFeatureAvailability,
@@ -1219,8 +1220,19 @@ function ResolvedWorkspacePage({
         t
       )
     : null;
+  // Naskah FSTI: \cite{ suggestions read the live .bib documents lazily, so
+  // typing does not re-parse bibliographies on every keystroke.
+  const citationDocsRef = useRef(docs);
+  useEffect(() => {
+    citationDocsRef.current = docs;
+  }, [docs]);
+  const citationExtension = useMemo(() => {
+    const readEntries = createBibEntryCache();
+    return citationEntries(() => readEntries(citationDocsRef.current), { others: t("cite.others") });
+  }, [t]);
   const commentEditorExtensions = useMemo(
     () => [
+      citationExtension,
       ...(commentsEnabled
         ? [
             commentGutterExtension({
@@ -1239,7 +1251,7 @@ function ResolvedWorkspacePage({
         }
       })
     ],
-    [commentMarkerStore, commentsEnabled, t, trackedChanges.store]
+    [citationExtension, commentMarkerStore, commentsEnabled, t, trackedChanges.store]
   );
   const editorCursorOffsetRef = useRef<number | null>(null);
   const handleEditorCursorChange = useCallback(

@@ -10,6 +10,10 @@ For a signed-in user, when the deployment provides compatible processing capacit
 
 If the worker is temporarily offline, the action can queue a bounded build. If no compatible worker is configured, only the background action is unavailable; browser preview and local PDF download continue normally. After signing in, see **Background tasks and task center** in Help for snapshot, cancellation, access, and retention behavior.
 
+## Citations
+
+While you type `\cite{` (also `\citep{`, `\citet{`, `\parencite{`, `\textcite{`, and similar commands), the editor lists references from every `.bib` file in the project. Type part of a key, an author name, or a word from the title to filter the list, then press Enter. After a comma the list opens again for the next reference, without the ones already cited. `.bib` files synced from Zotero are included automatically.
+
 ## Compatibility and output
 
 The browser runtime covers common document workflows but is not a full desktop TeX Live installation. Shell escape and host programs are unavailable. The native worker provides a broader pinned TeX Live environment and trusted helper programs, but it is still sandboxed and does not provide unrestricted shell or filesystem access.

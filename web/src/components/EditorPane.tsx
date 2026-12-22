@@ -6,7 +6,8 @@ import {
   Transaction
 } from "@codemirror/state";
 import { markdown } from "@codemirror/lang-markdown";
-import { latex } from "codemirror-lang-latex";
+// Naskah FSTI: LaTeX support with citation search after \cite{.
+import { naskahLatex } from "@/features/citeComplete";
 import {
   HighlightStyle,
   Language,
@@ -378,7 +379,7 @@ export function EditorPane({
       language === "typst"
         ? [typstLanguage.support]
         : language === "latex"
-          ? [latex()]
+          ? [naskahLatex()]
         : language === "markdown"
           ? [markdown()]
           : [];

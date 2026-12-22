@@ -4,6 +4,12 @@ Proyek LaTeX dikompilasi langsung di browser dengan mesin pdfTeX atau XeTeX yang
 
 Gunakan XeTeX bila dokumen membutuhkan pemilihan font modern. Gunakan pdfTeX untuk paket konvensional yang mengharapkan mesin klasik.
 
+## Sitasi dan rujukan
+
+Saat Anda mengetik `\cite{` (juga `\citep{`, `\citet{`, `\parencite{`, `\textcite{`, dan sejenisnya), editor menampilkan daftar rujukan dari semua berkas `.bib` di proyek. Ketik sebagian kunci, nama penulis, atau kata dari judul untuk menyaring daftar, lalu tekan Enter. Setelah koma, daftar muncul lagi untuk rujukan berikutnya, tanpa rujukan yang sudah dikutip. Berkas `.bib` hasil sinkron Zotero ikut terbaca otomatis.
+
+Paragraf pertama setelah judul bab tidak menjorok secara bawaan LaTeX. Template Naskah FSTI sudah memuat `\usepackage{indentfirst}` agar mengikuti kebiasaan penulisan Indonesia; tambahkan baris itu sendiri bila memakai preambule dari luar.
+
 ## Kompatibilitas dan hasil
 
 Runtime browser mencakup alur kerja dokumen yang umum, tetapi bukan instalasi TeX Live desktop yang lengkap. Shell escape dan program host tidak tersedia. Build PDF native di latar belakang tidak tersedia di server Naskah FSTI.
