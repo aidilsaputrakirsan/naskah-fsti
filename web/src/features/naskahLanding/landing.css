@@ -239,12 +239,13 @@
   grid-template-columns: minmax(0, 1fr) minmax(150px, 190px);
   align-items: start;
   gap: 14px;
+  min-height: 0;
   padding: 22px;
   background: var(--toss-surface-preview);
 }
 
 .nl-review-page {
-  padding: 20px 22px 24px;
+  padding: 14px 22px 20px;
   border-radius: 3px;
   background: white;
   box-shadow: var(--toss-shadow-surface);
@@ -253,7 +254,8 @@
 
 .nl-review-page p {
   margin: 0 0 12px;
-  font: 14px/1.75 "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  /* Tall lines leave room for the collaborator tag above the caret. */
+  font: 14px/2.3 "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 }
 
 .nl-review-page del {
@@ -283,13 +285,13 @@
 
 .nl-review-cursor span {
   position: absolute;
-  bottom: 100%;
+  bottom: calc(100% - 1px);
   left: 0;
-  padding: 1px 6px;
+  padding: 0 5px;
   border-radius: 3px 3px 3px 0;
   background: #c2410c;
   color: white;
-  font: 600 10px/1.5 var(--toss-font-family, system-ui, sans-serif);
+  font: 600 9.5px/1.45 var(--toss-font-family, system-ui, sans-serif);
   white-space: nowrap;
 }
 
@@ -498,7 +500,11 @@
   color: #b42318;
 }
 
+/* position: relative anchors the visually hidden caption (and the hidden
+   thead on small screens). Without it they are placed against the page and
+   stretch the document below the app shell, so the whole page scrolls. */
 .nl-table-wrap {
+  position: relative;
   overflow-x: auto;
   border: var(--toss-border-width) solid var(--toss-border);
   border-radius: var(--toss-radius-card);
