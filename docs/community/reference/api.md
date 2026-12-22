@@ -237,10 +237,17 @@ their separate generated contract are documented in
 
 - `GET|POST /v1/projects/{project_id}/revisions`
 - `GET /v1/projects/{project_id}/revisions/{revision_id}/documents`
+- `GET /v1/projects/{project_id}/revisions/{revision_id}/archive`
 
 Revision IDs are local Git commit OIDs. Revision document responses support
 incremental anchors used by the workspace to avoid retransferring unchanged
 files/assets when moving between nearby history states.
+
+Naskah FSTI: `GET /v1/projects/{project_id}/revisions/{revision_id}/archive`
+returns every file of that revision as a ZIP, read straight from its Git commit
+and packed in the same format as the current-project archive. It needs read
+access to the project, and an unknown or malformed revision ID is a
+`revision_not_found` 404.
 
 ## Line comments (Naskah FSTI)
 

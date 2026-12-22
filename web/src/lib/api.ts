@@ -54,6 +54,7 @@ export {
   createProjectFile,
   deleteProjectFile,
   downloadProjectArchive,
+  downloadRevisionArchive,
   getGitRepoLink,
   getProjectAssetContentCached,
   getProjectSettings,

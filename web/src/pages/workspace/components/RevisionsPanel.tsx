@@ -1,7 +1,7 @@
 import { HistoryPanel } from "@/components/HistoryPanel";
 import "@/pages/workspace/revisions.css";
 import { UiButton, UiDialog, UiIconButton, UiInput } from "@/components/ui";
-import { Camera, History, LoaderCircle } from "lucide-react";
+import { Camera, Download, History, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import type { Revision } from "@/lib/api";
 import type { Translator, UiLocale } from "@/lib/i18n";
@@ -29,6 +29,7 @@ export function RevisionsPanel({
   onLoadMore,
   compareView = "changes",
   onCompareViewChange,
+  onDownloadRevision,
   locale,
   t
 }: {
@@ -49,6 +50,8 @@ export function RevisionsPanel({
   /** Naskah FSTI: how the selected snapshot is shown in the editor area. */
   compareView?: "changes" | "content";
   onCompareViewChange?: (view: "changes" | "content") => void;
+  /** Naskah FSTI: download the selected revision's files as a ZIP. */
+  onDownloadRevision?: (revisionId: string) => Promise<void>;
   locale: UiLocale;
   t: Translator;
 }) {
@@ -56,6 +59,8 @@ export function RevisionsPanel({
   const [summary, setSummary] = useState("");
   const [creationPending, setCreationPending] = useState(false);
   const [creationError, setCreationError] = useState<string | null>(null);
+  const [downloadPending, setDownloadPending] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const percent =
     loadingTotalBytes && loadingTotalBytes > 0
       ? Math.max(0, Math.min(100, Math.round((100 * loadingBytes) / loadingTotalBytes)))
@@ -80,6 +85,19 @@ export function RevisionsPanel({
     setCreationError(null);
     setCreateDialogOpen(false);
     setSummary("");
+  }
+
+  async function downloadSelectedRevision() {
+    if (!activeRevisionId || !onDownloadRevision || downloadPending) return;
+    setDownloadPending(true);
+    setDownloadError(null);
+    try {
+      await onDownloadRevision(activeRevisionId);
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : t("revisions.downloadFailed"));
+    } finally {
+      setDownloadPending(false);
+    }
   }
 
   async function submitRevision() {
@@ -148,6 +166,23 @@ export function RevisionsPanel({
             >
               {t("revisions.compare.viewContent")}
             </UiButton>
+          </div>
+        )}
+        {isRevisionMode && activeRevisionId && onDownloadRevision && (
+          <div className="revision-download">
+            <UiButton size="sm" onClick={() => void downloadSelectedRevision()} disabled={downloadPending}>
+              {downloadPending ? (
+                <LoaderCircle className="history-spin" size={14} aria-hidden />
+              ) : (
+                <Download size={14} aria-hidden />
+              )}
+              {downloadPending ? t("revisions.downloading") : t("revisions.download")}
+            </UiButton>
+            {downloadError && (
+              <p className="revision-download-error" role="alert">
+                {downloadError}
+              </p>
+            )}
           </div>
         )}
         <div className="panel-content">

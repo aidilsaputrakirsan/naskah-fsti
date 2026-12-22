@@ -162,4 +162,36 @@ describe("RevisionsPanel", () => {
     }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });
+
+  it("downloads the selected revision, also for read-only members", async () => {
+    const onDownloadRevision = vi.fn(async () => undefined);
+    renderPanel({
+      canWrite: false,
+      isRevisionMode: true,
+      activeRevisionId: "abc123",
+      onDownloadRevision
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "revisions.download" }));
+    await waitFor(() => expect(onDownloadRevision).toHaveBeenCalledWith("abc123"));
+  });
+
+  it("reports a failed revision download", async () => {
+    renderPanel({
+      isRevisionMode: true,
+      activeRevisionId: "abc123",
+      onDownloadRevision: vi.fn(async () => {
+        throw new Error("download failed");
+      })
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "revisions.download" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("download failed");
+  });
+
+  it("offers no download outside a selected revision", () => {
+    renderPanel({ onDownloadRevision: vi.fn(async () => undefined) });
+
+    expect(screen.queryByRole("button", { name: "revisions.download" })).toBeNull();
+  });
 });

@@ -42,8 +42,8 @@ use crate::templates::{
 };
 use crate::typst_runtime::{typst_builtin_asset, typst_package_proxy};
 use crate::versioning::{
-    create_revision, get_revision_documents, git_http_backend, git_repo_link, git_status,
-    list_revisions,
+    create_revision, download_revision_archive, get_revision_documents, git_http_backend,
+    git_repo_link, git_status, list_revisions,
 };
 use crate::workspace::{
     copy_project, create_document, create_project, create_project_comment, create_project_file,
@@ -384,6 +384,10 @@ pub(super) fn build_router() -> Router<AppState> {
         .route(
             "/v1/projects/{project_id}/revisions/{revision_id}/documents",
             get(get_revision_documents),
+        )
+        .route(
+            "/v1/projects/{project_id}/revisions/{revision_id}/archive",
+            get(download_revision_archive),
         )
         .route(
             "/v1/projects/{project_id}/documents",

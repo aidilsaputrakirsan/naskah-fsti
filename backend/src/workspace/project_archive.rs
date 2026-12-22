@@ -14,7 +14,7 @@ use uuid::Uuid;
 const ARCHIVE_ASSET_READ_CONCURRENCY: usize = 8;
 
 #[derive(Debug, Error)]
-pub(super) enum BuildZipError {
+pub(crate) enum BuildZipError {
     #[error("archive entry could not be started: {path}")]
     StartEntry {
         path: String,
@@ -105,6 +105,12 @@ async fn build_project_archive_from_workspace(
         .await
         .map_err(|source| CaptureCurrentProjectArchiveError::Worker { project_id, source })?
         .map_err(|source| CaptureCurrentProjectArchiveError::Archive { project_id, source })
+}
+
+/// Naskah FSTI: ZIP facade for other contexts (revision downloads), so every
+/// project archive shares one format: sorted paths, fixed timestamps, deflate.
+pub(crate) fn build_project_zip(entries: Vec<(String, Vec<u8>)>) -> Result<Vec<u8>, BuildZipError> {
+    build_zip(entries, Vec::new())
 }
 
 fn build_zip(

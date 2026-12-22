@@ -117,6 +117,7 @@ import {
 import type { Translator, UiLocale } from "@/lib/i18n";
 import { citationEntries, createBibEntryCache } from "@/features/citeComplete";
 import { SymbolPaletteButton, createEditorHandle } from "@/features/symbolPalette";
+import { revisionArchiveFileName, saveRevisionArchive } from "@/features/revisionDownload";
 import type { WorkspaceSettingsSectionId } from "@/pages/workspace/types";
 import {
   coreWorkspaceFeatureAvailability,
@@ -423,6 +424,19 @@ function ResolvedWorkspacePage({
   });
 
   const isRevisionMode = !!activeRevisionId;
+  // Naskah FSTI: download the selected revision as a ZIP.
+  const downloadRevisionZip = useCallback(
+    async (revisionId: string) => {
+      if (!projectId) return;
+      const revision = revisions.find((item) => item.id === revisionId);
+      await saveRevisionArchive(
+        projectId,
+        revisionId,
+        revisionArchiveFileName(project?.name ?? "", revision?.created_at, revisionId)
+      );
+    },
+    [project?.name, projectId, revisions]
+  );
   const pptxExport = usePptxExport({
     projectId,
     userId: authUser?.user_id ?? null,
@@ -1874,6 +1888,7 @@ function ResolvedWorkspacePage({
               onLoadMore={loadMoreRevisions}
               compareView={revisionCompareView}
               onCompareViewChange={setRevisionCompareView}
+              onDownloadRevision={downloadRevisionZip}
               locale={locale}
               t={t}
             />

@@ -29,6 +29,14 @@ json_operation!(
     RevisionTransfer
 );
 
+binary_operation!(
+    download_revision_archive,
+    get,
+    "/v1/projects/{project_id}/revisions/{revision_id}/archive",
+    "versioning",
+    "application/zip"
+);
+
 json_operation!(
     git_status,
     get,

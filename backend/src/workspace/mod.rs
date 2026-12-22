@@ -122,6 +122,7 @@ pub(crate) use persistence::{
     advance_workspace_version, lock_workspace_version, project_workspace_version,
     replace_project_content,
 };
+pub(crate) use project_archive::{build_project_zip, BuildZipError};
 pub(crate) use project_archive_http::download_project_archive;
 pub(crate) use project_archive_state_http::{update_project_archived, UpdateProjectArchivedInput};
 pub(crate) use project_assets::ProjectAsset;

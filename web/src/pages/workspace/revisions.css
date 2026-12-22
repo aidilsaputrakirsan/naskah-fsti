@@ -433,3 +433,22 @@ nve-button.history-item.loading {
   color: var(--toss-danger, #b91c1c);
   font-size: 13px;
 }
+
+/* Naskah FSTI: download the selected revision as a ZIP. */
+.revision-download {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.revision-download .ui-button {
+  width: 100%;
+  justify-content: center;
+}
+
+.revision-download-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--toss-text-danger, #b42318);
+}

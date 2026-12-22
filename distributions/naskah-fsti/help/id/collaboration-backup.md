@@ -20,6 +20,8 @@ Buka panel **Riwayat** untuk melihat snapshot proyek. Klik sebuah snapshot, lalu
 
 Anggota dengan akses tulis dapat memakai **Pulihkan file ini** atau **Pulihkan semua**. Sebelum menimpa apa pun, Naskah menyimpan snapshot versi saat ini dengan nama "Sebelum pemulihan …", sehingga pemulihan bisa dibatalkan dari riwayat. File yang dibuat setelah snapshot tidak ikut dihapus.
 
+Untuk menyimpan salinan sebuah versi lama, klik snapshotnya lalu pilih **Unduh ZIP versi ini**. ZIP berisi semua file dan gambar proyek persis seperti saat snapshot dibuat, dan diberi nama sesuai proyek serta tanggal dan jam snapshot. Semua anggota yang bisa membaca proyek dapat mengunduhnya.
+
 ## Komentar per baris
 
 Klik margin di samping nomor baris (muncul tanda **+**) untuk mengomentari baris itu, atau buka panel **Komentar** lalu pilih **Komentari baris kursor**. Baris yang punya komentar terbuka diberi tanda oranye; klik tandanya untuk membuka utasnya.

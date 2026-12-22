@@ -408,6 +408,16 @@ export async function updateProjectTemplate(projectId: string, isTemplate: boole
   return parseJsonOrThrow<TemplateStatus>(response, "api.updateTemplate");
 }
 
+// Naskah FSTI: one revision's files as a ZIP (History panel download).
+export async function downloadRevisionArchive(projectId: string, revisionId: string) {
+  const response = await fetch(
+    apiUrl(`/v1/projects/${projectId}/revisions/${encodeURIComponent(revisionId)}/archive`),
+    { credentials: authCredentials(), headers: authHeaders() }
+  );
+  if (!response.ok) await throwApiError(response, "api.downloadArchive");
+  return response.blob();
+}
+
 export async function downloadProjectArchive(projectId: string) {
   const response = await fetch(apiUrl(`/v1/projects/${projectId}/archive`), {
     credentials: authCredentials(),

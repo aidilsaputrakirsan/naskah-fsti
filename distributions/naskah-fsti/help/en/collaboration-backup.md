@@ -20,6 +20,8 @@ Open the **History** panel to see project snapshots. Select a snapshot and choos
 
 Members with write access can use **Restore this file** or **Restore all**. Before overwriting anything, Naskah saves a snapshot of the current version named "Before restoring …", so a restore can be undone from the history. Files created after the snapshot are not deleted.
 
+To keep a copy of an older version, select its snapshot and choose **Download this version (ZIP)**. The ZIP holds every file and image of the project exactly as it was when the snapshot was taken, named after the project and the snapshot date and time. Every member who can read the project can download it.
+
 ## Line comments
 
 Click the margin next to a line number (a **+** appears) to comment on that line, or open the **Comments** panel and choose **Comment on the cursor line**. Lines with open comments carry an orange marker; click it to open the thread.

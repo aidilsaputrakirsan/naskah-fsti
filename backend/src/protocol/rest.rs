@@ -257,6 +257,7 @@ pub use external_repositories::ExternalGitCheckpointResponse;
         versioning::list_revisions,
         versioning::create_revision,
         versioning::revision_documents,
+        versioning::download_revision_archive,
         workspace::list_documents,
         workspace::create_document,
         workspace::upsert_document_by_path,

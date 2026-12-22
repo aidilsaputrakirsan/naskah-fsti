@@ -9,6 +9,8 @@ mod local_repository;
 mod materialization;
 mod persistence;
 mod project_lock;
+mod revision_archive;
+mod revision_archive_http;
 mod revision_documents;
 mod revision_history;
 mod revision_history_http;
@@ -39,6 +41,7 @@ pub(crate) use materialization::{
     RepositoryImportError,
 };
 pub(crate) use project_lock::VersioningContext;
+pub(crate) use revision_archive_http::download_revision_archive;
 pub(crate) use revision_history::Revision;
 pub(crate) use revision_history_http::{
     create_revision, list_revisions, CreateRevisionInput, RevisionsResponse,
