@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderPdfBytesToCanvas } from "@/lib/pdf";
 import { renderTypstVectorToCanvas } from "@/lib/typst";
 import { usePreviewCanvas } from "@/pages/workspace/hooks/usePreviewCanvas";
+import type { TypstDocumentPosition } from "@/lib/typstSync";
 
 vi.mock("@/lib/pdf", () => ({
   renderPdfBytesToCanvas: vi.fn(),
@@ -422,5 +423,70 @@ describe("usePreviewCanvas", () => {
     await waitFor(() => expect(result.current.previewPageTotal).toBe(0));
     expect(frame.querySelectorAll(".typst-page")).toHaveLength(0);
     expect(result.current.renderedTypstMappingRevision).toBeNull();
+  });
+});
+
+describe("usePreviewCanvas PDF clicks", () => {
+  function renderPdfHook(onPdfPreviewClick?: (position: TypstDocumentPosition) => void) {
+    const setPreviewZoom = vi.fn();
+    const onRenderError = vi.fn();
+    const onTypstPreviewClick = vi.fn();
+    const rendered = renderHook(
+      ({ pdfData }: { pdfData: Uint8Array | null }) =>
+        usePreviewCanvas({
+          typstRuntimeBaseUrl: "https://example.test/typst-runtime/",
+          showPreviewPanel: true,
+          previewArtifactKind: "pdf",
+          vectorData: null,
+          pdfData,
+          typstMappingRevision: null,
+          previewPixelPerPt: 3,
+          previewFitMode: "manual",
+          previewZoom: 1,
+          setPreviewZoom,
+          layoutKey: "layout",
+          onRenderError,
+          renderErrorFallback: "render failed",
+          onTypstPreviewClick,
+          onPdfPreviewClick,
+        }),
+      { initialProps: { pdfData: null as Uint8Array | null } },
+    );
+    const frame = createFrame();
+    act(() => {
+      rendered.result.current.canvasPreviewRef.current = frame;
+    });
+    return { ...rendered, frame };
+  }
+
+  it("reports the clicked PDF point by page index for SyncTeX", async () => {
+    vi.mocked(renderPdfBytesToCanvas).mockImplementation(async (frame) => {
+      appendRenderedPage(frame);
+    });
+    const onPdfPreviewClick = vi.fn();
+    const { frame, result, rerender } = renderPdfHook(onPdfPreviewClick);
+    rerender({ pdfData: new Uint8Array([1]) });
+    await waitFor(() => expect(frame.querySelector(".typst-page")).not.toBeNull());
+    const page = frame.querySelector(".typst-page");
+    act(() => {
+      result.current.handlePreviewClick(previewClickEvent(frame, page));
+    });
+    expect(onPdfPreviewClick).toHaveBeenCalledWith(
+      expect.objectContaining({ pageOffset: 0, x: 10, y: 10 }),
+    );
+  });
+
+  it("ignores PDF clicks when no PDF handler is given", async () => {
+    vi.mocked(renderPdfBytesToCanvas).mockImplementation(async (frame) => {
+      appendRenderedPage(frame);
+    });
+    const { frame, result, rerender } = renderPdfHook();
+    rerender({ pdfData: new Uint8Array([1]) });
+    await waitFor(() => expect(frame.querySelector(".typst-page")).not.toBeNull());
+    expect(() =>
+      act(() => {
+        result.current.handlePreviewClick(previewClickEvent(frame, frame.querySelector(".typst-page")));
+      }),
+    ).not.toThrow();
   });
 });

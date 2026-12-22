@@ -318,6 +318,10 @@ export function useWorkspaceCompilation({
     mapping,
     mappingRef,
     pdfData: selectedArtifacts.pdf?.data ?? null,
+    // Naskah FSTI: SyncTeX of the PDF on screen, with the entry file it was
+    // compiled from (SyncTeX records include paths relative to it).
+    latexSynctex: selectedArtifacts.pdf?.synctex ?? null,
+    latexSynctexEntry: selectedArtifacts.pdf?.job.world.entryFilePath ?? "",
     pdfDataOutdated: selectedArtifacts.pdfOutdated,
     errors,
     diagnostics: artifact?.diagnostics ?? [],

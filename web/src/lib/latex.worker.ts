@@ -22,6 +22,8 @@ type CompileResponse = {
   id: number;
   ok: boolean;
   pdfBytes?: Uint8Array;
+  /** Naskah FSTI: gzipped SyncTeX for PDF ↔ source navigation. */
+  synctex?: Uint8Array;
   errors?: string[];
   diagnostics?: CompileDiagnostic[];
 };
@@ -92,6 +94,7 @@ async function compileWithBusyTex(request: CompileRequest): Promise<CompileRespo
       id: request.id,
       ok: true,
       pdfBytes: result.pdf,
+      synctex: result.synctex ?? undefined,
       errors: [],
       diagnostics: [],
     };

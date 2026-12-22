@@ -55,6 +55,8 @@ type UsePreviewCanvasParams = {
     position: TypstDocumentPosition,
     renderedMappingRevision: number | null
   ) => void;
+  /** Naskah FSTI: click on a PDF preview page (LaTeX SyncTeX). pageOffset is the page index. */
+  onPdfPreviewClick?: (position: TypstDocumentPosition) => void;
 };
 
 export function usePreviewCanvas({
@@ -74,7 +76,8 @@ export function usePreviewCanvas({
   renderErrorFallback,
   initialViewportAnchor,
   onViewportAnchorChange,
-  onTypstPreviewClick
+  onTypstPreviewClick,
+  onPdfPreviewClick
 }: UsePreviewCanvasParams) {
   const canvasPreviewRef = useRef<HTMLDivElement | null>(null);
   const previewPanCleanupRef = useRef<(() => void) | null>(null);
@@ -492,7 +495,8 @@ export function usePreviewCanvas({
   }
 
   function handlePreviewClick(event: ReactMouseEvent<HTMLDivElement>) {
-    if (previewPanMovedRef.current || previewArtifactKind !== "typst-vector") return;
+    if (previewPanMovedRef.current) return;
+    if (previewArtifactKind !== "typst-vector" && !onPdfPreviewClick) return;
     const target = event.target as HTMLElement | null;
     const page = target?.closest(".typst-page") as HTMLElement | null;
     if (!page || !event.currentTarget.contains(page)) return;
@@ -507,15 +511,21 @@ export function usePreviewCanvas({
       });
     }
     const position = clientPointToTypstPosition({
-      pageOffset: Number.parseInt(page.dataset.typstPageOffset || "", 10),
+      pageOffset:
+        previewArtifactKind === "typst-vector"
+          ? Number.parseInt(page.dataset.typstPageOffset || "", 10)
+          : pageIndex,
       clientX: event.clientX,
       clientY: event.clientY,
       rect: page.getBoundingClientRect(),
       pageWidth: Number.parseFloat(page.dataset.baseWidth || ""),
       pageHeight: Number.parseFloat(page.dataset.baseHeight || "")
     });
-    if (position) {
+    if (!position) return;
+    if (previewArtifactKind === "typst-vector") {
       onTypstPreviewClick?.(position, canvasState.renderedMappingRevision);
+    } else {
+      onPdfPreviewClick?.(position);
     }
   }
 

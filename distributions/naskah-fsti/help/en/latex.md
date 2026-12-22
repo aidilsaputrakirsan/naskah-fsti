@@ -11,6 +11,10 @@ In Naskah FSTI one compilation may run for up to 15 minutes. It runs on your own
 - Turn finished TikZ/pgfplots figures into separate PDFs and insert them with `\includegraphics`. `\tikzexternalize` is unavailable because compilation never runs system commands.
 - The `draft` class option (for example `\documentclass[12pt,draft]{book}`) replaces images with boxes to keep the preview light.
 
+## Jump between source and PDF
+
+Click a line in the editor to scroll the preview to that line's position in the PDF. Click text in the preview to open its source file and line, including chapters loaded with `\input` or `\include`. These position markers (SyncTeX) are produced by every compile, so after editing, wait for the preview to refresh to keep jumps accurate. Text produced by packages or the document class, such as page numbers, has no source line in the project, so clicks on it are ignored.
+
 ## Native background PDF build
 
 For a signed-in user, when the deployment provides compatible processing capacity, the preview toolbar also offers **Build PDF in background**. This explicit action captures an immutable project snapshot, runs native TeX Live 2026 with `latexmk` in an isolated worker, and publishes the result in **Tasks**. The task continues if you navigate away or close the browser.

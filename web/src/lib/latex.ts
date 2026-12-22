@@ -6,6 +6,8 @@ import type { CompilationEnvironment } from "@/compilation/compilationEnvironmen
 export type LatexCompileOutput = {
   vectorData: Uint8Array | null;
   pdfData: Uint8Array | null;
+  /** Naskah FSTI: gzipped SyncTeX produced with pdfData. */
+  synctexData?: Uint8Array | null;
   errors: string[];
   diagnostics: CompileDiagnostic[];
   compiledAt: number;
@@ -16,6 +18,7 @@ type WorkerCompileResponse = {
   ok: boolean;
   superseded?: boolean;
   pdfBytes?: Uint8Array;
+  synctex?: Uint8Array;
   errors?: string[];
   diagnostics?: CompileDiagnostic[];
 };
@@ -230,6 +233,7 @@ async function compileLatexWithRuntime(
     return {
       vectorData: null,
       pdfData: result.pdfBytes,
+      synctexData: result.synctex ?? null,
       errors: [],
       diagnostics: result.diagnostics ?? [],
       compiledAt: Date.now()

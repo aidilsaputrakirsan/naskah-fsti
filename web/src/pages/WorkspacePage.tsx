@@ -62,6 +62,8 @@ import {
   type AuthConfig
 } from "@/lib/api";
 import { prewarmTypstClientSide } from "@/lib/typst";
+import { useLatexSync } from "@/features/latexSync/useLatexSync";
+import type { TypstDocumentPosition } from "@/lib/typstSync";
 import { deploymentEnablesFrontendFeature } from "@/lib/deploymentCapabilities";
 import { FileTreePanel } from "@/pages/workspace/components/FileTreePanel";
 import { EditorPanel } from "@/pages/workspace/components/EditorPanel";
@@ -593,6 +595,8 @@ function ResolvedWorkspacePage({
     mappingRef: typstMappingRef,
     pdfData,
     pdfDataOutdated,
+    latexSynctex,
+    latexSynctexEntry,
     errors: compileErrors,
     diagnostics: compileDiagnostics,
     active: compileActive,
@@ -617,6 +621,7 @@ function ResolvedWorkspacePage({
     locale,
     t
   });
+  const latexSync = useLatexSync(latexSynctex, latexSynctexEntry);
   useWorkspaceAssetHydration({
     projectId,
     workspaceLoaded,
@@ -709,7 +714,8 @@ function ResolvedWorkspacePage({
     renderErrorFallback: t("errors.previewRender"),
     initialViewportAnchor: previewInitialAnchor,
     onViewportAnchorChange: handleViewportAnchorChange,
-    onTypstPreviewClick: handlePreviewPositionClick
+    onTypstPreviewClick: handlePreviewPositionClick,
+    onPdfPreviewClick: projectType === "latex" ? handleLatexPreviewClick : undefined
   });
   useWorkspacePreviewThumbnail({
     projectId,
@@ -724,11 +730,25 @@ function ResolvedWorkspacePage({
     previewContainerRef: canvasPreviewRef
   });
 
+  // Naskah FSTI: LaTeX PDF ↔ source navigation through SyncTeX.
+  async function handleLatexPreviewClick(position: TypstDocumentPosition) {
+    const location = await latexSync.pdfToSource(position);
+    if (!location || sourceDocs[location.path] === undefined) return;
+    revealSourceLine(location.path, location.line);
+  }
+
   async function handleTypstSourceClick(position: {
     line: number;
     column: number;
     offset: number;
   }) {
+    if (projectType === "latex") {
+      const target = await latexSync.sourceToPdf({ path: activePath, line: position.line });
+      if (!target) return;
+      if (singlePanelMode) selectCompactPanel("preview");
+      jumpToPreviewPosition(target);
+      return;
+    }
     const target = await resolveSourceClickToPreview(
       position,
       previewPageCurrent - 1

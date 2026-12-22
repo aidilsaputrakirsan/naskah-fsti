@@ -30,6 +30,8 @@ export type TypstVectorCompilationArtifact = {
 export type PdfCompilationArtifact = {
   job: WorkspaceCompileJob;
   data: Uint8Array;
+  /** Naskah FSTI: gzipped SyncTeX of a LaTeX PDF, kept with the PDF it describes. */
+  synctex?: Uint8Array | null;
 };
 
 export type CompilationArtifact = {
@@ -181,7 +183,11 @@ function artifactFromOutput(
         : null,
     pdf:
       hasPdf && output.pdfData
-        ? { job, data: output.pdfData }
+        ? {
+            job,
+            data: output.pdfData,
+            synctex: "synctexData" in output ? (output.synctexData ?? null) : null,
+          }
         : retainPdf
           ? previous.pdf
           : null,

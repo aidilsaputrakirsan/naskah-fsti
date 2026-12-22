@@ -4,6 +4,7 @@ import type { CompilationEnvironment } from "@/compilation/compilationEnvironmen
 export type LatexCompileOutput = {
   vectorData: Uint8Array | null;
   pdfData: Uint8Array | null;
+  synctexData?: Uint8Array | null;
   errors: string[];
   diagnostics: CompileDiagnostic[];
   compiledAt: number;

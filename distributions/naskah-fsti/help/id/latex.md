@@ -11,6 +11,10 @@ Satu kompilasi dibatasi 15 menit, karena berjalan di perangkat Anda sendiri dan 
 - Grafik TikZ/pgfplots yang sudah final bisa dijadikan PDF terpisah, lalu disisipkan dengan `\includegraphics`. `\tikzexternalize` tidak tersedia karena kompilasi tidak menjalankan perintah sistem.
 - Opsi `draft` (misalnya `\documentclass[12pt,draft]{book}`) mengganti gambar dengan kotak sehingga pratinjau lebih ringan.
 
+## Lompat antara sumber dan PDF
+
+Klik sebuah baris di editor untuk menggulir pratinjau ke posisi baris itu di PDF. Sebaliknya, klik teks di pratinjau untuk membuka berkas dan baris sumbernya, termasuk bab yang dimuat lewat `\input` atau `\include`. Penanda posisi ini (SyncTeX) dibuat setiap kompilasi, jadi bila Anda baru mengubah teks, tunggu pratinjau diperbarui agar lompatan tetap tepat. Teks dari paket atau kelas dokumen, misalnya nomor halaman, tidak punya baris sumber di proyek, sehingga kliknya diabaikan.
+
 ## Sitasi dan rujukan
 
 Saat Anda mengetik `\cite{` (juga `\citep{`, `\citet{`, `\parencite{`, `\textcite{`, dan sejenisnya), editor menampilkan daftar rujukan dari semua berkas `.bib` di proyek. Ketik sebagian kunci, nama penulis, atau kata dari judul untuk menyaring daftar, lalu tekan Enter. Setelah koma, daftar muncul lagi untuk rujukan berikutnya, tanpa rujukan yang sudah dikutip. Berkas `.bib` hasil sinkron Zotero ikut terbaca otomatis.
