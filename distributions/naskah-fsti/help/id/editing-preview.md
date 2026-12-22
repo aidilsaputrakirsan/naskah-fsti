@@ -4,9 +4,21 @@ Pilih berkas teks di **Berkas** lalu edit di panel tengah. Editor menyediakan pe
 
 Perubahan dari kolaborator digabungkan ke dokumen yang sedang aktif. Indikator kehadiran menunjukkan siapa yang sedang terhubung.
 
+## Toolbar format
+
+Di atas editor berkas LaTeX dan Typst ada toolbar format: urungkan/ulangi, gaya judul, **tebal** (Ctrl/⌘+B), *miring* (Ctrl/⌘+I), rumus dalam baris dan rumus terpisah, simbol, tautan, rujukan silang, sitasi, komentar di baris kursor, gambar, tabel, daftar berbutir/bernomor, dan cari-ganti. Toolbar hanya menulis kode sumber biasa, jadi hasilnya sama seperti mengetik sendiri dan bisa diurungkan.
+
+- **Gaya judul** mengikuti baris kursor. Di LaTeX tersedia Bab (hanya untuk kelas `report`/`book`), Bagian, Subbagian, Sub-subbagian, dan Paragraf berjudul; di Typst Judul 1 sampai 4.
+- **Tebal/miring** membungkus teks terpilih; klik lagi untuk membuangnya.
+- **Gambar** menampilkan berkas gambar di proyek. Pilih satu untuk menyisipkan `figure` lengkap dengan keterangan dan label, atau sisipkan kerangkanya dulu lalu ganti nama berkasnya.
+- **Tabel** membuka kisi ukuran; arahkan ke jumlah baris dan kolom lalu klik.
+- **Sitasi** menyisipkan `\cite{}` dan langsung membuka pencarian rujukan dari berkas `.bib`.
+
+Toolbar tidak muncul saat membuka revisi lama atau jika Anda hanya bisa membaca proyek.
+
 ## Simbol matematika
 
-Tombol **Simbol** di atas editor membuka palet simbol untuk berkas Typst dan LaTeX: huruf Yunani, operator, relasi, panah, dan lainnya. Cari dengan nama (misalnya `alpha` atau `leq`) atau pilih kategori, lalu klik simbol untuk menyisipkan kodenya di posisi kursor. Palet tetap terbuka agar Anda bisa menyisipkan beberapa simbol berturut-turut; tekan Esc untuk menutupnya.
+Tombol **Simbol** (Σ) di toolbar format membuka palet simbol untuk berkas Typst dan LaTeX: huruf Yunani, operator, relasi, panah, dan lainnya. Cari dengan nama (misalnya `alpha` atau `leq`) atau pilih kategori, lalu klik simbol untuk menyisipkan kodenya di posisi kursor. Palet tetap terbuka agar Anda bisa menyisipkan beberapa simbol berturut-turut; tekan Esc untuk menutupnya.
 
 Di LaTeX, palet menyisipkan perintah seperti `\alpha`; letakkan di dalam mode matematika seperti `$...$`. Di Typst, simbol yang disisipkan di luar `$...$` otomatis dibungkus mode matematika.
 

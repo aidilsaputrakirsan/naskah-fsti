@@ -31,10 +31,15 @@ function codeFor(symbol: PaletteSymbol, language: PaletteLanguage): string {
 export function SymbolPaletteButton({
   language,
   editor,
+  compact = false,
+  className,
   t
 }: {
   language: PaletteLanguage;
   editor: EditorHandle;
+  /** Icon only, for the format toolbar. */
+  compact?: boolean;
+  className?: string;
   t: Translator;
 }) {
   const [open, setOpen] = useState(false);
@@ -51,7 +56,11 @@ export function SymbolPaletteButton({
     if (!open) return;
     const place = () => {
       const rect = buttonRef.current?.getBoundingClientRect();
-      if (rect) setPosition({ top: rect.bottom + 6, right: Math.max(8, window.innerWidth - rect.right) });
+      // Keep the 360px popover on screen when the button sits near the left edge.
+      if (rect) {
+        const right = Math.min(Math.max(8, window.innerWidth - rect.right), Math.max(8, window.innerWidth - 368));
+        setPosition({ top: rect.bottom + 6, right });
+      }
     };
     place();
     const onPointer = (event: PointerEvent) => {
@@ -82,14 +91,15 @@ export function SymbolPaletteButton({
       <button
         ref={buttonRef}
         type="button"
-        className={`symbol-palette-button${open ? " is-open" : ""}`}
+        className={className ?? `symbol-palette-button${open ? " is-open" : ""}`}
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-label={compact ? t("symbols.button") : undefined}
         title={t("symbols.hint")}
         onClick={() => setOpen((value) => !value)}
       >
-        <Sigma size={13} aria-hidden />
-        {t("symbols.button")}
+        <Sigma size={compact ? 15 : 13} aria-hidden />
+        {!compact && t("symbols.button")}
       </button>
       {open &&
         position &&

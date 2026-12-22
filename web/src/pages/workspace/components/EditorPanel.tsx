@@ -57,6 +57,7 @@ export function EditorPanel({
   editorOverride,
   editorExtensions,
   headerAccessory,
+  editorToolbar,
   panelStyle,
   t
 }: {
@@ -97,6 +98,8 @@ export function EditorPanel({
   editorExtensions?: Extension[];
   /** Naskah FSTI: extra control in the editor header (tracked changes). */
   headerAccessory?: ReactNode;
+  /** Naskah FSTI: format toolbar between the header and the live editor. */
+  editorToolbar?: ReactNode;
   panelStyle: CSSProperties;
   t: Translator;
 }) {
@@ -153,6 +156,7 @@ export function EditorPanel({
           </UiBadge>
         </nve-toolbar>
       </div>
+      {isActiveEditableTextDoc && !editorOverride && editorToolbar}
       <div className="panel-content flush editor-panel-content">
         {isActiveEditableTextDoc && editorOverride ? (
           editorOverride

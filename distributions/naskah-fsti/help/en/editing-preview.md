@@ -4,9 +4,21 @@ Select a text file in **Files** and edit it in the center pane. Typst syntax hig
 
 Remote collaborator changes are merged into the active document. Presence indicators show who is currently connected.
 
+## Format toolbar
+
+LaTeX and Typst files have a format toolbar above the editor: undo/redo, heading style, **bold** (Ctrl/⌘+B), *italic* (Ctrl/⌘+I), inline and display math, symbols, link, cross-reference, citation, a comment on the cursor line, figure, table, bulleted/numbered lists, and find and replace. The toolbar only writes ordinary source code, so the result is the same as typing it and can be undone.
+
+- **Heading style** follows the cursor line. LaTeX offers Chapter (only for `report`/`book` classes), Section, Subsection, Subsubsection, and Paragraph; Typst offers Heading 1 to 4.
+- **Bold/italic** wrap the selected text; click again to remove the markup.
+- **Figure** lists the images in the project. Pick one to insert a complete `figure` with caption and label, or insert the template and change the file name later.
+- **Table** opens a size grid; point at the number of rows and columns and click.
+- **Citation** inserts `\cite{}` and opens the reference search from the `.bib` files.
+
+The toolbar is hidden while an old revision is open or when you can only read the project.
+
 ## Math symbols
 
-The **Symbols** button above the editor opens a palette for Typst and LaTeX files: Greek letters, operators, relations, arrows, and more. Search by name (such as `alpha` or `leq`) or pick a category, then click a symbol to insert its code at the cursor. The palette stays open so you can insert several symbols in a row; press Esc to close it.
+The **Symbols** button (Σ) in the format toolbar opens a palette for Typst and LaTeX files: Greek letters, operators, relations, arrows, and more. Search by name (such as `alpha` or `leq`) or pick a category, then click a symbol to insert its code at the cursor. The palette stays open so you can insert several symbols in a row; press Esc to close it.
 
 In LaTeX the palette inserts a command such as `\alpha`; place it inside math mode such as `$...$`. In Typst, a symbol inserted outside `$...$` is wrapped in math mode automatically.
 

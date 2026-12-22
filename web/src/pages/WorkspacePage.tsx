@@ -121,6 +121,8 @@ import {
 import type { Translator, UiLocale } from "@/lib/i18n";
 import { citationEntries, createBibEntryCache } from "@/features/citeComplete";
 import { SymbolPaletteButton, createEditorHandle } from "@/features/symbolPalette";
+import { search } from "@codemirror/search";
+import { FormatToolbar, createFormatHandle, formatKeymap, latexHasChapters } from "@/features/formatToolbar";
 import { revisionArchiveFileName, saveRevisionArchive } from "@/features/revisionDownload";
 import type { WorkspaceSettingsSectionId } from "@/pages/workspace/types";
 import {
@@ -1275,12 +1277,42 @@ function ResolvedWorkspacePage({
   }, [t]);
   // Naskah FSTI: the math symbol palette inserts through this live view handle.
   const symbolEditor = useMemo(() => createEditorHandle(), []);
+  // Naskah FSTI: format toolbar (and Ctrl/Cmd+B/I) for LaTeX and Typst files.
+  const formatHandle = useMemo(() => createFormatHandle(), []);
+  const formatLanguage =
+    currentEditorLanguage === "latex" || currentEditorLanguage === "typst" ? currentEditorLanguage : null;
+  const formatExtensions = useMemo(
+    () => [
+      // The search panel's state lives in the editor config. Without it here,
+      // CodeMirror appends it on first open and the next reconfigure (any
+      // re-render with new extensions) drops it, closing the panel at once.
+      search({ top: true }),
+      ...(formatLanguage ? [formatHandle.extension, formatKeymap(formatLanguage)] : [])
+    ],
+    [formatHandle, formatLanguage]
+  );
+  const formatImagePaths = useMemo(() => {
+    const pattern = formatLanguage === "latex" ? /\.(png|jpe?g|pdf|eps)$/i : /\.(png|jpe?g|gif|svg|webp)$/i;
+    const found: string[] = [];
+    const walk = (nodes: typeof tree) => {
+      for (const node of nodes) {
+        if (node.kind === "directory") walk(node.children);
+        else if (pattern.test(node.path) && node.path !== sourceEntryFilePath.replace(/\.tex$/i, ".pdf")) {
+          found.push(node.path);
+        }
+      }
+    };
+    walk(tree);
+    return found.sort((a, b) => a.localeCompare(b));
+  }, [formatLanguage, sourceEntryFilePath, tree]);
+  const formatHasChapters = latexHasChapters(outlineDocuments[sourceEntryFilePath] ?? "");
   // Naskah FSTI: spell checking for prose files, set up per open file.
   const spellcheckExtensions = useSpellcheckExtension(activePath, t);
   const commentEditorExtensions = useMemo(
     () => [
       citationExtension,
       symbolEditor.extension,
+      ...formatExtensions,
       ...(commentsEnabled
         ? [
             commentGutterExtension({
@@ -1300,7 +1332,16 @@ function ResolvedWorkspacePage({
         }
       })
     ],
-    [citationExtension, commentMarkerStore, commentsEnabled, spellcheckExtensions, symbolEditor, t, trackedChanges.store]
+    [
+      citationExtension,
+      commentMarkerStore,
+      commentsEnabled,
+      formatExtensions,
+      spellcheckExtensions,
+      symbolEditor,
+      t,
+      trackedChanges.store
+    ]
   );
   const editorCursorOffsetRef = useRef<number | null>(null);
   const handleEditorCursorChange = useCallback(
@@ -1648,9 +1689,6 @@ function ResolvedWorkspacePage({
               headerAccessory={
                 !isRevisionMode && isActiveEditableTextDoc ? (
                   <>
-                    {canWrite && (currentEditorLanguage === "latex" || currentEditorLanguage === "typst") && (
-                      <SymbolPaletteButton language={currentEditorLanguage} editor={symbolEditor} t={t} />
-                    )}
                     {canWrite && spellModeForPath(activePath) && <SpellcheckButton t={t} />}
                     {trackChangesAllowed && (
                       <TrackChangesToggle
@@ -1660,6 +1698,37 @@ function ResolvedWorkspacePage({
                       />
                     )}
                   </>
+                ) : undefined
+              }
+              editorToolbar={
+                canWrite && !isRevisionMode && formatLanguage ? (
+                  <FormatToolbar
+                    language={formatLanguage}
+                    handle={formatHandle}
+                    hasChapters={formatHasChapters}
+                    imagePaths={formatImagePaths}
+                    activePath={activePath}
+                    entryPath={sourceEntryFilePath}
+                    symbolButton={
+                      <SymbolPaletteButton
+                        language={formatLanguage}
+                        editor={symbolEditor}
+                        compact
+                        className="symbol-palette-button is-compact"
+                        t={t}
+                      />
+                    }
+                    onComment={
+                      commentsEnabled
+                        ? (line) =>
+                            commentLineClickRef.current(
+                              line,
+                              placedCommentThreads.some((thread) => thread.currentLine === line)
+                            )
+                        : undefined
+                    }
+                    t={t}
+                  />
                 ) : undefined
               }
               panelStyle={

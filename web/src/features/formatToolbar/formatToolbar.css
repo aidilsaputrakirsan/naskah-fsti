@@ -1,0 +1,188 @@
+/* Naskah FSTI: format toolbar above the editor. Wraps to a second row on narrow panels. */
+.format-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px var(--toss-space-sm, 8px);
+  border-bottom: var(--toss-border-width, 1px) solid var(--toss-border-subtle, #d0d5dd);
+  background: var(--toss-surface, #fff);
+  flex-wrap: wrap;
+  row-gap: 2px;
+  flex-shrink: 0;
+  min-height: 34px;
+}
+
+.format-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.format-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--toss-border-subtle, #d0d5dd);
+  flex-shrink: 0;
+}
+
+.format-toolbar-spacer {
+  flex: 1 1 auto;
+  min-width: 4px;
+}
+
+.format-toolbar-button,
+.format-toolbar .symbol-palette-button.is-compact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--toss-text-muted, #475467);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.format-toolbar-button:hover:not(:disabled),
+.format-toolbar-button[aria-expanded="true"],
+.format-toolbar .symbol-palette-button.is-compact:hover,
+.format-toolbar .symbol-palette-button.is-compact[aria-expanded="true"] {
+  background: var(--toss-surface-subtle, #f2f4f7);
+  color: var(--toss-accent, #1e7f4f);
+}
+
+.format-toolbar-button:focus-visible,
+.format-toolbar .symbol-palette-button.is-compact:focus-visible,
+.format-toolbar-heading:focus-visible {
+  outline: 2px solid var(--toss-accent, #1e7f4f);
+  outline-offset: -2px;
+}
+
+.format-toolbar-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.format-toolbar-heading {
+  height: 28px;
+  min-width: 120px;
+  padding: 0 6px;
+  border: var(--toss-border-width, 1px) solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--toss-text, #101828);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.format-toolbar-heading:hover:not(:disabled) {
+  border-color: var(--toss-border-subtle, #d0d5dd);
+}
+
+.format-toolbar-heading:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.format-popover {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--toss-surface, #fff);
+  color: var(--toss-text, #101828);
+  border: 1px solid var(--toss-border-subtle, #d0d5dd);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18);
+  font-size: 13px;
+}
+
+.format-popover-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--toss-text-muted, #475467);
+}
+
+.format-popover-empty {
+  margin: 0;
+  color: var(--toss-text-muted, #475467);
+  max-width: 260px;
+}
+
+.format-figure-popover {
+  width: min(300px, calc(100vw - 16px));
+}
+
+.format-figure-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.format-figure-list button,
+.format-popover-secondary {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 5px 8px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.format-figure-list button:hover,
+.format-figure-list button:focus-visible {
+  background: var(--toss-surface-subtle, #f2f4f7);
+  color: var(--toss-accent, #1e7f4f);
+}
+
+.format-popover-secondary {
+  border-top: 1px solid var(--toss-border-subtle, #d0d5dd);
+  border-radius: 0 0 6px 6px;
+  padding-top: 8px;
+  color: var(--toss-accent, #1e7f4f);
+}
+
+.format-table-grid {
+  display: grid;
+  gap: 3px;
+}
+
+.format-table-grid button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--toss-border-subtle, #d0d5dd);
+  border-radius: 3px;
+  background: var(--toss-surface, #fff);
+  cursor: pointer;
+}
+
+.format-table-grid button.is-active {
+  background: color-mix(in srgb, var(--toss-accent, #1e7f4f) 22%, transparent);
+  border-color: var(--toss-accent, #1e7f4f);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .format-toolbar-button {
+    transition: none;
+  }
+}
