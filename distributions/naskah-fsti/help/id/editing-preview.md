@@ -10,6 +10,12 @@ Tombol **Simbol** di atas editor membuka palet simbol untuk berkas Typst dan LaT
 
 Di LaTeX, palet menyisipkan perintah seperti `\alpha`; letakkan di dalam mode matematika seperti `$...$`. Di Typst, simbol yang disisipkan di luar `$...$` otomatis dibungkus mode matematika.
 
+## Kerangka dan jumlah kata
+
+Bagian **Kerangka** di bawah daftar berkas memuat semua judul bab dan bagian dokumen: `\part`, `\chapter`, `\section`, sampai `\paragraph` di LaTeX, atau `=`, `==`, dan seterusnya di Typst. Judul dari berkas yang dimuat lewat `\input`, `\include`, `\import`, atau `#include` ikut tampil sesuai urutan baca. Klik sebuah judul untuk membuka berkasnya di baris itu. Klik **Kerangka** untuk melipat atau membukanya; pilihan ini diingat browser.
+
+Di sebelahnya tampil perkiraan jumlah kata seluruh dokumen, termasuk judul dan berkas yang dimuat. Rumus, kode, perintah, label, dan rujukan tidak dihitung, jadi angkanya bisa sedikit berbeda dari alat penghitung lain. Bila berkas yang sedang dibuka belum dimuat dari berkas utama, misalnya draf bab baru, kerangka dan jumlah kata hanya untuk berkas itu.
+
 ## Membaca pratinjau
 
 Renderer canvas bawaan dioptimalkan untuk proses edit langsung. Gunakan toolbar pratinjau untuk menyesuaikan satu halaman penuh, menyesuaikan lebar halaman, zoom, atau membuat dan mengunduh PDF di browser.

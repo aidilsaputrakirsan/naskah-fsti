@@ -1,0 +1,96 @@
+/* Naskah FSTI: document outline under the file tree. */
+
+.nf-outline {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 45%;
+  border-top: var(--toss-border-width) solid var(--toss-border-subtle);
+  padding: var(--toss-space-xs) var(--toss-space-sm) var(--toss-space-sm);
+}
+
+.nf-outline[data-open="false"] {
+  max-height: none;
+}
+
+.nf-outline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--toss-space-xs);
+}
+
+.nf-outline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--toss-text-muted);
+  font: inherit;
+  font-size: var(--toss-font-size-label);
+  font-weight: var(--toss-font-weight-semibold);
+  letter-spacing: 0.01em;
+  padding: 2px 4px 2px 0;
+  border-radius: var(--toss-radius-control);
+  cursor: pointer;
+}
+
+.nf-outline-toggle:hover {
+  color: var(--toss-brand-primary);
+}
+
+.nf-outline-words {
+  color: var(--toss-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.nf-outline-list {
+  list-style: none;
+  margin: var(--toss-space-2xs) 0 0;
+  padding: 0;
+  overflow: auto;
+  min-height: 0;
+}
+
+.nf-outline-item {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  padding-block: 3px;
+  padding-inline-end: 4px;
+  border-radius: var(--toss-radius-control);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nf-outline-item[data-level="0"] {
+  font-weight: var(--toss-font-weight-semibold);
+}
+
+.nf-outline-item:not([data-level="0"]) {
+  color: var(--toss-text-muted);
+}
+
+.nf-outline-item:hover,
+.nf-outline-item:focus-visible {
+  background: var(--toss-surface-hover);
+  color: var(--toss-text);
+}
+
+.nf-outline-empty {
+  margin: var(--toss-space-2xs) 0 0;
+  color: var(--toss-text-muted);
+  font-size: 12px;
+}

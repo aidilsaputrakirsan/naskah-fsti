@@ -63,6 +63,7 @@ import {
 } from "@/lib/api";
 import { prewarmTypstClientSide } from "@/lib/typst";
 import { useLatexSync } from "@/features/latexSync/useLatexSync";
+import { DocumentOutline, useDocumentStats } from "@/features/documentOutline/DocumentOutline";
 import type { TypstDocumentPosition } from "@/lib/typstSync";
 import { deploymentEnablesFrontendFeature } from "@/lib/deploymentCapabilities";
 import { FileTreePanel } from "@/pages/workspace/components/FileTreePanel";
@@ -622,6 +623,12 @@ function ResolvedWorkspacePage({
     t
   });
   const latexSync = useLatexSync(latexSynctex, latexSynctexEntry);
+  // The compile world already merges the live text of the open file.
+  const outlineDocuments = useMemo(
+    () => Object.fromEntries(compileWorld.documents.map((document) => [document.path, document.content])),
+    [compileWorld.documents]
+  );
+  const documentOutlineStats = useDocumentStats(outlineDocuments, sourceEntryFilePath, activePath);
   useWorkspaceAssetHydration({
     projectId,
     workspaceLoaded,
@@ -1550,6 +1557,14 @@ function ResolvedWorkspacePage({
               setExpandedDirs={setExpandedDirs}
               onOpenTreePath={openTreePathAndFocusEditor}
               onRequestContextMenu={requestContextMenu}
+              outline={
+                <DocumentOutline
+                  stats={documentOutlineStats}
+                  locale={locale}
+                  onSelect={revealSourceLine}
+                  t={t}
+                />
+              }
               t={t}
             />
             {!singlePanelMode && (

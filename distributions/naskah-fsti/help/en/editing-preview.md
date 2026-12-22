@@ -10,6 +10,12 @@ The **Symbols** button above the editor opens a palette for Typst and LaTeX file
 
 In LaTeX the palette inserts a command such as `\alpha`; place it inside math mode such as `$...$`. In Typst, a symbol inserted outside `$...$` is wrapped in math mode automatically.
 
+## Outline and word count
+
+The **Outline** section under the file list shows every chapter and section heading in the document: `\part`, `\chapter`, `\section` down to `\paragraph` in LaTeX, or `=`, `==`, and so on in Typst. Headings from files loaded with `\input`, `\include`, `\import`, or `#include` appear in reading order. Click a heading to open its file at that line. Click **Outline** to collapse or expand it; the browser remembers your choice.
+
+Next to it is an approximate word count for the whole document, including headings and included files. Math, code, commands, labels, and references are not counted, so the number can differ slightly from other counters. When the open file is not yet included from the main file, such as a new draft chapter, the outline and word count cover that file only.
+
 ## Read the preview
 
 The default canvas renderer is optimized for the live editing loop. Use the preview toolbar to fit the whole page, fit the page width, zoom, or generate and download a PDF in the browser.

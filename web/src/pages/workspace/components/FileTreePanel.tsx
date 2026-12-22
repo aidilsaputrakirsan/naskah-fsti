@@ -1,4 +1,4 @@
-import type { DragEvent as ReactDragEvent } from "react";
+import type { DragEvent as ReactDragEvent, ReactNode } from "react";
 import "@/pages/workspace/file-tree.css";
 import { Archive, FilePlus2, FolderPlus, Upload } from "lucide-react";
 import { UiIconButton } from "@/components/ui";
@@ -24,6 +24,7 @@ export function FileTreePanel({
   setExpandedDirs,
   onOpenTreePath,
   onRequestContextMenu,
+  outline,
   t
 }: {
   width: number;
@@ -43,6 +44,8 @@ export function FileTreePanel({
   setExpandedDirs: (next: Set<string>) => void;
   onOpenTreePath: (path: string) => void;
   onRequestContextMenu: (menu: ContextMenuState) => void;
+  /** Naskah FSTI: document outline shown under the tree. */
+  outline?: ReactNode;
   t: Translator;
 }) {
   return (
@@ -101,6 +104,7 @@ export function FileTreePanel({
           ))}
         </div>
       </div>
+      {outline}
     </aside>
   );
 }
