@@ -2,6 +2,8 @@
 
 Buka **Galeri** untuk membuat proyek mandiri dari template yang dikelola, atau buat proyek kosong dari **Proyek**. Template yang disalin sepenuhnya milik Anda; pembaruan template di kemudian hari tidak mengubah proyek Anda.
 
+Setelah masuk, animasi logo singkat diputar sekali sebelum daftar proyek tampil. Klik **Lewati**, klik di mana saja, atau tekan Esc untuk langsung masuk. Animasi tidak diputar bila perangkat Anda diatur untuk mengurangi gerakan.
+
 ## Kenali ruang kerja
 
 - **Berkas** berisi sumber Typst, data, gambar, font, dan aset lainnya.

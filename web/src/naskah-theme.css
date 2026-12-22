@@ -659,3 +659,118 @@ html .account-data-error {
   color: #b42318;
   font-size: var(--toss-font-size-label);
 }
+
+/* ── Header and motion ─────────────────────────────────────────────────── */
+/* Motion stays on transform and opacity only (no layout work), lasts under
+   300 ms, and is switched off for users who ask for reduced motion. */
+
+/* A thin divider between the brand and the menu. */
+html .topbar-nav {
+  position: relative;
+  margin-inline-start: var(--toss-space-md);
+  padding-inline-start: var(--toss-space-md);
+}
+
+html .topbar-nav::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 1px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: var(--toss-border-subtle);
+}
+
+/* Active menu: a soft pill instead of a tinted box with a thick underline. */
+html .topbar-link {
+  position: relative;
+  isolation: isolate;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+html .topbar-link.active {
+  color: var(--toss-text-emphasis);
+  font-weight: var(--toss-font-weight-semibold);
+  background: transparent;
+  box-shadow: none;
+}
+
+html .topbar-link:hover:not(.active) {
+  background: var(--toss-surface-subtle);
+}
+
+html .topbar-link-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--toss-brand-subtle);
+  view-transition-name: nf-nav-pill;
+}
+
+/* Page changes from the menu: quick cross-fade, the pill glides across. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+
+::view-transition-group(nf-nav-pill) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The favicon sits in a white circle for dark browser tabs; on the white top
+   bar the circle disappears, so the mark is drawn a little larger. */
+html .topbar .brand-mark--icon {
+  width: 36px;
+  height: 36px;
+  margin: -3px;
+}
+
+/* The logo leans in slightly on hover. */
+html .topbar-brand-link .brand-mark {
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html .topbar-brand-link:hover .brand-mark {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+/* Lists settle in instead of popping: first rows fade up one after another. */
+@keyframes nf-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html .projects-row {
+  animation: nf-enter 220ms ease-out both;
+}
+
+html .projects-row:nth-child(2) { animation-delay: 25ms; }
+html .projects-row:nth-child(3) { animation-delay: 50ms; }
+html .projects-row:nth-child(4) { animation-delay: 75ms; }
+html .projects-row:nth-child(5) { animation-delay: 100ms; }
+html .projects-row:nth-child(6) { animation-delay: 125ms; }
+html .projects-row:nth-child(n + 7) { animation-delay: 150ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  html .projects-row,
+  html .topbar-brand-link .brand-mark {
+    animation: none;
+    transition: none;
+  }
+}

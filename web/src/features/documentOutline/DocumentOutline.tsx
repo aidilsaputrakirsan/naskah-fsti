@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { Translator } from "@/lib/i18n";
 import { documentStats, type DocumentStats } from "./outline";
 import "./outline.css";
@@ -62,7 +62,7 @@ export function DocumentOutline({
     <section className="nf-outline" data-open={open ? "true" : "false"}>
       <div className="nf-outline-header">
         <button type="button" className="nf-outline-toggle" aria-expanded={open} onClick={toggle}>
-          {open ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
+          <ChevronRight className="nf-outline-chevron" size={14} aria-hidden />
           <span>{t("outline.title")}</span>
         </button>
         <span

@@ -94,3 +94,30 @@
   color: var(--toss-text-muted);
   font-size: 12px;
 }
+
+.nf-outline-chevron {
+  transition: transform 180ms ease;
+}
+
+.nf-outline[data-open="true"] .nf-outline-chevron {
+  transform: rotate(90deg);
+}
+
+.nf-outline-list {
+  animation: nf-outline-in 180ms ease-out;
+}
+
+@keyframes nf-outline-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-outline-chevron,
+  .nf-outline-list {
+    transition: none;
+    animation: none;
+  }
+}

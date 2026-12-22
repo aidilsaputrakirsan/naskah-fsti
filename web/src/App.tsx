@@ -203,9 +203,21 @@ function TopbarLink({ to, children }: { to: string; children: ReactNode }) {
     <NavLink
       to={to}
       end
+      viewTransition
       className={({ isActive }) => `topbar-link${isActive ? " active" : ""}`}
     >
-      {children}
+      {({ isActive }) => (
+        <>
+          {/* Naskah FSTI: the active pill slides between links (view transition). */}
+          {isActive && <span className="topbar-link-pill" aria-hidden />}
+          <span
+            className="topbar-link-label"
+            style={{ viewTransitionName: `nf-nav-label-${to.replace(/[^a-z0-9]/gi, "") || "home"}` }}
+          >
+            {children}
+          </span>
+        </>
+      )}
     </NavLink>
   );
 }

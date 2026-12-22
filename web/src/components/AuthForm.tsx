@@ -10,6 +10,7 @@ import {
   type AuthConfig
 } from "@/lib/api";
 import type { Translator } from "@/lib/i18n";
+import { requestIntro } from "@/features/naskahIntro/intro";
 
 type AuthFormProps = {
   config: AuthConfig | null;
@@ -93,6 +94,8 @@ export function AuthForm({
           display_name: displayName.trim() || undefined
         });
       }
+      // Naskah FSTI: the logo intro covers the switch to the dashboard.
+      requestIntro({ playNow: true });
       await onSignedIn();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("auth.failed"));
@@ -156,6 +159,7 @@ export function AuthForm({
                   disabled={provider.id === disabledIdentityProviderId || redirectingProviderId !== null}
                   onClick={() => {
                     setRedirectingProviderId(provider.id);
+                    requestIntro();
                     window.location.assign(identityLoginUrl(provider, returnTo));
                   }}
                 >

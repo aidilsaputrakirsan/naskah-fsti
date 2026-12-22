@@ -2,6 +2,8 @@
 
 Open **Gallery** to create an independent project from a maintained template, or create a blank project from **Projects**. A copied template is yours to edit; later template updates do not rewrite the project.
 
+After you sign in, a short logo animation plays once before your projects appear. Click **Skip**, click anywhere, or press Esc to go straight in. It does not play when your device is set to reduce motion.
+
 ## Understand the workspace
 
 - **Files** contains Typst source, data, images, fonts, and other assets.

@@ -11,5 +11,7 @@ import "@/design-system.css";
 import "@/styles.css";
 import "@/naskah-theme.css";
 import { startApplication } from "@/targetEntry";
+import { startNaskahIntro } from "@/features/naskahIntro/NaskahIntro";
 
+startNaskahIntro();
 startApplication();
