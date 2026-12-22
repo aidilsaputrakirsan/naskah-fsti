@@ -4,6 +4,13 @@ Community 部署可以选择启用 LaTeX 项目。实时编译在持久浏览器
 
 依赖现代字体选择时建议使用 XeTeX；传统宏包和经典工作流可使用 pdfTeX。
 
+在 Naskah FSTI 中，单次编译最长可运行 15 分钟。编译在您自己的设备上进行，耗时取决于设备性能。对于包含大量 TikZ/pgfplots 图形的长篇书稿或报告：
+
+- 使用 `\include{chapter1}` 将每章放在单独文件中，写作期间在导言区加入 `\includeonly{chapter3}`，只编译正在编辑的章节；下载最终 PDF 前删除该行。
+- 文档不使用 `fontspec` 时选择 pdfTeX，通常比 XeTeX 更快。
+- 将已定稿的 TikZ/pgfplots 图形导出为单独的 PDF，再用 `\includegraphics` 插入。由于编译不会执行系统命令，`\tikzexternalize` 不可用。
+- 使用 `draft` 文档类选项（例如 `\documentclass[12pt,draft]{book}`）以方框代替图片，让预览更轻量。
+
 ## 原生后台 PDF 构建
 
 对于登录用户，部署提供兼容处理容量时，预览工具栏还会显示 **在后台构建 PDF**。这个显式操作会捕获不可变项目快照，在隔离 Worker 中通过原生 TeX Live 2026 和 `latexmk` 构建，并将结果发布到 **任务中心**。切换页面或关闭浏览器后，任务仍会继续。

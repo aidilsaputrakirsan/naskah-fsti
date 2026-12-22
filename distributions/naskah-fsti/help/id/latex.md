@@ -4,6 +4,13 @@ Proyek LaTeX dikompilasi langsung di browser dengan mesin pdfTeX atau XeTeX yang
 
 Gunakan XeTeX bila dokumen membutuhkan pemilihan font modern. Gunakan pdfTeX untuk paket konvensional yang mengharapkan mesin klasik.
 
+Satu kompilasi dibatasi 15 menit, karena berjalan di perangkat Anda sendiri dan lamanya bergantung pada kecepatan laptop. Untuk buku atau laporan tebal yang banyak memakai TikZ/pgfplots:
+
+- Pisahkan tiap bab ke berkasnya sendiri dengan `\include{bab1}`, lalu selama menulis tambahkan `\includeonly{bab3}` di preambule agar hanya bab yang sedang dikerjakan yang dikompilasi. Hapus baris itu sebelum mengunduh PDF akhir.
+- Pilih pdfTeX bila dokumen tidak memakai `fontspec`; biasanya lebih cepat daripada XeTeX.
+- Grafik TikZ/pgfplots yang sudah final bisa dijadikan PDF terpisah, lalu disisipkan dengan `\includegraphics`. `\tikzexternalize` tidak tersedia karena kompilasi tidak menjalankan perintah sistem.
+- Opsi `draft` (misalnya `\documentclass[12pt,draft]{book}`) mengganti gambar dengan kotak sehingga pratinjau lebih ringan.
+
 ## Sitasi dan rujukan
 
 Saat Anda mengetik `\cite{` (juga `\citep{`, `\citet{`, `\parencite{`, `\textcite{`, dan sejenisnya), editor menampilkan daftar rujukan dari semua berkas `.bib` di proyek. Ketik sebagian kunci, nama penulis, atau kata dari judul untuk menyaring daftar, lalu tekan Enter. Setelah koma, daftar muncul lagi untuk rujukan berikutnya, tanpa rujukan yang sudah dikutip. Berkas `.bib` hasil sinkron Zotero ikut terbaca otomatis.

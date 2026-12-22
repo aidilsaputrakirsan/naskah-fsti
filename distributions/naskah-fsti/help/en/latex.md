@@ -4,6 +4,13 @@ Community deployments can optionally enable LaTeX projects. Live compilation run
 
 Use XeTeX when the document depends on modern font selection. Use pdfTeX for conventional packages that expect the classic engine.
 
+In Naskah FSTI one compilation may run for up to 15 minutes. It runs on your own device, so its duration depends on that device. For long books or reports with many TikZ/pgfplots figures:
+
+- Put each chapter in its own file with `\include{chapter1}`, and while writing add `\includeonly{chapter3}` to the preamble so only the chapter you are working on is compiled. Remove it before downloading the final PDF.
+- Choose pdfTeX when the document does not use `fontspec`; it is usually faster than XeTeX.
+- Turn finished TikZ/pgfplots figures into separate PDFs and insert them with `\includegraphics`. `\tikzexternalize` is unavailable because compilation never runs system commands.
+- The `draft` class option (for example `\documentclass[12pt,draft]{book}`) replaces images with boxes to keep the preview light.
+
 ## Native background PDF build
 
 For a signed-in user, when the deployment provides compatible processing capacity, the preview toolbar also offers **Build PDF in background**. This explicit action captures an immutable project snapshot, runs native TeX Live 2026 with `latexmk` in an isolated worker, and publishes the result in **Tasks**. The task continues if you navigate away or close the browser.

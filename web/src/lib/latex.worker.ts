@@ -1,5 +1,6 @@
 import busyTexBuildManifest from "../../../prebuilt/busytex/build-manifest.json";
 import { BusyTexCompiler } from "./busyTexCompiler";
+import { extendBusyTexCompileTimeout } from "./busyTexTimeout";
 import type { CompileDiagnostic } from "./typst";
 import {
   normalizeLatexWorkspacePath,
@@ -31,6 +32,8 @@ type RuntimeStatusMessage = {
   loaded_bytes?: number;
   total_bytes?: number;
 };
+
+extendBusyTexCompileTimeout(self);
 
 const BUSYTEX_VERSION = busyTexBuildManifest.runtime_version;
 let compilerKey = "";
