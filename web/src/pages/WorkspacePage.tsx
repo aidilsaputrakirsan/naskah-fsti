@@ -122,6 +122,13 @@ import type { Translator, UiLocale } from "@/lib/i18n";
 import { citationEntries, createBibEntryCache } from "@/features/citeComplete";
 import { SymbolPaletteButton, createEditorHandle } from "@/features/symbolPalette";
 import { search } from "@codemirror/search";
+import {
+  VISUAL_MAX_LENGTH,
+  VisualModeToggle,
+  latexVisual,
+  parseMacros,
+  useVisualMode
+} from "@/features/visualEditor";
 import { FormatToolbar, createFormatHandle, formatKeymap, latexHasChapters } from "@/features/formatToolbar";
 import { revisionArchiveFileName, saveRevisionArchive } from "@/features/revisionDownload";
 import type { WorkspaceSettingsSectionId } from "@/pages/workspace/types";
@@ -1306,6 +1313,45 @@ function ResolvedWorkspacePage({
     return found.sort((a, b) => a.localeCompare(b));
   }, [formatLanguage, sourceEntryFilePath, tree]);
   const formatHasChapters = latexHasChapters(outlineDocuments[sourceEntryFilePath] ?? "");
+  // Naskah FSTI: Visual mode (Beta) for LaTeX. Only the drawing changes; the
+  // text stays LaTeX, so collaboration and suggestions are unaffected.
+  const [visualPreferred, setVisualPreferred] = useVisualMode();
+  const visualTooLarge = currentEditorLanguage === "latex" && editorDocumentText.length > VISUAL_MAX_LENGTH;
+  const visualActive = visualPreferred && currentEditorLanguage === "latex" && !isRevisionMode && !visualTooLarge;
+  // Macros from the main file reach chapter files too; parsed once per change.
+  const visualMacroSourceRef = useRef("");
+  visualMacroSourceRef.current = outlineDocuments[sourceEntryFilePath] ?? "";
+  const visualExtensions = useMemo(() => {
+    if (!visualActive) return [];
+    let lastSource: string | null = null;
+    let lastMacros: Record<string, string> = {};
+    return [
+      latexVisual({
+        labels: {
+          preamble: (count) => t("visual.preamble", { count }),
+          showPreamble: t("visual.showPreamble"),
+          hidePreamble: t("visual.hidePreamble")
+        },
+        projectMacros: () => {
+          const source = visualMacroSourceRef.current;
+          if (source !== lastSource) {
+            lastSource = source;
+            lastMacros = parseMacros(source);
+          }
+          return lastMacros;
+        }
+      })
+    ];
+  }, [t, visualActive]);
+  const visualToggle =
+    currentEditorLanguage === "latex" && !isRevisionMode ? (
+      <VisualModeToggle
+        visual={visualActive}
+        onChange={setVisualPreferred}
+        disabledReason={visualTooLarge ? t("visual.tooLarge") : undefined}
+        t={t}
+      />
+    ) : null;
   // Naskah FSTI: spell checking for prose files, set up per open file.
   const spellcheckExtensions = useSpellcheckExtension(activePath, t);
   const commentEditorExtensions = useMemo(
@@ -1313,6 +1359,7 @@ function ResolvedWorkspacePage({
       citationExtension,
       symbolEditor.extension,
       ...formatExtensions,
+      ...visualExtensions,
       ...(commentsEnabled
         ? [
             commentGutterExtension({
@@ -1338,6 +1385,7 @@ function ResolvedWorkspacePage({
       commentsEnabled,
       formatExtensions,
       spellcheckExtensions,
+      visualExtensions,
       symbolEditor,
       t,
       trackedChanges.store
@@ -1689,6 +1737,8 @@ function ResolvedWorkspacePage({
               headerAccessory={
                 !isRevisionMode && isActiveEditableTextDoc ? (
                   <>
+                    {/* Without the format toolbar (read-only), the switch sits here. */}
+                    {!(canWrite && formatLanguage) && visualToggle}
                     {canWrite && spellModeForPath(activePath) && <SpellcheckButton t={t} />}
                     {trackChangesAllowed && (
                       <TrackChangesToggle
@@ -1706,6 +1756,7 @@ function ResolvedWorkspacePage({
                     language={formatLanguage}
                     handle={formatHandle}
                     hasChapters={formatHasChapters}
+                    leading={visualToggle}
                     imagePaths={formatImagePaths}
                     activePath={activePath}
                     entryPath={sourceEntryFilePath}

@@ -300,6 +300,7 @@ export function FormatToolbar({
   activePath,
   entryPath,
   symbolButton,
+  leading,
   onComment,
   t
 }: {
@@ -313,6 +314,8 @@ export function FormatToolbar({
   entryPath: string;
   /** The symbol palette, rendered in the toolbar. */
   symbolButton?: ReactNode;
+  /** Shown first in the toolbar (the Code/Visual switch). */
+  leading?: ReactNode;
   /** Opens a comment draft on the given line; hidden when absent. */
   onComment?: (line: number) => void;
   t: Translator;
@@ -345,6 +348,12 @@ export function FormatToolbar({
 
   return (
     <div className="format-toolbar" role="toolbar" aria-label={t("format.toolbar")}>
+      {leading && (
+        <>
+          {leading}
+          <span className="format-toolbar-divider" aria-hidden />
+        </>
+      )}
       <div className="format-toolbar-group">
         <ToolButton label={t("format.undo")} shortcut={`${mod}Z`} disabled={!canUndo} onClick={() => handle.command(undo)}>
           <Undo2 size={15} aria-hidden />

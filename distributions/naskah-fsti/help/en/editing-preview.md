@@ -16,6 +16,12 @@ LaTeX and Typst files have a format toolbar above the editor: undo/redo, heading
 
 The toolbar is hidden while an old revision is open or when you can only read the project.
 
+## Visual mode (Beta)
+
+For LaTeX files, the **Code | Visual** switch at the left of the toolbar changes how the document is drawn. Visual mode hides the commands it knows: headings appear large, `\textbf{}` appears bold, math is rendered, `\cite{}` and `\ref{}` become small chips, `\item` becomes a bullet or number, and the preamble is folded. As soon as the cursor touches one of them, its code comes back for editing. While you edit display math, a preview appears below it.
+
+The file stays plain LaTeX, so collaboration, suggestion mode, comments, and history work as in Code mode. Commands it does not know yet (such as `figure` and `tabular`) stay visible as code. The choice is saved in this browser; Code mode remains the default.
+
 ## Math symbols
 
 The **Symbols** button (Σ) in the format toolbar opens a palette for Typst and LaTeX files: Greek letters, operators, relations, arrows, and more. Search by name (such as `alpha` or `leq`) or pick a category, then click a symbol to insert its code at the cursor. The palette stays open so you can insert several symbols in a row; press Esc to close it.

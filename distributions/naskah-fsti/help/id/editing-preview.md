@@ -16,6 +16,12 @@ Di atas editor berkas LaTeX dan Typst ada toolbar format: urungkan/ulangi, gaya 
 
 Toolbar tidak muncul saat membuka revisi lama atau jika Anda hanya bisa membaca proyek.
 
+## Mode Visual (Beta)
+
+Untuk berkas LaTeX, tombol **Kode | Visual** di kiri toolbar mengganti cara dokumen ditampilkan. Mode Visual menyembunyikan perintah yang sudah dikenalnya: judul tampil besar, `\textbf{}` tampil tebal, rumus dirender, `\cite{}` dan `\ref{}` menjadi label kecil, `\item` menjadi butir atau nomor, dan preambul dilipat. Begitu kursor menyentuh salah satunya, kode aslinya muncul lagi untuk diedit. Saat mengedit rumus terpisah, pratinjaunya tampil di bawahnya.
+
+Isi berkas tetap kode LaTeX biasa, jadi kolaborasi, mode saran, komentar, dan riwayat bekerja seperti di mode Kode. Perintah yang belum dikenali (misalnya `figure` dan `tabular`) tetap tampil sebagai kode. Pilihan mode disimpan di browser ini. Mode Kode tetap menjadi bawaan.
+
 ## Simbol matematika
 
 Tombol **Simbol** (Σ) di toolbar format membuka palet simbol untuk berkas Typst dan LaTeX: huruf Yunani, operator, relasi, panah, dan lainnya. Cari dengan nama (misalnya `alpha` atau `leq`) atau pilih kategori, lalu klik simbol untuk menyisipkan kodenya di posisi kursor. Palet tetap terbuka agar Anda bisa menyisipkan beberapa simbol berturut-turut; tekan Esc untuk menutupnya.

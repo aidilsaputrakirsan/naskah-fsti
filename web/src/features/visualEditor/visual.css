@@ -1,0 +1,211 @@
+/* Naskah FSTI: Visual mode (Beta) for LaTeX, and the Code/Visual switch. */
+
+.visual-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--toss-surface-subtle, #f2f4f7);
+  border: var(--toss-border-width, 1px) solid var(--toss-border-subtle, #d0d5dd);
+  flex-shrink: 0;
+}
+
+.visual-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--toss-text-muted, #475467);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.visual-toggle button.is-active {
+  background: var(--toss-surface, #fff);
+  color: var(--toss-text, #101828);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+}
+
+.visual-toggle button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.visual-toggle button:focus-visible {
+  outline: 2px solid var(--toss-accent, #1e7f4f);
+  outline-offset: -2px;
+}
+
+.visual-toggle-beta {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--toss-brand-subtle, #e3f2ea);
+  color: var(--toss-brand-ink, #14532d);
+}
+
+/* The editor in Visual mode: proportional text, room to read. */
+.cm-editor.nf-visual .cm-content {
+  font-family: var(--toss-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.cm-editor.nf-visual .cm-line {
+  padding-inline: 12px 16px;
+}
+
+.cm-editor.nf-visual .cm-line.nf-v-heading {
+  font-weight: 700;
+  color: var(--toss-text-emphasis, #101828);
+  line-height: 1.35;
+  padding-top: 0.5em;
+  padding-bottom: 0.15em;
+}
+
+.cm-editor.nf-visual .cm-line.nf-v-h1 { font-size: 1.6em; }
+.cm-editor.nf-visual .cm-line.nf-v-h2 { font-size: 1.38em; }
+.cm-editor.nf-visual .cm-line.nf-v-h3 { font-size: 1.2em; }
+.cm-editor.nf-visual .cm-line.nf-v-h4 { font-size: 1.07em; }
+.cm-editor.nf-visual .cm-line.nf-v-h5 { font-size: 1em; }
+
+.cm-editor.nf-visual .nf-v-bold { font-weight: 700; }
+.cm-editor.nf-visual .nf-v-italic { font-style: italic; }
+.cm-editor.nf-visual .nf-v-underline { text-decoration: underline; }
+.cm-editor.nf-visual .nf-v-smallcaps { font-variant: small-caps; }
+.cm-editor.nf-visual .nf-v-mono {
+  font-family: var(--toss-font-family-mono, ui-monospace, "SFMono-Regular", Menlo, monospace);
+  font-size: 0.92em;
+}
+
+.cm-editor.nf-visual .nf-v-link {
+  color: var(--toss-accent, #1e7f4f);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* \begin{itemize} and friends stay visible but quiet. */
+.cm-editor.nf-visual .cm-line.nf-v-env {
+  font-family: var(--toss-font-family-mono, ui-monospace, Menlo, monospace);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--toss-text-muted, #667085);
+  opacity: 0.7;
+}
+
+.cm-editor.nf-visual .nf-v-bullet {
+  display: inline-block;
+  min-width: 1.6em;
+  color: var(--toss-text-muted, #475467);
+  font-weight: 600;
+}
+
+.cm-editor.nf-visual .nf-v-chip {
+  display: inline-block;
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: 5px;
+  font-size: 0.85em;
+  line-height: 1.55;
+  cursor: pointer;
+  vertical-align: baseline;
+  white-space: nowrap;
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cm-editor.nf-visual .nf-v-chip-cite {
+  background: var(--toss-brand-subtle, #e3f2ea);
+  color: var(--toss-brand-ink, #14532d);
+}
+
+.cm-editor.nf-visual .nf-v-chip-ref {
+  background: #e8effc;
+  color: #1d4ed8;
+}
+
+.cm-editor.nf-visual .nf-v-chip-label {
+  border: 1px dashed var(--toss-border-subtle, #d0d5dd);
+  color: var(--toss-text-muted, #667085);
+  font-size: 0.78em;
+}
+
+.cm-editor.nf-visual .nf-v-math {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.cm-editor.nf-visual .nf-v-math:hover {
+  background: var(--toss-surface-subtle, #f2f4f7);
+}
+
+.cm-editor.nf-visual .nf-v-math-display {
+  display: block;
+  text-align: center;
+  padding: 6px 0;
+  overflow-x: auto;
+}
+
+.cm-editor.nf-visual .nf-v-math-display .katex-display {
+  margin: 0;
+}
+
+.cm-editor.nf-visual .nf-v-math.is-loading {
+  font-family: var(--toss-font-family-mono, ui-monospace, Menlo, monospace);
+  font-size: 0.9em;
+  color: var(--toss-text-muted, #667085);
+}
+
+.cm-editor.nf-visual .nf-v-math-preview {
+  cursor: default;
+  margin: 2px 12px 6px;
+  padding: 8px;
+  border: 1px dashed var(--toss-border-subtle, #d0d5dd);
+  border-radius: 6px;
+  background: var(--toss-surface-subtle, #f9fafb);
+}
+
+.cm-editor.nf-visual .nf-v-preamble {
+  padding: 6px 12px;
+}
+
+.cm-editor.nf-visual .nf-v-preamble-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--toss-border-subtle, #d0d5dd);
+  border-radius: 6px;
+  background: var(--toss-surface-subtle, #f9fafb);
+  color: var(--toss-text-muted, #475467);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.cm-editor.nf-visual .nf-v-preamble-button:hover {
+  border-color: var(--toss-accent, #1e7f4f);
+  color: var(--toss-accent, #1e7f4f);
+}
+
+.cm-editor.nf-visual .nf-v-preamble-action {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-toggle button {
+    transition: none;
+  }
+}
