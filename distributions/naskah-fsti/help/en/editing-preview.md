@@ -4,6 +4,12 @@ Select a text file in **Files** and edit it in the center pane. Typst syntax hig
 
 Remote collaborator changes are merged into the active document. Presence indicators show who is currently connected.
 
+## Math symbols
+
+The **Symbols** button above the editor opens a palette for Typst and LaTeX files: Greek letters, operators, relations, arrows, and more. Search by name (such as `alpha` or `leq`) or pick a category, then click a symbol to insert its code at the cursor. The palette stays open so you can insert several symbols in a row; press Esc to close it.
+
+In LaTeX the palette inserts a command such as `\alpha`; place it inside math mode such as `$...$`. In Typst, a symbol inserted outside `$...$` is wrapped in math mode automatically.
+
 ## Read the preview
 
 The default canvas renderer is optimized for the live editing loop. Use the preview toolbar to fit the whole page, fit the page width, zoom, or generate and download a PDF in the browser.

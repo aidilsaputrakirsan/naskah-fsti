@@ -1,0 +1,117 @@
+/* Naskah FSTI: math symbol palette. */
+.symbol-palette-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: var(--toss-border-width, 1px) solid var(--toss-border-subtle, #d0d5dd);
+  background: transparent;
+  color: var(--toss-text-muted, #475467);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.symbol-palette-button:hover,
+.symbol-palette-button.is-open {
+  color: var(--toss-accent, #1e7f4f);
+  border-color: var(--toss-accent, #1e7f4f);
+}
+
+.symbol-palette {
+  position: fixed;
+  z-index: 1000;
+  width: min(360px, calc(100vw - 16px));
+  max-height: min(440px, calc(100vh - 120px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--toss-surface, #fff);
+  color: var(--toss-text, #101828);
+  border: 1px solid var(--toss-border-subtle, #d0d5dd);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18);
+  font-size: 13px;
+}
+
+.symbol-palette-head {
+  display: grid;
+  gap: 6px;
+}
+
+.symbol-palette-label {
+  font-weight: 600;
+}
+
+.symbol-palette-search {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  border: 1px solid var(--toss-border-subtle, #d0d5dd);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+
+.symbol-palette-search:focus-visible,
+.symbol-palette-item:focus-visible,
+.symbol-palette-tabs button:focus-visible {
+  outline: 2px solid var(--toss-accent, #1e7f4f);
+  outline-offset: 1px;
+}
+
+.symbol-palette-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.symbol-palette-tabs button {
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--toss-border-subtle, #d0d5dd);
+  background: transparent;
+  color: var(--toss-text-muted, #475467);
+  cursor: pointer;
+}
+
+.symbol-palette-tabs button.is-active {
+  background: var(--toss-accent, #1e7f4f);
+  border-color: var(--toss-accent, #1e7f4f);
+  color: #fff;
+}
+
+.symbol-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 4px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.symbol-palette-item {
+  height: 38px;
+  font-size: 19px;
+  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--toss-surface-subtle, #f4f6f5);
+  color: inherit;
+  cursor: pointer;
+}
+
+.symbol-palette-item:hover {
+  border-color: var(--toss-accent, #1e7f4f);
+  background: transparent;
+}
+
+.symbol-palette-empty,
+.symbol-palette-foot {
+  margin: 0;
+  color: var(--toss-text-muted, #475467);
+  font-size: 12px;
+}

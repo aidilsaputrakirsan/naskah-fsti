@@ -4,6 +4,12 @@ Pilih berkas teks di **Berkas** lalu edit di panel tengah. Editor menyediakan pe
 
 Perubahan dari kolaborator digabungkan ke dokumen yang sedang aktif. Indikator kehadiran menunjukkan siapa yang sedang terhubung.
 
+## Simbol matematika
+
+Tombol **Simbol** di atas editor membuka palet simbol untuk berkas Typst dan LaTeX: huruf Yunani, operator, relasi, panah, dan lainnya. Cari dengan nama (misalnya `alpha` atau `leq`) atau pilih kategori, lalu klik simbol untuk menyisipkan kodenya di posisi kursor. Palet tetap terbuka agar Anda bisa menyisipkan beberapa simbol berturut-turut; tekan Esc untuk menutupnya.
+
+Di LaTeX, palet menyisipkan perintah seperti `\alpha`; letakkan di dalam mode matematika seperti `$...$`. Di Typst, simbol yang disisipkan di luar `$...$` otomatis dibungkus mode matematika.
+
 ## Membaca pratinjau
 
 Renderer canvas bawaan dioptimalkan untuk proses edit langsung. Gunakan toolbar pratinjau untuk menyesuaikan satu halaman penuh, menyesuaikan lebar halaman, zoom, atau membuat dan mengunduh PDF di browser.

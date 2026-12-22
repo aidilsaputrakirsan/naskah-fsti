@@ -116,6 +116,7 @@ import {
 } from "@/pages/workspace/utils";
 import type { Translator, UiLocale } from "@/lib/i18n";
 import { citationEntries, createBibEntryCache } from "@/features/citeComplete";
+import { SymbolPaletteButton, createEditorHandle } from "@/features/symbolPalette";
 import type { WorkspaceSettingsSectionId } from "@/pages/workspace/types";
 import {
   coreWorkspaceFeatureAvailability,
@@ -1230,9 +1231,12 @@ function ResolvedWorkspacePage({
     const readEntries = createBibEntryCache();
     return citationEntries(() => readEntries(citationDocsRef.current), { others: t("cite.others") });
   }, [t]);
+  // Naskah FSTI: the math symbol palette inserts through this live view handle.
+  const symbolEditor = useMemo(() => createEditorHandle(), []);
   const commentEditorExtensions = useMemo(
     () => [
       citationExtension,
+      symbolEditor.extension,
       ...(commentsEnabled
         ? [
             commentGutterExtension({
@@ -1251,7 +1255,7 @@ function ResolvedWorkspacePage({
         }
       })
     ],
-    [citationExtension, commentMarkerStore, commentsEnabled, t, trackedChanges.store]
+    [citationExtension, commentMarkerStore, commentsEnabled, symbolEditor, t, trackedChanges.store]
   );
   const editorCursorOffsetRef = useRef<number | null>(null);
   const handleEditorCursorChange = useCallback(
@@ -1589,12 +1593,19 @@ function ResolvedWorkspacePage({
               ) : null}
               editorExtensions={isRevisionMode ? undefined : commentEditorExtensions}
               headerAccessory={
-                trackChangesAllowed && !isRevisionMode && isActiveEditableTextDoc ? (
-                  <TrackChangesToggle
-                    enabled={trackChangesPreference.enabled}
-                    onChange={trackChangesPreference.setEnabled}
-                    t={t}
-                  />
+                !isRevisionMode && isActiveEditableTextDoc ? (
+                  <>
+                    {canWrite && (currentEditorLanguage === "latex" || currentEditorLanguage === "typst") && (
+                      <SymbolPaletteButton language={currentEditorLanguage} editor={symbolEditor} t={t} />
+                    )}
+                    {trackChangesAllowed && (
+                      <TrackChangesToggle
+                        enabled={trackChangesPreference.enabled}
+                        onChange={trackChangesPreference.setEnabled}
+                        t={t}
+                      />
+                    )}
+                  </>
                 ) : undefined
               }
               panelStyle={
