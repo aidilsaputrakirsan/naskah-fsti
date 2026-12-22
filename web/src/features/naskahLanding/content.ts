@@ -520,7 +520,7 @@ export const demoScenes: Record<ContentLocale, DemoScenes> = {
       removed: "BMKG Sepinggan",
       added: "Meteorologi Sultan Aji Muhammad Sulaiman",
       after: " selama periode 2015–2024.",
-      author: "Rina",
+      author: "Aidil",
       comment: "Pakai nama stasiun yang lengkap, ya.",
       accept: "Terima",
       reject: "Tolak"
@@ -554,7 +554,7 @@ export const demoScenes: Record<ContentLocale, DemoScenes> = {
       removed: "Sepinggan BMKG",
       added: "Sultan Aji Muhammad Sulaiman Meteorological",
       after: " station for 2015–2024.",
-      author: "Rina",
+      author: "Aidil",
       comment: "Please use the full station name.",
       accept: "Accept",
       reject: "Reject"
