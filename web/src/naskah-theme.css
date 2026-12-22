@@ -806,3 +806,16 @@ html .projects-row:nth-child(n + 7) { animation-delay: 150ms; }
     transition: none;
   }
 }
+
+/* ── Editor selection ──────────────────────────────────────────────────── */
+/* CodeMirror draws the selection in a layer beneath the text. The opaque
+   active-line colour covered it, so a drag inside the cursor's line (in LaTeX
+   usually a whole paragraph) showed no selection. The active line is now
+   translucent, and steps aside entirely while something is selected. */
+html .cm-editor .cm-activeLine {
+  background-color: color-mix(in srgb, var(--toss-brand-subtle) 65%, transparent);
+}
+
+html .cm-editor:has(.cm-selectionBackground) .cm-activeLine {
+  background-color: transparent;
+}
