@@ -717,8 +717,19 @@ html .topbar-link-pill {
 }
 
 ::view-transition-group(nf-nav-pill) {
+  z-index: 1;
   animation-duration: 280ms;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Transition layers follow the old page's paint order, so a pill gliding
+   left (Galeri -> Proyek) would cover the label it slides under. Keep every
+   menu label above the pill. */
+::view-transition-group(nf-nav-label-home),
+::view-transition-group(nf-nav-label-projects),
+::view-transition-group(nf-nav-label-gallery),
+::view-transition-group(nf-nav-label-admin) {
+  z-index: 2;
 }
 
 /* The favicon sits in a white circle for dark browser tabs; on the white top
