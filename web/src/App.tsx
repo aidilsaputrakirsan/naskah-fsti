@@ -61,7 +61,7 @@ import { ProcessingTaskCenter } from "@/pages/processing/ProcessingTaskCenter";
 import { useProjectCatalog } from "@/projects/projectCatalog";
 
 export type AppRouteHandle = {
-  page?: "home" | "signin" | "about" | "projects" | "gallery" | "help" | "profile" | "admin" | "project" | "share" | "not-found";
+  page?: "home" | "signin" | "about" | "compare" | "projects" | "gallery" | "help" | "profile" | "admin" | "project" | "share" | "not-found";
   nav?: "projects" | "gallery" | "help" | "profile" | "admin";
   titleKey?: string;
   workspace?: boolean;

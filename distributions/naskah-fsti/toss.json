@@ -226,50 +226,50 @@
   "experience": {
     "landing": {
       "headline": {
-        "en": "Write together. Preview instantly.",
-        "zh-CN": "共同写作，即时预览。",
-        "id": "Menulis bersama. Pratinjau seketika."
+        "en": "Write scholarly documents together, right in the browser.",
+        "zh-CN": "在浏览器中共同撰写学术文档。",
+        "id": "Tulis naskah ilmiah bersama, langsung di browser."
       },
       "summary": {
-        "en": "Write papers, reports, and teaching materials in Typst right in the browser, with colleagues in real time. Projects stay private unless you share them.",
-        "zh-CN": "在浏览器中用 Typst 与同事实时撰写论文、报告和教学材料。项目默认私有，除非你主动共享。",
-        "id": "Tulis makalah, laporan, dan bahan ajar dengan Typst langsung di browser bersama rekan secara real time. Proyek tetap privat kecuali Anda membagikannya."
+        "en": "A LaTeX and Typst editor for the ITK community: instant PDF preview, track changes, full history, and Zotero sync. Projects stay private and are stored on the FSTI server.",
+        "zh-CN": "面向 ITK 师生的 LaTeX 与 Typst 编辑器：即时 PDF 预览、修订追踪、完整历史和 Zotero 同步。项目默认私有，并保存在 FSTI 服务器上。",
+        "id": "Editor LaTeX dan Typst untuk sivitas ITK: pratinjau PDF seketika, lacak perubahan, riwayat lengkap, dan sinkron Zotero. Proyek tetap privat dan tersimpan di server FSTI."
       },
       "highlights": [
         {
           "title": {
-            "en": "Collaborate live",
-            "zh-CN": "实时协作",
-            "id": "Kolaborasi langsung"
+            "en": "References and symbols without memorizing",
+            "zh-CN": "无需记忆的文献与符号",
+            "id": "Rujukan dan simbol tanpa menghafal"
           },
           "description": {
-            "en": "Edit together with presence, cursors, and access you control.",
-            "zh-CN": "通过在线状态、协作光标和你可控的访问权限共同编辑。",
-            "id": "Edit bersama dengan indikator kehadiran, kursor, dan akses yang Anda atur sendiri."
+            "en": "Type \\cite{ to search your .bib files or Zotero library by key, author, or title. The symbol palette inserts the right math command for LaTeX or Typst.",
+            "zh-CN": "输入 \\cite{ 即可按键名、作者或标题搜索 .bib 文件或 Zotero 文献库。符号面板会为 LaTeX 或 Typst 插入正确的数学命令。",
+            "id": "Ketik \\cite{ untuk mencari rujukan dari berkas .bib atau pustaka Zotero berdasarkan kunci, penulis, atau judul. Palet simbol menyisipkan perintah matematika yang tepat untuk LaTeX maupun Typst."
           }
         },
         {
           "title": {
-            "en": "Preview as you type",
-            "zh-CN": "输入即预览",
-            "id": "Pratinjau saat mengetik"
+            "en": "Collaboration with a clear trail",
+            "zh-CN": "协作过程清晰可追溯",
+            "id": "Kolaborasi dengan jejak yang jelas"
           },
           "description": {
-            "en": "Typst compiles in your browser, so the preview follows every keystroke.",
-            "zh-CN": "Typst 在浏览器中编译，预览随输入实时更新。",
-            "id": "Typst dikompilasi di browser Anda, sehingga pratinjau mengikuti setiap ketikan."
+            "en": "Edit together in real time. With track changes on, every insertion and deletion can be accepted or rejected, and comments sit right on the line.",
+            "zh-CN": "实时共同编辑。开启修订追踪后，每处插入和删除都可以接受或拒绝，评论直接附在对应行上。",
+            "id": "Edit bersama secara langsung. Dengan lacak perubahan, setiap sisipan dan hapusan bisa diterima atau ditolak, dan komentar menempel langsung di barisnya."
           }
         },
         {
           "title": {
-            "en": "Private by default",
-            "zh-CN": "默认私有",
-            "id": "Privat secara default"
+            "en": "Full history you can download",
+            "zh-CN": "可下载的完整历史",
+            "id": "Riwayat lengkap, bisa diunduh"
           },
           "description": {
-            "en": "Only you and the people you invite can open a project. Download it or connect Git anytime.",
-            "zh-CN": "只有你和受邀者能打开项目。可随时下载或连接 Git。",
-            "id": "Hanya Anda dan orang yang Anda undang yang bisa membuka proyek. Unduh atau hubungkan Git kapan saja."
+            "en": "Changes are saved automatically. Compare two versions, restore an older one, or download any version as a ZIP.",
+            "zh-CN": "更改会自动保存。可比较两个版本、恢复旧版本，或将任意版本下载为 ZIP。",
+            "id": "Perubahan tersimpan otomatis. Bandingkan dua versi, pulihkan versi lama, atau unduh versi mana pun sebagai ZIP."
           }
         }
       ]

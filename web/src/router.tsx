@@ -13,6 +13,7 @@ import { safeReturnPath } from "@/lib/experience";
 import { readStoredLocale, translate } from "@/lib/i18n";
 import { HomePage } from "@/pages/HomePage";
 import { SignInPage } from "@/pages/SignInPage";
+import { ComparePage } from "@/pages/ComparePage";
 import { StatusPage } from "@/pages/StatusPage";
 
 const AboutPage = lazy(() =>
@@ -99,7 +100,7 @@ function HomeRoute() {
 }
 
 function SignInRoute() {
-  const { authUser, authConfig, locale, t, changeLocale, completeSignIn } = useAppContext();
+  const { authUser, authConfig, experience, locale, t, changeLocale, completeSignIn } = useAppContext();
   const location = useLocation();
   const returnTo = signInReturnPath(location);
   const linkProviderId = new URLSearchParams(location.search).get("link_provider");
@@ -117,6 +118,7 @@ function SignInRoute() {
       showLocaleSwitcher={false}
       returnTo={returnTo}
       accountLinkProvider={accountLinkProvider}
+      showcaseHighlights={experience.landing.highlights}
       onSignedIn={() => completeSignIn(returnTo)}
     />
   );
@@ -131,6 +133,11 @@ function HelpRoute() {
       t={t}
     />
   );
+}
+
+function CompareRoute() {
+  const { locale } = useAppContext();
+  return <ComparePage locale={locale} />;
 }
 
 function AboutRoute() {
@@ -310,6 +317,12 @@ export const router = createBrowserRouter([
         path: "about",
         Component: AboutRoute,
         handle: handle({ page: "about", titleKey: "about.title" })
+      },
+      {
+        id: "compare",
+        path: "compare",
+        Component: CompareRoute,
+        handle: handle({ page: "compare", titleKey: "compare.title" })
       },
       {
         id: "share",

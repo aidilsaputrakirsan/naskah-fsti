@@ -142,6 +142,58 @@ html .auth-showcase {
   display: none;
 }
 
+/* Feature tour (Naskah FSTI) beside the card on wide screens. */
+html .auth-layout:has(.nl-signin-showcase) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  justify-content: stretch;
+  gap: clamp(40px, 6vw, 88px);
+  width: min(1120px, 100%);
+}
+
+@media (max-width: 960px) {
+  html .auth-layout:has(.nl-signin-showcase) {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+  }
+
+  html .nl-signin-showcase {
+    display: none;
+  }
+}
+
+html .auth-provider-button {
+  transition: border-color var(--toss-transition-fast, 120ms) ease, box-shadow var(--toss-transition-fast, 120ms) ease;
+}
+
+html .auth-provider-button:not([disabled]):hover {
+  border-color: var(--toss-brand-primary);
+  box-shadow: 0 2px 8px -4px rgb(16 40 28 / 0.25);
+}
+
+html .auth-provider-button:not([disabled]):hover .auth-provider-arrow {
+  transform: translateX(2px);
+}
+
+html .auth-provider-arrow {
+  transition: transform var(--toss-transition-fast, 120ms) ease;
+}
+
+html .auth-provider-spinner {
+  animation: naskah-spin 0.9s linear infinite;
+}
+
+@keyframes naskah-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .auth-provider-spinner {
+    animation: none;
+  }
+}
+
 html .auth-heading {
   justify-items: center;
   text-align: center;

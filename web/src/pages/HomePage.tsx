@@ -1,14 +1,14 @@
-import { Eye, GitBranch, UsersRound } from "lucide-react";
+import { Check } from "lucide-react";
 import "@/pages/home.css";
 import "@/pages/public-pages.css";
 import { ExperienceResourceLink } from "@/components/ExperienceResourceLink";
 import { UiButton } from "@/components/ui";
+import { contentLocale, landingCopy } from "@/features/naskahLanding/content";
+import { ClosingCta, ComparisonSummary, FeatureRows } from "@/features/naskahLanding/sections";
 import type { Experience } from "@/lib/api";
 import { localizedText } from "@/lib/experience";
 import { NASKAH_LOGO_URL, NASKAH_PRODUCT_SHOT_URL } from "@/lib/naskah";
 import type { Translator, UiLocale } from "@/lib/i18n";
-
-const highlightIcons = [UsersRound, Eye, GitBranch];
 
 export function HomePage({
   experience,
@@ -23,6 +23,7 @@ export function HomePage({
   onSignIn: () => void;
   onOpenHelp: () => void;
 }) {
+  const copy = landingCopy[contentLocale(locale)];
   return (
     <section className="home-page">
       <div className="home-hero">
@@ -39,6 +40,14 @@ export function HomePage({
               {t("home.openHelp")}
             </UiButton>
           </div>
+          <ul className="nl-hero-notes">
+            {copy.heroNotes.map((note) => (
+              <li key={note}>
+                <Check size={15} aria-hidden />
+                {note}
+              </li>
+            ))}
+          </ul>
         </div>
         <figure className="home-product-visual">
           <img
@@ -51,20 +60,9 @@ export function HomePage({
         </figure>
       </div>
 
-      <div className="home-highlights">
-        {experience.landing.highlights.map((highlight, index) => {
-          const Icon = highlightIcons[index] ?? Eye;
-          return (
-            <article className="home-highlight" key={`${highlight.title.en}-${index}`}>
-              <span className="home-highlight-icon" aria-hidden>
-                <Icon size={20} />
-              </span>
-              <h2>{localizedText(highlight.title, locale)}</h2>
-              <p>{localizedText(highlight.description, locale)}</p>
-            </article>
-          );
-        })}
-      </div>
+      <FeatureRows highlights={experience.landing.highlights} locale={locale} />
+
+      <ComparisonSummary locale={locale} />
 
       <section className="home-resources" aria-labelledby="home-resources-title">
         <div className="home-section-heading">
@@ -81,6 +79,8 @@ export function HomePage({
           ))}
         </div>
       </section>
+
+      <ClosingCta locale={locale} onSignIn={onSignIn} />
     </section>
   );
 }

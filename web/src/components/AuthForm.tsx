@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import "@/components/auth-form.css";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { ArrowRight, KeyRound, LoaderCircle } from "lucide-react";
 import { ProviderBrandMark } from "@/components/ProviderBrandMark";
 import { UiButton, UiInput } from "@/components/ui";
 import {
@@ -51,6 +51,14 @@ export function AuthForm({
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Naskah FSTI: the provider redirect takes a moment, so the clicked button
+  // shows progress. Reset when the browser restores this page from history.
+  const [redirectingProviderId, setRedirectingProviderId] = useState<string | null>(null);
+  useEffect(() => {
+    const reset = () => setRedirectingProviderId(null);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
   const localLoginEnabled = !!config?.allow_local_login;
   const localRegistrationEnabled =
     !!config?.allow_local_registration && !existingAccountOnly;
@@ -131,7 +139,10 @@ export function AuthForm({
             data-provider-count={identityProviders.length}
           >
             {identityProviders.map((provider) => {
-              const label = t("auth.providerLogin", { provider: provider.display_name });
+              const redirecting = redirectingProviderId === provider.id;
+              const label = t(redirecting ? "auth.redirecting" : "auth.providerLogin", {
+                provider: provider.display_name
+              });
               return (
                 <UiButton
                   key={provider.id}
@@ -141,8 +152,12 @@ export function AuthForm({
                   className="auth-provider-button"
                   data-provider-brand={provider.brand}
                   aria-label={label}
-                  disabled={provider.id === disabledIdentityProviderId}
-                  onClick={() => window.location.assign(identityLoginUrl(provider, returnTo))}
+                  data-redirecting={redirecting ? "true" : undefined}
+                  disabled={provider.id === disabledIdentityProviderId || redirectingProviderId !== null}
+                  onClick={() => {
+                    setRedirectingProviderId(provider.id);
+                    window.location.assign(identityLoginUrl(provider, returnTo));
+                  }}
                 >
                   <ProviderBrandMark
                     brand={provider.brand}
@@ -150,7 +165,11 @@ export function AuthForm({
                     className="auth-provider-icon"
                   />
                   <span className="auth-provider-name">{label}</span>
-                  <ArrowRight className="auth-provider-arrow" size={17} aria-hidden />
+                  {redirecting ? (
+                    <LoaderCircle className="auth-provider-arrow auth-provider-spinner" size={17} aria-hidden />
+                  ) : (
+                    <ArrowRight className="auth-provider-arrow" size={17} aria-hidden />
+                  )}
                 </UiButton>
               );
             })}

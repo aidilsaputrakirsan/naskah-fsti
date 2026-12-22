@@ -11,6 +11,7 @@ export function NaskahFooter({ t, year = new Date().getFullYear() }: { t: Transl
     <footer className="naskah-footer">
       <span>{t("footer.copyright", { year })}</span>
       <nav className="naskah-footer-links" aria-label={t("footer.label")}>
+        <Link to="/compare">{t("footer.compare")}</Link>
         <Link to="/about">{t("footer.about")}</Link>
       </nav>
     </footer>
