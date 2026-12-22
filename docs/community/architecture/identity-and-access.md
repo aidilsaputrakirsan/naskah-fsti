@@ -262,6 +262,12 @@ The Workspace context owns the storage quota (`backend/src/workspace/storage_quo
   `{kind: "role_default" | "limited" | "unlimited"}`. The list never includes
   project names or document content. Changes are audited as
   `admin.storage_quota.update`.
+- Each entry carries `last_login_at`: `users.last_login_at`, set whenever a
+  sign-in session is issued (`session_persistence::insert_session`). Sessions
+  are deleted on sign-out, so the time lives on the account; migration
+  `202612220001_last_login.sql` seeds it from the newest remaining session.
+  The admin list can be sorted by name, last sign-in, storage, projects or
+  account age.
 
 ## Deleting projects and accounts, and exporting data (Naskah FSTI)
 

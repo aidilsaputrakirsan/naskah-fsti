@@ -3,27 +3,18 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { translate } from "@/lib/i18n";
-import { NASKAH_SOURCE_CODE_URL } from "@/lib/naskah";
+import { NASKAH_UPSTREAM_URL } from "@/lib/naskah";
 import { AboutPage } from "@/pages/AboutPage";
 
 const t = (key: string, values?: Record<string, string | number>) => translate("id", key, values);
 
-function sourceLink() {
-  return screen
-    .queryAllByRole("link")
-    .find((link) => link.getAttribute("href") === NASKAH_SOURCE_CODE_URL);
-}
-
 describe("AboutPage", () => {
-  it("hides the source repository from anonymous visitors", () => {
-    render(<AboutPage t={t} signedIn={false} />);
+  it("credits the upstream project without advertising the faculty repository", () => {
+    render(<AboutPage t={t} />);
     expect(screen.getByText("Naskah FSTI – berbasis Typst")).toBeTruthy();
-    expect(sourceLink()).toBeUndefined();
+    const hrefs = screen.queryAllByRole("link").map((link) => link.getAttribute("href") ?? "");
+    expect(hrefs).toContain(NASKAH_UPSTREAM_URL);
+    expect(hrefs.some((href) => href.includes("aidilsaputrakirsan"))).toBe(false);
     expect(screen.queryByText(/myst-tech/)).toBeNull();
-  });
-
-  it("offers the source code to signed-in users (AGPL-3.0)", () => {
-    render(<AboutPage t={t} signedIn />);
-    expect(sourceLink()).toBeTruthy();
   });
 });

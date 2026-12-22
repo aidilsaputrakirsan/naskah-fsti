@@ -4,7 +4,6 @@ import type { Translator } from "@/lib/i18n";
 import {
   NASKAH_CREDIT_NAME,
   NASKAH_LOGO_URL,
-  NASKAH_SOURCE_CODE_URL,
   NASKAH_TYPST_URL,
   NASKAH_UPSTREAM_URL
 } from "@/lib/naskah";
@@ -19,7 +18,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-export function AboutPage({ t, signedIn }: { t: Translator; signedIn: boolean }) {
+export function AboutPage({ t }: { t: Translator }) {
   return (
     <section className="about-page app-page">
       <UiPageHeading icon={<Info size={24} />} title={t("about.title")} description={t("about.subtitle")} />
@@ -51,13 +50,8 @@ export function AboutPage({ t, signedIn }: { t: Translator; signedIn: boolean })
           <h2>{t("about.licenseTitle")}</h2>
           <p>{t("about.licenseBody")}</p>
           <ul>
-            {/* AGPL-3.0 §13: users of this service are offered the source. The
-                link is shown to signed-in faculty users, not anonymous visitors. */}
-            {signedIn && (
-              <li>
-                <ExternalLink href={NASKAH_SOURCE_CODE_URL}>{t("about.sourceCode")}</ExternalLink>
-              </li>
-            )}
+            {/* Naskah FSTI: only the upstream project is linked; the faculty
+                repository is not advertised (decision of the faculty admin). */}
             <li>
               <ExternalLink href={NASKAH_UPSTREAM_URL}>{t("about.upstream")}</ExternalLink>
             </li>

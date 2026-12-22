@@ -141,8 +141,8 @@ function CompareRoute() {
 }
 
 function AboutRoute() {
-  const { authUser, t } = useAppContext();
-  return <AboutPage t={t} signedIn={!!authUser} />;
+  const { t } = useAppContext();
+  return <AboutPage t={t} />;
 }
 
 function ProjectsRoute() {

@@ -2032,6 +2032,12 @@ export interface components {
             created_at: string;
             display_name: string;
             email: string;
+            /**
+             * Format: date-time
+             * @description Newest sign-in; `null` when the account has not signed in since this
+             *     was recorded.
+             */
+            last_login_at?: string | null;
             /** Format: int64 */
             project_count: number;
             /**

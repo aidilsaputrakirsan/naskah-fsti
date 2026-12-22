@@ -39,12 +39,13 @@ pub(crate) struct AccountSummary {
     pub display_name: String,
     pub campus_role: Option<CampusRole>,
     pub created_at: chrono::DateTime<chrono::Utc>,
+    pub last_login_at: Option<chrono::DateTime<chrono::Utc>>,
 }
 
 pub(crate) async fn account_summaries(db: &PgPool) -> Result<Vec<AccountSummary>, sqlx::Error> {
     use sqlx::Row;
     let rows = sqlx::query(
-        "select id, email, display_name, campus_role, created_at
+        "select id, email, display_name, campus_role, created_at, last_login_at
          from users
          order by lower(email)",
     )
@@ -61,6 +62,7 @@ pub(crate) async fn account_summaries(db: &PgPool) -> Result<Vec<AccountSummary>
                 .as_deref()
                 .and_then(CampusRole::parse),
             created_at: row.get("created_at"),
+            last_login_at: row.get("last_login_at"),
         })
         .collect())
 }

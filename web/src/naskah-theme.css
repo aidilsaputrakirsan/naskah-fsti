@@ -581,6 +581,27 @@ html .admin-storage-description {
   line-height: 1.45;
 }
 
+html .admin-storage-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  gap: 12px;
+  align-items: end;
+}
+
+@media (max-width: 640px) {
+  html .admin-storage-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+html .admin-storage-muted {
+  color: var(--toss-text-muted);
+}
+
+html .admin-storage-table time {
+  white-space: nowrap;
+}
+
 html .admin-storage-table-wrap {
   overflow-x: auto;
   margin-top: 12px;

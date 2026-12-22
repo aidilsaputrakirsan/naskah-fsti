@@ -1,5 +1,4 @@
 // Naskah FSTI product links, kept in one place for the About page and top bar.
-export const NASKAH_SOURCE_CODE_URL = "https://github.com/aidilsaputrakirsan/naskah-fsti";
 export const NASKAH_UPSTREAM_URL = "https://github.com/gzz2000/TOSS";
 export const NASKAH_TYPST_URL = "https://typst.app";
 export const NASKAH_CREDIT_NAME = "ADL";

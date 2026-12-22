@@ -80,6 +80,9 @@ pub(crate) struct AdminStorageUser {
     pub display_name: String,
     pub campus_role: Option<CampusRole>,
     pub created_at: DateTime<Utc>,
+    /// Newest sign-in; `null` when the account has not signed in since this
+    /// was recorded.
+    pub last_login_at: Option<DateTime<Utc>>,
     pub project_count: i64,
     pub used_bytes: i64,
     /// `null` means unlimited.
@@ -112,6 +115,7 @@ async fn admin_storage_users(db: &PgPool) -> Result<Vec<AdminStorageUser>, sqlx:
                 display_name: account.display_name,
                 campus_role: account.campus_role,
                 created_at: account.created_at,
+                last_login_at: account.last_login_at,
                 project_count: totals.project_count,
                 used_bytes: totals.used_bytes,
                 quota_bytes,

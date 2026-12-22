@@ -2,7 +2,7 @@
 // Shows metadata only: never project names or document content.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HardDrive } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   UiBadge,
   UiButton,
@@ -19,6 +19,7 @@ import {
 } from "@/lib/api";
 import type { Translator } from "@/lib/i18n";
 import { formatBytes, usageRatio } from "./formatBytes";
+import { ACCOUNT_SORTS, absoluteTime, relativeTime, sortAccounts, type AccountSort } from "./accountList";
 
 const GIB = 1024 ** 3;
 
@@ -102,6 +103,7 @@ export function AdminStorageCard({
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [sort, setSort] = useState<AccountSort>("name");
   const usersQuery = useQuery({
     queryKey: ["admin-storage-users"],
     queryFn: listAdminStorageUsers,
@@ -115,15 +117,20 @@ export function AdminStorageCard({
       await queryClient.invalidateQueries({ queryKey: ["admin-storage-users"] });
     }
   });
-  const users = usersQuery.data?.users ?? [];
+  const users = useMemo(() => usersQuery.data?.users ?? [], [usersQuery.data]);
   const needle = filter.trim().toLowerCase();
-  const visible = needle
-    ? users.filter(
-        (user) =>
-          user.email.toLowerCase().includes(needle) ||
-          user.display_name.toLowerCase().includes(needle)
-      )
-    : users;
+  const visible = useMemo(() => {
+    const matching = needle
+      ? users.filter(
+          (user) =>
+            user.email.toLowerCase().includes(needle) ||
+            user.display_name.toLowerCase().includes(needle)
+        )
+      : users;
+    return sortAccounts(matching, sort, locale);
+  }, [locale, needle, sort, users]);
+  // Relative sign-in times are computed against one clock per render.
+  const now = Date.now();
   const totalUsed = users.reduce((sum, user) => sum + user.used_bytes, 0);
 
   return (
@@ -135,12 +142,25 @@ export function AdminStorageCard({
         actions={<UiBadge tone="neutral">{formatBytes(totalUsed, locale)}</UiBadge>}
       />
       <p className="admin-storage-description">{t("storage.adminDescription")}</p>
-      <UiInput
-        label={t("storage.search")}
-        type="search"
-        value={filter}
-        onChange={(event) => setFilter(event.target.value)}
-      />
+      <div className="admin-storage-controls">
+        <UiInput
+          label={t("storage.search")}
+          type="search"
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+        />
+        <UiSelect
+          label={t("storage.sort")}
+          value={sort}
+          onChange={(event) => setSort(event.target.value as AccountSort)}
+        >
+          {ACCOUNT_SORTS.map((option) => (
+            <option key={option} value={option}>
+              {t(`storage.sort.${option}`)}
+            </option>
+          ))}
+        </UiSelect>
+      </div>
       {usersQuery.error ? (
         <p role="alert" className="admin-storage-error">
           {usersQuery.error instanceof Error ? usersQuery.error.message : t("api.loadStorageUsers")}
@@ -157,6 +177,7 @@ export function AdminStorageCard({
             <tr>
               <th scope="col">{t("storage.account")}</th>
               <th scope="col">{t("profile.accountRole")}</th>
+              <th scope="col">{t("storage.lastLogin")}</th>
               <th scope="col">{t("storage.projects")}</th>
               <th scope="col">{t("storage.used")}</th>
               <th scope="col">{t("storage.quota")}</th>
@@ -175,6 +196,15 @@ export function AdminStorageCard({
                     <small>{user.email}</small>
                   </td>
                   <td>{roleLabel(user.campus_role, t)}</td>
+                  <td>
+                    {user.last_login_at ? (
+                      <time dateTime={user.last_login_at} title={absoluteTime(user.last_login_at, locale)}>
+                        {relativeTime(user.last_login_at, now, locale, t("storage.justNow"))}
+                      </time>
+                    ) : (
+                      <span className="admin-storage-muted">{t("storage.lastLoginNone")}</span>
+                    )}
+                  </td>
                   <td>{user.project_count}</td>
                   <td className={ratio >= 0.95 ? "is-full" : undefined}>
                     {formatBytes(user.used_bytes, locale)}

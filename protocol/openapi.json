@@ -6050,6 +6050,14 @@
             "type": "string",
             "format": "date-time"
           },
+          "last_login_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Newest sign-in; `null` when the account has not signed in since this\nwas recorded."
+          },
           "project_count": {
             "type": "integer",
             "format": "int64"
