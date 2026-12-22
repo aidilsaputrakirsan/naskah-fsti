@@ -6,8 +6,10 @@ import { gzip as gzipCallback, constants } from "node:zlib";
 const DIST_DIR = path.resolve("dist");
 const MIN_SOURCE_BYTES = 1_024;
 const COMPRESSIBLE_EXTENSIONS = new Set([
+  ".aff",
   ".css",
   ".data",
+  ".dic",
   ".html",
   ".js",
   ".json",

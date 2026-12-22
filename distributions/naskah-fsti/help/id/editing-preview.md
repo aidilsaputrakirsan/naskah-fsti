@@ -10,6 +10,14 @@ Tombol **Simbol** di atas editor membuka palet simbol untuk berkas Typst dan LaT
 
 Di LaTeX, palet menyisipkan perintah seperti `\alpha`; letakkan di dalam mode matematika seperti `$...$`. Di Typst, simbol yang disisipkan di luar `$...$` otomatis dibungkus mode matematika.
 
+## Cek ejaan
+
+Saat Anda mengetik di berkas `.tex`, `.typ`, `.md`, atau `.txt`, kata yang tidak dikenal diberi garis bergelombang merah sesaat setelah Anda berhenti mengetik. Kata yang sedang diketik tidak ditandai sampai kursor berpindah. Perintah LaTeX, rumus, sitasi, label, rujukan, kode Typst, alamat web, komentar, dan preambule tidak diperiksa.
+
+Klik kanan kata bergaris merah untuk memilih saran perbaikan, **Tambahkan ke kamus** agar kata itu tidak ditandai lagi, atau **Abaikan** untuk sesi ini saja. Perbaikan tercatat seperti ketikan biasa, termasuk di mode saran.
+
+Tombol **Ejaan** di atas editor mengatur cek ejaan: menyalakan atau mematikannya, memilih kamus (Indonesia + Inggris, Indonesia saja, atau Inggris saja), dan menghapus kata dari kamus pribadi. Pengaturan dan kamus pribadi disimpan di browser yang Anda pakai. Kamus Indonesia berasal dari proyek hunspell-id (LibreOffice) yang daftar katanya dicocokkan dengan KBBI, dan kamus Inggris memakai ejaan Amerika. Keduanya diunduh sekali saat pertama dipakai, lalu bekerja di perangkat Anda tanpa mengirim teks ke server.
+
 ## Kerangka dan jumlah kata
 
 Bagian **Kerangka** di bawah daftar berkas memuat semua judul bab dan bagian dokumen: `\part`, `\chapter`, `\section`, sampai `\paragraph` di LaTeX, atau `=`, `==`, dan seterusnya di Typst. Judul dari berkas yang dimuat lewat `\input`, `\include`, `\import`, atau `#include` ikut tampil sesuai urutan baca. Klik sebuah judul untuk membuka berkasnya di baris itu. Klik **Kerangka** untuk melipat atau membukanya; pilihan ini diingat browser.

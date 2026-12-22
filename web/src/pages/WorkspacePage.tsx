@@ -64,6 +64,7 @@ import {
 import { prewarmTypstClientSide } from "@/lib/typst";
 import { useLatexSync } from "@/features/latexSync/useLatexSync";
 import { DocumentOutline, useDocumentStats } from "@/features/documentOutline/DocumentOutline";
+import { SpellcheckButton, spellModeForPath, useSpellcheckExtension } from "@/features/spellcheck";
 import type { TypstDocumentPosition } from "@/lib/typstSync";
 import { deploymentEnablesFrontendFeature } from "@/lib/deploymentCapabilities";
 import { FileTreePanel } from "@/pages/workspace/components/FileTreePanel";
@@ -1274,6 +1275,8 @@ function ResolvedWorkspacePage({
   }, [t]);
   // Naskah FSTI: the math symbol palette inserts through this live view handle.
   const symbolEditor = useMemo(() => createEditorHandle(), []);
+  // Naskah FSTI: spell checking for prose files, set up per open file.
+  const spellcheckExtensions = useSpellcheckExtension(activePath, t);
   const commentEditorExtensions = useMemo(
     () => [
       citationExtension,
@@ -1288,6 +1291,7 @@ function ResolvedWorkspacePage({
             })
           ]
         : []),
+      ...spellcheckExtensions,
       trackedChangesExtension({
         store: trackedChanges.store,
         labels: {
@@ -1296,7 +1300,7 @@ function ResolvedWorkspacePage({
         }
       })
     ],
-    [citationExtension, commentMarkerStore, commentsEnabled, symbolEditor, t, trackedChanges.store]
+    [citationExtension, commentMarkerStore, commentsEnabled, spellcheckExtensions, symbolEditor, t, trackedChanges.store]
   );
   const editorCursorOffsetRef = useRef<number | null>(null);
   const handleEditorCursorChange = useCallback(
@@ -1647,6 +1651,7 @@ function ResolvedWorkspacePage({
                     {canWrite && (currentEditorLanguage === "latex" || currentEditorLanguage === "typst") && (
                       <SymbolPaletteButton language={currentEditorLanguage} editor={symbolEditor} t={t} />
                     )}
+                    {canWrite && spellModeForPath(activePath) && <SpellcheckButton t={t} />}
                     {trackChangesAllowed && (
                       <TrackChangesToggle
                         enabled={trackChangesPreference.enabled}

@@ -10,6 +10,14 @@ The **Symbols** button above the editor opens a palette for Typst and LaTeX file
 
 In LaTeX the palette inserts a command such as `\alpha`; place it inside math mode such as `$...$`. In Typst, a symbol inserted outside `$...$` is wrapped in math mode automatically.
 
+## Spell check
+
+While you type in `.tex`, `.typ`, `.md`, or `.txt` files, unknown words get a wavy red underline shortly after you stop typing. The word you are typing is not marked until the cursor moves away. LaTeX commands, math, citations, labels, references, Typst code, web addresses, comments, and the preamble are not checked.
+
+Right-click an underlined word to pick a suggestion, **Add to dictionary** so it is no longer marked, or **Ignore** it for this session. Corrections are recorded like normal typing, including in suggestion mode.
+
+The **Spelling** button above the editor turns checking on or off, chooses the dictionary (Indonesian + English, Indonesian only, or English only), and removes words from your personal dictionary. Settings and the personal dictionary are stored in the browser you use. The Indonesian dictionary comes from the hunspell-id project (LibreOffice), whose word list is checked against KBBI, and the English dictionary uses American spelling. Both download once on first use and then run on your device without sending text to the server.
+
 ## Outline and word count
 
 The **Outline** section under the file list shows every chapter and section heading in the document: `\part`, `\chapter`, `\section` down to `\paragraph` in LaTeX, or `=`, `==`, and so on in Typst. Headings from files loaded with `\input`, `\include`, `\import`, or `#include` appear in reading order. Click a heading to open its file at that line. Click **Outline** to collapse or expand it; the browser remembers your choice.
