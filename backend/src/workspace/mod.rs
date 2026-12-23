@@ -49,6 +49,8 @@ mod project_name;
 mod project_provisioning;
 mod project_rename;
 mod project_settings;
+mod project_tags;
+mod project_tags_http;
 mod project_thumbnail;
 mod project_thumbnail_http;
 mod project_thumbnail_persistence;
@@ -142,6 +144,12 @@ pub(crate) use project_model::{LatexEngine, Project, ProjectType};
 pub(crate) use project_name::{InvalidProjectName, ProjectName};
 pub(crate) use project_provisioning::provision_project;
 pub(crate) use project_settings::ProjectSettings;
+pub(crate) use project_tags::ProjectTag;
+pub(crate) use project_tags_http::{
+    create_project_tag, delete_project_tag, list_project_tags, update_project_tag,
+    update_project_tag_assignment, ProjectTagInput, ProjectTagListResponse,
+    UpdateProjectTagAssignmentInput,
+};
 pub(crate) use project_thumbnail::{
     load_project_thumbnail, store_project_thumbnail, LoadProjectThumbnailError,
 };

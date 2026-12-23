@@ -132,5 +132,6 @@ fn project_from_record(
             .as_ref()
             .and(record.last_edited_by_user_id),
         last_edited_by_name,
+        tag_ids: record.tag_ids,
     }
 }

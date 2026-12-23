@@ -150,7 +150,8 @@ export function ShareWorkspacePage({
               trashed: false,
               trashed_at: null,
               last_edited_by_user_id: null,
-              last_edited_by_name: null
+              last_edited_by_name: null,
+              tag_ids: []
             }
           ]
         : [],

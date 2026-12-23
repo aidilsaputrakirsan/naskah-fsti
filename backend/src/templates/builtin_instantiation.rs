@@ -219,6 +219,7 @@ pub(crate) async fn instantiate_builtin_template(
         trashed_at: None,
         last_edited_by_user_id: None,
         last_edited_by_name: None,
+        tag_ids: Vec::new(),
     })
 }
 

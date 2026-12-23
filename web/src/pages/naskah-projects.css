@@ -77,12 +77,15 @@
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-::view-transition-group(nf-filter-all),
-::view-transition-group(nf-filter-mine),
-::view-transition-group(nf-filter-shared),
-::view-transition-group(nf-filter-archived),
-::view-transition-group(nf-filter-trash) {
+::view-transition-group(*.nf-filter-label) {
   z-index: 2;
+}
+
+.naskah-filter-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .naskah-filter:hover {
@@ -113,6 +116,265 @@
 /* Empty filters step back so the eye lands on the ones with projects. */
 .naskah-filter-count.is-zero {
   opacity: 0.45;
+}
+
+/* Personal tags in the sidebar. */
+.naskah-dashboard-tags {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.naskah-dashboard-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.naskah-dashboard-tags-hint {
+  margin: 0;
+  padding: 0 10px;
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+  line-height: 1.45;
+}
+
+.naskah-tag-filter-row {
+  position: relative;
+}
+
+/* The edit button takes the count's place while the row is hovered. */
+.naskah-tag-edit {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--toss-radius-control);
+  background: transparent;
+  color: var(--toss-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 120ms ease;
+}
+
+.naskah-tag-filter-row:hover .naskah-tag-edit,
+.naskah-tag-edit:focus-visible {
+  opacity: 1;
+}
+
+.naskah-tag-filter-row:hover .naskah-filter-count {
+  visibility: hidden;
+}
+
+.naskah-tag-edit:hover {
+  background: var(--toss-surface);
+  color: var(--toss-text-emphasis);
+}
+
+.naskah-tag-edit:focus-visible {
+  outline: 2px solid var(--toss-focus-color);
+  outline-offset: 1px;
+}
+
+/* Tag palette: one hue per tag, readable on white in light theme. */
+.naskah-tag--green { --tag-color: #1f7a4d; --tag-bg: #e3f3ea; }
+.naskah-tag--blue { --tag-color: #2459a8; --tag-bg: #e4edfa; }
+.naskah-tag--teal { --tag-color: #0f766e; --tag-bg: #dff3f1; }
+.naskah-tag--purple { --tag-color: #6d3fb0; --tag-bg: #efe7fa; }
+.naskah-tag--amber { --tag-color: #92580b; --tag-bg: #fbf0dc; }
+.naskah-tag--red { --tag-color: #b42318; --tag-bg: #fbe7e5; }
+.naskah-tag--gray { --tag-color: #4b5563; --tag-bg: #eceef1; }
+
+.naskah-tag-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline: 4px;
+  border-radius: 50%;
+  background: var(--tag-color);
+}
+
+.naskah-tag-chip {
+  display: inline-block;
+  max-width: 14em;
+  margin-inline-start: 6px;
+  padding: 1px 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-color);
+  font-size: 11px;
+  font-weight: var(--toss-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.naskah-tag-form {
+  display: grid;
+  gap: 14px;
+}
+
+.naskah-tag-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.naskah-tag-colors legend {
+  margin-bottom: 6px;
+  color: var(--toss-text);
+  font-size: var(--toss-font-size-label);
+  font-weight: var(--toss-font-weight-medium);
+}
+
+.naskah-tag-swatch {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tag-color);
+  color: #fff;
+  cursor: pointer;
+}
+
+.naskah-tag-swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.naskah-tag-swatch:has(input:focus-visible) {
+  outline: 2px solid var(--toss-focus-color);
+  outline-offset: 2px;
+}
+
+.naskah-tag-swatch:has(input:checked) {
+  box-shadow: 0 0 0 2px var(--toss-surface), 0 0 0 4px var(--tag-color);
+}
+
+/* Delete sits apart from Cancel and Save. */
+.naskah-tag-delete {
+  margin-inline-end: auto;
+}
+
+.naskah-tag-menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.naskah-tag-menu-check {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  color: var(--toss-brand-strong);
+}
+
+/* Checkbox column and the bar for checked projects. */
+.naskah-projects-table .naskah-col-select {
+  width: 1%;
+  padding-inline: 14px 0;
+}
+
+.naskah-check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--toss-brand-strong);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.naskah-projects-table tbody tr.is-selected td {
+  background: color-mix(in srgb, var(--toss-brand-subtle) 55%, transparent);
+}
+
+.naskah-bulk-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 6px 6px 16px;
+  border: var(--toss-border-width) solid color-mix(in srgb, var(--toss-brand-strong) 30%, transparent);
+  border-radius: var(--toss-radius-card);
+  background: var(--toss-brand-subtle);
+  animation: nf-bulk-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes nf-bulk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.naskah-bulk-count {
+  color: var(--toss-brand-ink);
+  font-size: var(--toss-font-size-label);
+  font-weight: var(--toss-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.naskah-bulk-actions {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.naskah-bulk-button,
+.naskah-bulk-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--toss-radius-control);
+  background: transparent;
+  color: var(--toss-text-emphasis);
+  font: inherit;
+  font-size: var(--toss-font-size-label);
+  cursor: pointer;
+}
+
+.naskah-bulk-button:hover,
+.naskah-bulk-clear:hover {
+  background: color-mix(in srgb, var(--toss-surface) 70%, transparent);
+}
+
+.naskah-bulk-button:focus-visible,
+.naskah-bulk-clear:focus-visible {
+  outline: 2px solid var(--toss-focus-color);
+  outline-offset: 1px;
+}
+
+.naskah-bulk-button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.naskah-bulk-clear {
+  padding: 6px;
+  color: var(--toss-text-muted);
 }
 
 /* Storage at the foot of the sidebar; the whole block opens the profile. */
@@ -598,12 +860,14 @@
 @media (prefers-reduced-motion: reduce) {
   .naskah-skeleton::after,
   .naskah-toast,
+  .naskah-bulk-bar,
   .naskah-projects-table tbody tr.is-restored,
   .naskah-projects-table tbody tr.is-restored td {
     animation: none;
   }
 
-  .naskah-sort svg {
+  .naskah-sort svg,
+  .naskah-tag-edit {
     transition: none;
   }
 }
@@ -632,6 +896,35 @@
     border: var(--toss-border-width) solid var(--toss-border-subtle);
   }
 
+  /* Tag chips keep their full name in the scrolling row, and the edit button
+     sits visibly beside each one, since touch screens have no hover. */
+  .naskah-tag-filter-row {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .naskah-tag-edit {
+    position: static;
+    opacity: 1;
+    transform: none;
+  }
+
+  .naskah-tag-filter-row:hover .naskah-filter-count {
+    visibility: visible;
+  }
+
+  /* Count and clear share the top row; the actions get a row of their own. */
+  .naskah-bulk-count {
+    flex: 1;
+  }
+
+  .naskah-bulk-actions {
+    order: 3;
+    flex-basis: 100%;
+    margin-inline-start: -10px;
+  }
+
   .naskah-dashboard-orgs,
   .naskah-sidebar-storage {
     display: none;
@@ -653,7 +946,7 @@
      the four action buttons never cover a long title. */
   .naskah-projects-table tbody tr {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 26px auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 12px;
     padding: 12px 6px 4px 14px;
@@ -667,6 +960,7 @@
   }
 
   .naskah-projects-table tbody tr:hover td,
+  .naskah-projects-table tbody tr.is-selected td,
   .naskah-projects-table tbody tr.is-restored td {
     background: transparent;
     animation: none;
@@ -687,8 +981,18 @@
     border-radius: var(--toss-radius-card) var(--toss-radius-card) 0 0;
   }
 
+  .naskah-projects-table td.naskah-col-select {
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding: 2px 0 0;
+  }
+
+  .naskah-projects-table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--toss-brand-subtle) 55%, transparent);
+  }
+
   .naskah-projects-table td.naskah-col-title {
-    grid-column: 1 / -1;
+    grid-column: 2 / -1;
     padding-inline-end: 8px;
   }
 

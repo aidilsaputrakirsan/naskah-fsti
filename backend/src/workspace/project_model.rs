@@ -42,6 +42,8 @@ pub(crate) struct Project {
     pub last_edited_by_user_id: Option<Uuid>,
     #[schema(required)]
     pub last_edited_by_name: Option<String>,
+    /// Naskah FSTI: the caller's own tags on this project.
+    pub tag_ids: Vec<Uuid>,
 }
 
 impl ProjectType {

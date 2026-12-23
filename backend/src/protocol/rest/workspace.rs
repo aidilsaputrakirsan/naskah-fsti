@@ -5,11 +5,11 @@ use crate::workspace::{
     DeleteAccountInput, Document, DocumentsResponse, MoveProjectFileInput, PdfArtifact, Project,
     ProjectAsset, ProjectAssetContentResponse, ProjectAssetListResponse, ProjectComment,
     ProjectCommentListResponse, ProjectExportEventInput, ProjectListResponse, ProjectSettings,
-    ProjectTreeResponse, StorageQuotaSetting, StorageUsage, UpdateCommentResolutionInput,
-    UpdateDocumentInput, UpdateProjectArchivedInput, UpdateProjectEntryFileInput,
-    UpdateProjectLatexEngineInput, UpdateProjectNameInput, UpdateProjectTrashedInput,
-    UploadAssetInput, UploadPdfArtifactInput, UploadProjectThumbnailInput,
-    UpsertDocumentByPathInput,
+    ProjectTag, ProjectTagInput, ProjectTagListResponse, ProjectTreeResponse, StorageQuotaSetting,
+    StorageUsage, UpdateCommentResolutionInput, UpdateDocumentInput, UpdateProjectArchivedInput,
+    UpdateProjectEntryFileInput, UpdateProjectLatexEngineInput, UpdateProjectNameInput,
+    UpdateProjectTagAssignmentInput, UpdateProjectTrashedInput, UploadAssetInput,
+    UploadPdfArtifactInput, UploadProjectThumbnailInput, UpsertDocumentByPathInput,
 };
 
 json_operation!(
@@ -306,6 +306,49 @@ binary_operation!(
     "/v1/auth/me/export",
     "workspace",
     "application/zip"
+);
+
+// Naskah FSTI: personal project tags.
+json_operation!(
+    list_project_tags,
+    get,
+    "/v1/project-tags",
+    "workspace",
+    200,
+    ProjectTagListResponse
+);
+json_operation!(
+    create_project_tag,
+    post,
+    "/v1/project-tags",
+    "workspace",
+    ProjectTagInput,
+    200,
+    ProjectTag
+);
+json_operation!(
+    update_project_tag,
+    patch,
+    "/v1/project-tags/{tag_id}",
+    "workspace",
+    ProjectTagInput,
+    200,
+    ProjectTag
+);
+empty_operation!(
+    delete_project_tag,
+    delete,
+    "/v1/project-tags/{tag_id}",
+    "workspace",
+    204
+);
+empty_operation!(
+    update_project_tag_assignment,
+    put,
+    "/v1/project-tags/{tag_id}/projects",
+    "workspace",
+    UpdateProjectTagAssignmentInput,
+    204
 );
 
 // Naskah FSTI: line comment threads.

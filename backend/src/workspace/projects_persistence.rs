@@ -18,6 +18,7 @@ pub(crate) struct ProjectListRecord {
     pub archived_at: Option<DateTime<Utc>>,
     pub trashed_at: Option<DateTime<Utc>>,
     pub last_edited_by_user_id: Option<Uuid>,
+    pub tag_ids: Vec<Uuid>,
 }
 
 impl<'row> FromRow<'row, PgRow> for ProjectListRecord {
@@ -34,6 +35,7 @@ impl<'row> FromRow<'row, PgRow> for ProjectListRecord {
             archived_at: row.try_get("archived_at")?,
             trashed_at: row.try_get("trashed_at")?,
             last_edited_by_user_id: row.try_get("last_edited_by_user_id")?,
+            tag_ids: row.try_get("tag_ids")?,
         })
     }
 }
@@ -69,7 +71,15 @@ pub(crate) async fn list_for_user(
                   else attributed.user_id
                 end as last_edited_by_user_id,
                 archive.archived_at,
-                trash.trashed_at
+                trash.trashed_at,
+                -- Naskah FSTI: only the caller's own tags.
+                array(
+                  select assignment.tag_id
+                  from project_tag_assignments assignment
+                  join project_tags tag on tag.id = assignment.tag_id
+                  where assignment.project_id = p.id and tag.user_id = $1
+                  order by lower(tag.name)
+                ) as tag_ids
          from projects p
          left join project_settings settings on settings.project_id = p.id
          left join lateral (

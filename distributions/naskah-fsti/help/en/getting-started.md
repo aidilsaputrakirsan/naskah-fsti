@@ -16,6 +16,14 @@ The trash icon on a project row moves a project you own to the **Trash**, and th
 
 Your storage use is shown below the filters; click it for details in your profile.
 
+### Select several projects
+
+Check the box at the start of a project row to select it; hold Shift while clicking to select a range, or check the box in the table heading to select every project shown. A bar above the table then offers **Archive**, **Move to trash**, **Tag**, and **Download ZIP** (one ZIP file per project). In the Trash it offers **Restore**. Projects only their owner may change are skipped, and the notice says so.
+
+### Project tags
+
+Click **+** under **Tags** in the sidebar to create a tag such as "Research" or "Teaching" and pick its color. To tag projects, select them and click **Tag** in the bar above the table. Click a tag in the sidebar to show only its projects (archived ones included). Hover a tag to rename it, change its color, or delete it; deleting a tag never deletes projects. Tags are personal: collaborators do not see yours.
+
 ## Understand the workspace
 
 - **Files** contains Typst source, data, images, fonts, and other assets.

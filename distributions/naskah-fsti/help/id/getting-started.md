@@ -16,6 +16,14 @@ Ikon tempat sampah di baris proyek memindahkan proyek milik Anda ke **Tempat sam
 
 Pemakaian penyimpanan Anda tampil di bagian bawah daftar filter; klik untuk melihat detailnya di Profil.
 
+### Pilih banyak proyek sekaligus
+
+Centang kotak di kiri baris proyek untuk memilihnya; tahan Shift saat mengklik untuk memilih satu rentang, atau centang kotak di judul tabel untuk memilih semua proyek yang tampil. Bilah di atas tabel lalu menawarkan **Arsipkan**, **Pindahkan ke tempat sampah**, **Tag**, dan **Unduh ZIP** (satu berkas ZIP per proyek). Di Tempat sampah, bilah ini menawarkan **Pulihkan**. Proyek yang hanya boleh diubah pemiliknya dilewati dan disebutkan di notifikasi.
+
+### Tag proyek
+
+Klik **+** di bagian **Tag** pada sidebar untuk membuat tag, misalnya "Penelitian" atau "Mengajar", lalu pilih warnanya. Untuk memasang tag, pilih proyeknya lalu klik **Tag** di bilah atas tabel. Klik tag di sidebar untuk menampilkan proyek bertag itu saja (termasuk yang diarsipkan). Arahkan kursor ke tag untuk mengubah nama, warna, atau menghapusnya; menghapus tag tidak menghapus proyeknya. Tag bersifat pribadi: kolaborator tidak melihat tag Anda.
+
 ## Kenali ruang kerja
 
 - **Berkas** berisi sumber Typst, data, gambar, font, dan aset lainnya.

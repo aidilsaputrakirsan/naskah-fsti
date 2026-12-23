@@ -11,7 +11,16 @@ import type {
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createProject, deleteProjectPermanently, setProjectArchived, setProjectTrashed, type Project } from "@/lib/api";
+import {
+  createProject,
+  createProjectTag,
+  deleteProjectPermanently,
+  listProjectTags,
+  setProjectArchived,
+  setProjectTagAssignment,
+  setProjectTrashed,
+  type Project
+} from "@/lib/api";
 import type { Translator } from "@/lib/i18n";
 import { NaskahProjectsPage, filterProjects } from "@/pages/NaskahProjectsPage";
 import { ApplicationRuntimeProvider } from "@/composition/applicationRuntime";
@@ -22,6 +31,12 @@ vi.mock("@/lib/api", () => ({
   copyProject: vi.fn(),
   getProcessingCapabilities: vi.fn(),
   createProject: vi.fn(),
+  createProjectTag: vi.fn(),
+  deleteProjectTag: vi.fn(),
+  downloadProjectArchive: vi.fn(),
+  listProjectTags: vi.fn().mockResolvedValue({ tags: [] }),
+  setProjectTagAssignment: vi.fn(),
+  updateProjectTag: vi.fn(),
   deleteProjectPermanently: vi.fn(),
   getMyStorage: vi.fn().mockResolvedValue({ used_bytes: 1048576, quota_bytes: 1073741824, quota_source: "role" }),
   listProjects: vi.fn(),
@@ -87,6 +102,7 @@ function project(overrides: Partial<Project>): Project {
     trashed_at: null,
     last_edited_by_user_id: null,
     last_edited_by_name: null,
+    tag_ids: [],
     can_read: true,
     created_at: "2026-07-13T00:00:00Z",
     has_thumbnail: false,
@@ -271,5 +287,94 @@ describe("NaskahProjectsPage", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("checks a run of projects with shift-click and trashes them together", async () => {
+    vi.mocked(setProjectArchived).mockResolvedValue(undefined);
+    renderPage([
+      project({ id: "a", name: "Satu", last_edited_at: "2026-07-14T00:00:04Z" }),
+      project({ id: "b", name: "Dua", last_edited_at: "2026-07-14T00:00:03Z" }),
+      project({ id: "c", name: "Tiga", last_edited_at: "2026-07-14T00:00:02Z", my_role: "ReadWrite" }),
+      project({ id: "d", name: "Empat", last_edited_at: "2026-07-14T00:00:01Z" })
+    ]);
+    const boxes = screen.getAllByRole("checkbox", { name: "projects.selectProject" });
+    fireEvent.click(boxes[0]!);
+    expect(screen.getByRole("toolbar").textContent).toContain("projects.selectedCount");
+    fireEvent.click(boxes[2]!, { shiftKey: true });
+    expect(boxes.slice(0, 3).every((box) => (box as HTMLInputElement).checked)).toBe(true);
+    expect((boxes[3] as HTMLInputElement).checked).toBe(false);
+    const selectAll = screen.getByRole("checkbox", { name: "projects.selectAll" }) as HTMLInputElement;
+    expect(selectAll.indeterminate).toBe(true);
+
+    // Trash is owner-only: the shared project is skipped and the rest go.
+    vi.mocked(setProjectTrashed).mockResolvedValue(undefined);
+    fireEvent.click(within(screen.getByRole("toolbar")).getByRole("button", { name: /projects\.moveToTrash/ }));
+    await waitFor(() => expect(setProjectTrashed).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole("status").textContent).toContain("projects.bulkSkipped");
+    expect(screen.queryByRole("toolbar")).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "projects.undo" }));
+    });
+    expect(setProjectTrashed).toHaveBeenLastCalledWith("b", false);
+  });
+
+  it("filters by a tag and tags the checked projects from the bar", async () => {
+    vi.mocked(listProjectTags).mockResolvedValue({ tags: [{ id: "t1", name: "Penelitian", color: "green" }] });
+    vi.mocked(setProjectTagAssignment).mockResolvedValue(undefined);
+    renderPage([
+      project({ id: "a", name: "Hibah", tag_ids: ["t1"] }),
+      project({ id: "b", name: "Modul" }),
+      project({ id: "c", name: "Lama", archived: true, tag_ids: ["t1"] })
+    ]);
+    const tagFilter = await screen.findByRole("button", { name: /Penelitian/ });
+    expect(within(screen.getByRole("table")).getByText("Penelitian")).toBeTruthy();
+    fireEvent.click(tagFilter);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Penelitian");
+    // A tag also shows its archived projects.
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: /projects\.filterAll/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "projects.selectAll" }));
+    const item = document.querySelector('[data-tag-id="t1"]') as HTMLElement;
+    expect(item.getAttribute("aria-checked")).toBe("mixed");
+    fireEvent.click(item);
+    await waitFor(() => expect(setProjectTagAssignment).toHaveBeenCalledWith("t1", ["b"], true));
+  });
+
+  it("creates a tag for the checked projects", async () => {
+    vi.mocked(createProjectTag).mockResolvedValue({ id: "t9", name: "Mengajar", color: "blue" });
+    vi.mocked(setProjectTagAssignment).mockResolvedValue(undefined);
+    renderPage([project({ id: "a", name: "Modul" })]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "projects.selectAll" }));
+    fireEvent.click(document.querySelector('[data-action="bulk-new-tag"]') as HTMLElement);
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText(/projects\.tagName/), { target: { value: " Mengajar " } });
+    fireEvent.click(within(dialog).getByLabelText("projects.tagColor.blue"));
+    fireEvent.click(within(dialog).getByRole("button", { name: "projects.tagCreate" }));
+    await waitFor(() => expect(setProjectTagAssignment).toHaveBeenCalledWith("t9", ["a"], true));
+    expect(createProjectTag).toHaveBeenCalledWith({ name: "Mengajar", color: "blue" });
+  });
+
+  it("keeps archived projects in a tag view instead of hiding them", async () => {
+    vi.mocked(listProjectTags).mockResolvedValue({ tags: [{ id: "t1", name: "Penelitian", color: "green" }] });
+    vi.mocked(setProjectArchived).mockResolvedValue(undefined);
+    renderPage([project({ id: "a", name: "Hibah", tag_ids: ["t1"] })]);
+    fireEvent.click(await screen.findByRole("button", { name: /Penelitian/ }));
+    fireEvent.click(within(screen.getByRole("table")).getByRole("button", { name: "projects.archive" }));
+    await waitFor(() => expect(setProjectArchived).toHaveBeenCalledWith("a", true));
+    expect(within(screen.getByRole("table")).getByText("Hibah")).toBeTruthy();
+  });
+
+  it("refuses a second tag with the same name before asking the server", async () => {
+    vi.mocked(listProjectTags).mockResolvedValue({ tags: [{ id: "t1", name: "Penelitian", color: "green" }] });
+    renderPage();
+    await screen.findByRole("button", { name: /Penelitian/ });
+    fireEvent.click(document.querySelector('[data-action="new-tag"]') as HTMLElement);
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText(/projects\.tagName/), { target: { value: "PENELITIAN" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "projects.tagCreate" }));
+    expect(within(dialog).getByRole("alert").textContent).toBe("projects.tagDuplicate");
+    expect(createProjectTag).not.toHaveBeenCalled();
   });
 });

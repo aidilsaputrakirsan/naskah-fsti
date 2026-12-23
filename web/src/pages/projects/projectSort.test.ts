@@ -18,6 +18,7 @@ function project(overrides: Partial<Project>): Project {
     trashed_at: null,
     last_edited_by_user_id: null,
     last_edited_by_name: null,
+    tag_ids: [],
     can_read: true,
     created_at: "2026-07-13T00:00:00Z",
     has_thumbnail: false,

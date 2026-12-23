@@ -128,3 +128,10 @@ export {
   deleteProjectPermanently,
   downloadMyData
 } from "@/lib/api/accountData";
+export {
+  createProjectTag,
+  deleteProjectTag,
+  listProjectTags,
+  setProjectTagAssignment,
+  updateProjectTag
+} from "@/lib/api/projectTags";

@@ -147,13 +147,17 @@ Malformed or unknown events are ignored by the browser.
 - `POST /v1/projects/{project_id}/copy`
 - `GET|PATCH /v1/projects/{project_id}/archive`
 - `PATCH /v1/projects/{project_id}/trash`: `{ "trashed": bool }` moves an owned project into or out of the owner's trash (owner only, Naskah FSTI)
+- `GET|POST /v1/project-tags`: the caller's personal tags (`name` 1–40 characters, unique per account; `color` from a fixed palette; at most 50 tags, Naskah FSTI)
+- `PATCH|DELETE /v1/project-tags/{tag_id}`: rename or recolor, or delete a tag (its assignments go with it)
+- `PUT /v1/project-tags/{tag_id}/projects`: `{ "project_ids": [...], "assigned": bool }` adds or removes one tag on up to 500 projects the caller can read (Naskah FSTI)
 - `GET|PUT /v1/projects/{project_id}/thumbnail`
 
 Naskah FSTI: each listed project also carries `trashed`/`trashed_at` (the
 caller's trash; trashed projects are left out when `include_archived=false`)
 and `last_edited_by_user_id`/`last_edited_by_name`, the account behind the
 latest recorded edit (realtime typing, file and upload changes). Both are null
-when the editor is unknown or a later unrecorded change happened.
+when the editor is unknown or a later unrecorded change happened. `tag_ids`
+lists the caller's own tags on the project; nobody else sees them.
 
 `POST /v1/projects` and project copy enforce the active distribution's
 `enabled_project_types`. A Typst-only distribution accepts only Typst projects.

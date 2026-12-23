@@ -47,16 +47,18 @@ use crate::versioning::{
 };
 use crate::workspace::{
     copy_project, create_document, create_project, create_project_comment, create_project_file,
-    delete_document, delete_my_account, delete_project, delete_project_asset,
-    delete_project_comment, delete_project_file, download_latest_project_pdf_artifact,
-    download_project_archive, export_my_data, get_document, get_my_storage, get_project_asset,
-    get_project_asset_raw, get_project_settings, get_project_thumbnail, get_project_tree,
-    list_admin_storage_users, list_documents, list_project_assets, list_project_comments,
-    list_projects, move_project_file, record_project_export, reply_project_comment,
-    resolve_project_comment, update_admin_storage_quota, update_document, update_project_archived,
-    update_project_comment, update_project_entry_file, update_project_latex_engine,
-    update_project_name, update_project_trashed, upload_project_asset, upload_project_pdf_artifact,
-    upload_project_thumbnail, upsert_document_by_path,
+    create_project_tag, delete_document, delete_my_account, delete_project, delete_project_asset,
+    delete_project_comment, delete_project_file, delete_project_tag,
+    download_latest_project_pdf_artifact, download_project_archive, export_my_data, get_document,
+    get_my_storage, get_project_asset, get_project_asset_raw, get_project_settings,
+    get_project_thumbnail, get_project_tree, list_admin_storage_users, list_documents,
+    list_project_assets, list_project_comments, list_project_tags, list_projects,
+    move_project_file, record_project_export, reply_project_comment, resolve_project_comment,
+    update_admin_storage_quota, update_document, update_project_archived, update_project_comment,
+    update_project_entry_file, update_project_latex_engine, update_project_name,
+    update_project_tag, update_project_tag_assignment, update_project_trashed,
+    upload_project_asset, upload_project_pdf_artifact, upload_project_thumbnail,
+    upsert_document_by_path,
 };
 use axum::middleware;
 use axum::routing::{any, delete, get, patch, post, put};
@@ -191,6 +193,18 @@ pub(super) fn build_router() -> Router<AppState> {
             post(create_project_from_builtin_template),
         )
         .route("/v1/projects", get(list_projects).post(create_project))
+        .route(
+            "/v1/project-tags",
+            get(list_project_tags).post(create_project_tag),
+        )
+        .route(
+            "/v1/project-tags/{tag_id}",
+            patch(update_project_tag).delete(delete_project_tag),
+        )
+        .route(
+            "/v1/project-tags/{tag_id}/projects",
+            put(update_project_tag_assignment),
+        )
         .route(
             "/v1/projects/{project_id}",
             patch(update_project_name).delete(delete_project),

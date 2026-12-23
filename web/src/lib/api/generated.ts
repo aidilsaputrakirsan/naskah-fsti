@@ -816,6 +816,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/project-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_project_tags"];
+        put?: never;
+        post: operations["create_project_tag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/project-tags/{tag_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tag_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_project_tag"];
+        options?: never;
+        head?: never;
+        patch: operations["update_project_tag"];
+        trace?: never;
+    };
+    "/v1/project-tags/{tag_id}/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tag_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_project_tag_assignment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects": {
         parameters: {
             query?: never;
@@ -2708,6 +2760,8 @@ export interface components {
             /** Format: uuid */
             owner_user_id: string | null;
             project_type: components["schemas"]["ProjectType"];
+            /** @description Naskah FSTI: the caller's own tags on this project. */
+            tag_ids: string[];
             /** @description Naskah FSTI: in the caller's trash (only the owner can put it there). */
             trashed: boolean;
             /** Format: date-time */
@@ -2887,6 +2941,24 @@ export interface components {
             revoked_at: string | null;
             token_prefix: string;
             token_value: string;
+        };
+        ProjectTag: {
+            color: components["schemas"]["ProjectTagColor"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /**
+         * @description A fixed palette, so a tag color is always one the UI can render.
+         * @enum {string}
+         */
+        ProjectTagColor: "green" | "blue" | "teal" | "purple" | "amber" | "red" | "gray";
+        ProjectTagInput: {
+            color: components["schemas"]["ProjectTagColor"];
+            name: string;
+        };
+        ProjectTagListResponse: {
+            tags: components["schemas"]["ProjectTag"][];
         };
         ProjectTreeResponse: {
             /** Format: int64 */
@@ -3194,6 +3266,10 @@ export interface components {
         };
         UpdateProjectNameInput: {
             name: string;
+        };
+        UpdateProjectTagAssignmentInput: {
+            assigned: boolean;
+            project_ids: string[];
         };
         UpdateProjectTemplateInput: {
             is_template: boolean;
@@ -5031,6 +5107,165 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_project_tags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTagListResponse"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_project_tag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectTagInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTag"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_project_tag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tag_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_project_tag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tag_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectTagInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTag"];
+                };
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_project_tag_assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tag_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProjectTagAssignmentInput"];
+            };
+        };
         responses: {
             /** @description Successful response */
             204: {
