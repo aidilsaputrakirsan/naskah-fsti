@@ -61,6 +61,49 @@
   color: var(--toss-brand-primary);
 }
 
+/* ── Institution band (home) ───────────────────────────────────────────── */
+
+.nl-institution {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin-top: clamp(36px, 5vw, 56px);
+  padding: 18px clamp(18px, 3vw, 28px);
+  border-block: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.nl-institution-logos {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.nl-institution-logos img {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+
+.nl-institution-logos .nl-institution-fsti {
+  height: 46px;
+}
+
+.nl-institution-divider {
+  width: 1px;
+  height: 36px;
+  background: var(--toss-border);
+}
+
+.nl-institution p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--toss-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 /* ── Feature rows (home) ───────────────────────────────────────────────── */
 
 .nl-feature-rows {

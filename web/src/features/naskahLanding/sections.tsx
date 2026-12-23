@@ -7,6 +7,8 @@ import { ComparisonLegend, ComparisonTable } from "./ComparisonTable";
 import type { DemoHighlight } from "./DemoCarousel";
 import { DEMO_ORDER, OVERLEAF_CHECKED_ON, contentLocale, landingCopy, summaryRows } from "./content";
 import { ProductDemo } from "./demos";
+import lambangItk from "@/assets/naskah/lambang-itk.webp";
+import logoFstiPrestasi from "@/assets/naskah/logo-fsti-prestasi.png";
 import "./landing.css";
 
 export const COMPARE_PATH = "/compare";
@@ -72,6 +74,28 @@ export function ComparisonSummary({ locale }: { locale: UiLocale }) {
 }
 
 /** Home page: closing call to action. */
+/** The faculty behind the platform: ITK seal and the FSTI logo under the hero. */
+export function InstitutionBand({ locale }: { locale: UiLocale }) {
+  const copy = landingCopy[contentLocale(locale)];
+  return (
+    <section className="nl-institution" aria-label={copy.institutionBody}>
+      <div className="nl-institution-logos">
+        <img src={lambangItk} alt={copy.itkLogoAlt} width={60} height={60} loading="lazy" />
+        <span className="nl-institution-divider" aria-hidden />
+        <img
+          className="nl-institution-fsti"
+          src={logoFstiPrestasi}
+          alt={copy.fstiLogoAlt}
+          width={500}
+          height={149}
+          loading="lazy"
+        />
+      </div>
+      <p>{copy.institutionBody}</p>
+    </section>
+  );
+}
+
 export function ClosingCta({ locale, onSignIn }: { locale: UiLocale; onSignIn: () => void }) {
   const copy = landingCopy[contentLocale(locale)];
   return (

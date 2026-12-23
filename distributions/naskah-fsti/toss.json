@@ -49,6 +49,84 @@
   "template_gallery": {
     "builtins": [
       {
+        "id": "ta-skripsi",
+        "name": {
+          "en": "Final project: thesis (ITK)",
+          "zh-CN": "毕业设计：学位论文（ITK）",
+          "id": "Tugas Akhir Skripsi (ITK)"
+        },
+        "description": {
+          "en": "ITK 2025 final project format: official cover and spine, statement pages, approval or endorsement page that follows the proposal or report stage, research chapters, and Harvard references.",
+          "zh-CN": "ITK 2025 毕业设计格式：官方封面与书脊、声明页、随开题或终稿阶段切换的审批页、研究章节和 Harvard 参考文献。",
+          "id": "Format TA ITK 2025: sampul dan punggung buku resmi, halaman pernyataan, lembar persetujuan atau pengesahan yang menyesuaikan tahap proposal atau laporan, bab penelitian, dan pustaka Harvard."
+        },
+        "category": "thesis",
+        "tags": [
+          "tugas-akhir",
+          "skripsi",
+          "itk",
+          "thesis"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/ta-skripsi",
+        "thumbnail": "templates/gallery-thumbnails/ta-skripsi.png",
+        "featured": true,
+        "accent_color": "#0582e1"
+      },
+      {
+        "id": "ta-proyek",
+        "name": {
+          "en": "Final project: project (ITK)",
+          "zh-CN": "毕业设计：项目型（ITK）",
+          "id": "Tugas Akhir Proyek (ITK)"
+        },
+        "description": {
+          "en": "ITK 2025 project-based final project: official cover, methodology, project design with flowchart, resources and schedule, project results, and Harvard references.",
+          "zh-CN": "ITK 2025 项目型毕业设计：官方封面、方法论、含流程图的项目设计、资源与进度、项目成果和 Harvard 参考文献。",
+          "id": "TA berbentuk proyek format ITK 2025: sampul resmi, metodologi, rancangan proyek dengan diagram alir, sumber daya dan jadwal, hasil proyek, dan pustaka Harvard."
+        },
+        "category": "thesis",
+        "tags": [
+          "tugas-akhir",
+          "proyek",
+          "itk",
+          "thesis"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/ta-proyek",
+        "thumbnail": "templates/gallery-thumbnails/ta-proyek.png",
+        "featured": true,
+        "accent_color": "#0f766e"
+      },
+      {
+        "id": "ta-prototipe",
+        "name": {
+          "en": "Final project: prototype (ITK)",
+          "zh-CN": "毕业设计：原型型（ITK）",
+          "id": "Tugas Akhir Prototipe (ITK)"
+        },
+        "description": {
+          "en": "ITK 2025 prototype-based final project: official cover, design and implementation, technical specifications, testing and evaluation, and Harvard references.",
+          "zh-CN": "ITK 2025 原型型毕业设计：官方封面、设计与实现、技术规格、测试与评估和 Harvard 参考文献。",
+          "id": "TA berbentuk prototipe format ITK 2025: sampul resmi, desain dan implementasi, spesifikasi teknis, pengujian dan evaluasi, serta pustaka Harvard."
+        },
+        "category": "thesis",
+        "tags": [
+          "tugas-akhir",
+          "prototipe",
+          "itk",
+          "thesis"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/ta-prototipe",
+        "thumbnail": "templates/gallery-thumbnails/ta-prototipe.png",
+        "featured": true,
+        "accent_color": "#d97706"
+      },
+      {
         "id": "penelitian-proposal",
         "name": {
           "en": "Research proposal (LPPM ITK)",
@@ -380,6 +458,25 @@
             "en": "help/en/research-templates.md",
             "zh-CN": "help/zh-CN/research-templates.md",
             "id": "help/id/research-templates.md"
+          },
+          "visibility": "public"
+        },
+        {
+          "id": "thesis-templates",
+          "title": {
+            "en": "ITK final-project templates",
+            "zh-CN": "ITK 毕业设计模板",
+            "id": "Template Tugas Akhir ITK"
+          },
+          "summary": {
+            "en": "Write a thesis, project, or prototype final project in the ITK 2025 format, from proposal to printed report.",
+            "zh-CN": "按 ITK 2025 格式撰写学位论文、项目型或原型型毕业设计，从开题到印刷终稿。",
+            "id": "Tulis TA skripsi, proyek, atau prototipe format ITK 2025, dari proposal sampai laporan siap cetak."
+          },
+          "sources": {
+            "en": "help/en/thesis-templates.md",
+            "zh-CN": "help/zh-CN/thesis-templates.md",
+            "id": "help/id/thesis-templates.md"
           },
           "visibility": "public"
         },

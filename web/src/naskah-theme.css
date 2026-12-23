@@ -395,6 +395,12 @@ html .about-institution img {
   height: 36px;
 }
 
+/* The FSTI logo is a wide wordmark beside the square ITK seal. */
+html .about-institution img.about-fsti-logo {
+  width: auto;
+  height: 34px;
+}
+
 /* Profile: account summary card, then the token tools under "Advanced". */
 html .profile-account {
   display: flex;

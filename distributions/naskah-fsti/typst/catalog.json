@@ -32,6 +32,24 @@
           "size_bytes": 393576
         }
       ]
+    },
+    {
+      "name": "liberation-sans",
+      "version": "2.1.5",
+      "fonts": [
+        {
+          "file": "LiberationSans-Bold.ttf",
+          "artifact_path": "fonts/liberation-sans-2.1.5/LiberationSans-Bold.ttf",
+          "sha256": "788abee4c806d660e8aee46689dd8540cd4bb98da03dcc9d171ce3efd99a9173",
+          "size_bytes": 414456
+        },
+        {
+          "file": "LiberationSans-Regular.ttf",
+          "artifact_path": "fonts/liberation-sans-2.1.5/LiberationSans-Regular.ttf",
+          "sha256": "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8",
+          "size_bytes": 410712
+        }
+      ]
     }
   ]
 }

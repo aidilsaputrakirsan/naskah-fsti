@@ -4,7 +4,7 @@ import "@/pages/public-pages.css";
 import { ExperienceResourceLink } from "@/components/ExperienceResourceLink";
 import { UiButton } from "@/components/ui";
 import { contentLocale, landingCopy } from "@/features/naskahLanding/content";
-import { ClosingCta, ComparisonSummary, FeatureRows } from "@/features/naskahLanding/sections";
+import { ClosingCta, ComparisonSummary, FeatureRows, InstitutionBand } from "@/features/naskahLanding/sections";
 import type { Experience } from "@/lib/api";
 import { localizedText } from "@/lib/experience";
 import { NASKAH_LOGO_URL, NASKAH_PRODUCT_SHOT_URL } from "@/lib/naskah";
@@ -59,6 +59,8 @@ export function HomePage({
           />
         </figure>
       </div>
+
+      <InstitutionBand locale={locale} />
 
       <FeatureRows highlights={experience.landing.highlights} locale={locale} />
 

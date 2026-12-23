@@ -379,6 +379,9 @@ type Copy = {
   closingTitle: string;
   closingBody: string;
   closingAction: string;
+  institutionBody: string;
+  itkLogoAlt: string;
+  fstiLogoAlt: string;
   comparePageTitle: string;
   comparePageLead: string;
   pricesTitle: string;
@@ -420,6 +423,9 @@ export const landingCopy: Record<ContentLocale, Copy> = {
     closingTitle: "Siap menulis?",
     closingBody: "Masuk dengan akun Google ITK Anda. Tidak perlu mendaftar atau memasang apa pun.",
     closingAction: "Masuk dengan akun ITK",
+    institutionBody: "Dikembangkan dan dikelola oleh Fakultas Sains dan Teknologi Informasi (FSTI), Institut Teknologi Kalimantan.",
+    itkLogoAlt: "Lambang Institut Teknologi Kalimantan",
+    fstiLogoAlt: "#FSTIPrestasi, Fakultas Sains dan Teknologi Informasi ITK",
     comparePageTitle: "Naskah FSTI dan Overleaf",
     comparePageLead:
       "Perbandingan fitur Naskah FSTI dengan paket gratis dan premium Overleaf, termasuk hal yang belum dimiliki Naskah FSTI.",
@@ -461,6 +467,9 @@ export const landingCopy: Record<ContentLocale, Copy> = {
     closingTitle: "Ready to write?",
     closingBody: "Sign in with your ITK Google account. Nothing to register or install.",
     closingAction: "Sign in with your ITK account",
+    institutionBody: "Built and run by the Faculty of Science and Information Technology (FSTI), Institut Teknologi Kalimantan.",
+    itkLogoAlt: "Institut Teknologi Kalimantan seal",
+    fstiLogoAlt: "#FSTIPrestasi, Faculty of Science and Information Technology, ITK",
     comparePageTitle: "Naskah FSTI and Overleaf",
     comparePageLead:
       "How Naskah FSTI compares with Overleaf's free and premium plans, including what Naskah FSTI does not offer yet.",

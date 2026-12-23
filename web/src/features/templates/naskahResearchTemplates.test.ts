@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 
 // Naskah FSTI: the LPPM ITK research templates each ship a copy of the shared
 // style module (every template becomes an independent project), and the
-// distribution bundles Liberation Serif as the Times New Roman substitute.
+// distribution bundles Liberation Serif as the Times New Roman substitute
+// (and Liberation Sans, the Arial substitute used by the final-project covers).
 const distributionRoot = path.resolve(__dirname, "../../../../distributions/naskah-fsti");
 const researchTemplates = [
   "penelitian-proposal",
@@ -54,13 +55,15 @@ describe.skipIf(!distributionPresent)("Naskah FSTI research templates", () => {
     }
   });
 
-  it("bundle Liberation Serif with matching checksums", () => {
+  it("bundle Liberation Serif and Liberation Sans with matching checksums", () => {
     const catalog = JSON.parse(read("typst/catalog.json").toString("utf8"));
     const fonts = catalog.font_bundles.flatMap(
       (bundle: { fonts: Array<{ file: string; artifact_path: string; sha256: string; size_bytes: number }> }) =>
         bundle.fonts,
     );
     expect(fonts.map((font: { file: string }) => font.file).sort()).toEqual([
+      "LiberationSans-Bold.ttf",
+      "LiberationSans-Regular.ttf",
       "LiberationSerif-Bold.ttf",
       "LiberationSerif-BoldItalic.ttf",
       "LiberationSerif-Italic.ttf",

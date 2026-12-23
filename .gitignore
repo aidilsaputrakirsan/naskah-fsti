@@ -20,3 +20,6 @@ prebuilt/busytex/package
 
 # OAuth client secrets downloaded from Google Cloud Console (never commit)
 client_secret_*.json
+
+# Raw source drafts (Word/Docs) handed over to build templates (never commit)
+bahan-template/
