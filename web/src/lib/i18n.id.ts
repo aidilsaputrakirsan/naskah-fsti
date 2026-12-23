@@ -188,6 +188,7 @@ export const idMessages: Record<string, string> = {
   "gallery.category.custom": "Kustom",
   "gallery.category.research": "Penelitian",
   "gallery.category.thesis": "Tugas Akhir",
+  "gallery.category.teaching": "Pembelajaran",
   "gallery.loading": "Memuat template...",
   "gallery.loadFailed": "Tidak dapat memuat template",
   "gallery.emptyTitle": "Tidak ada template yang cocok",

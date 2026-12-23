@@ -30,9 +30,17 @@ Community distribution stays neutral.
   BY-SA 3.0) with documented changes: citations with three or more authors
   shorten to "dkk.", the reference list names every author, and "dkk." is
   upright.
-- The gallery thumbnails `ta-*.png` and `penelitian-*.png` are renders of each
+- The gallery thumbnails `ta-*.png`, `penelitian-*.png`, and `modul-praktikum.png` are renders of each
   template's real cover and second page; `presentasi-naskah.png` stacks its
   title, section, and chart slides. Regenerate them when those pages change.
+- `templates/gallery/modul-praktikum` follows the ITK Practicum Module
+  Template (Rev.1) in the `teaching` gallery category. The cover uses the
+  current ITK logo (`aset/logo-itk.png`, same file as the LPPM templates), not
+  the old logo in the source Word file. `aset/poster-k3-lab-terpadu.jpg` is the
+  UPA Laboratorium Terpadu safety poster taken unchanged from that source
+  (497×707 px); swap in a sharper official copy when one is available. The
+  yellow guidance boxes from the Word file are `#panduan[...]`, hidden at once
+  with `panduan: false`. Sample content stays dummy.
 - `templates/gallery/presentasi-naskah` is the signature Naskah FSTI deck:
   `naskah-slide.typ` (16:9, assertion-evidence layout, no packages, so it
   compiles offline) plus a sample seminar with dummy data. It uses only

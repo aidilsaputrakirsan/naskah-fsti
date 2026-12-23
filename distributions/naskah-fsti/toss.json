@@ -205,6 +205,32 @@
         "accent_color": "#26316f"
       },
       {
+        "id": "modul-praktikum",
+        "name": {
+          "en": "Practicum module (ITK)",
+          "zh-CN": "实验课讲义（ITK）",
+          "id": "Modul praktikum (ITK)"
+        },
+        "description": {
+          "en": "ITK practicum module (Rev.1): cover in the faculty colour with the new ITK logo, approval sheet, lab safety poster, introduction, lab rules, and numbered modules with equipment and material tables.",
+          "zh-CN": "ITK 实验课讲义（Rev.1）：学院色封面与新版 ITK 标志、审批页、实验室安全海报、导言、实验守则，以及含器材和材料表的编号模块。",
+          "id": "Modul praktikum format ITK (Rev.1): sampul warna fakultas dengan logo ITK baru, lembar pengesahan, poster K3 laboratorium, pendahuluan, tata tertib, dan modul bernomor dengan tabel alat dan bahan."
+        },
+        "category": "teaching",
+        "tags": [
+          "praktikum",
+          "modul",
+          "itk",
+          "teaching"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/modul-praktikum",
+        "thumbnail": "templates/gallery-thumbnails/modul-praktikum.png",
+        "featured": true,
+        "accent_color": "#0b2fc4"
+      },
+      {
         "id": "blank-document",
         "name": {
           "en": "Blank document",
@@ -503,6 +529,25 @@
             "en": "help/en/thesis-templates.md",
             "zh-CN": "help/zh-CN/thesis-templates.md",
             "id": "help/id/thesis-templates.md"
+          },
+          "visibility": "public"
+        },
+        {
+          "id": "practicum-template",
+          "title": {
+            "en": "ITK practicum module",
+            "zh-CN": "ITK 实验课讲义",
+            "id": "Modul praktikum ITK"
+          },
+          "summary": {
+            "en": "Write a practicum module in the ITK format, from cover and approval sheet to numbered modules.",
+            "zh-CN": "按 ITK 格式编写实验课讲义，从封面、审批页到编号模块。",
+            "id": "Tulis modul praktikum format ITK, dari sampul dan lembar pengesahan sampai modul bernomor."
+          },
+          "sources": {
+            "en": "help/en/practicum-template.md",
+            "zh-CN": "help/zh-CN/practicum-template.md",
+            "id": "help/id/practicum-template.md"
           },
           "visibility": "public"
         },
