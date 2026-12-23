@@ -1,20 +1,40 @@
-## LPPM ITK research templates
+## LPPM ITK research and community service templates
 
-The template gallery has three research documents in the LPPM ITK format: **Research proposal**, **Research progress report**, and **Final research report**. They use A4 paper, 2.54 cm margins, 12 pt type with 1.15 line spacing, and Vancouver citations.
+The template gallery has six documents in the LPPM ITK 2026 format:
 
-Open the **Template gallery**, choose the **Research** category, and create a project from the template you need. The new project stays private until you share it.
+- **Research** category: Research proposal, Research progress report, and Final research report.
+- **Community service** category: the proposal, progress report, and final report for community service (PkM).
+
+They use A4 paper, 2.54 cm margins, 12 pt type with 1.15 line spacing, and Vancouver citations. Research reports are bound with a blue cover and community service reports with a green one.
+
+Open the **Template gallery**, choose the category, and create a project from the template you need. The new project stays private until you share it.
 
 ## Filling in the details
 
-The cover and approval page data live at the top of `main.typ`: title, scheme, theme, topic, SDG numbers (at most three), research team, lead researcher details, funding, and signatories. The cover, the approval page, and the coloured SDG boxes are generated from that data.
+The cover and approval page data live at the top of `main.typ`: title, scheme, SDG numbers, team, lead details, partner, funding, and signatories. Research documents also take a research theme and topic. The cover, the approval page, and the coloured SDG boxes are generated from that data.
 
-Comments that start with `// Panduan` hold the LPPM guidance for each chapter. Comments are not printed, so you can leave them in place.
+The research proposal approval page has three variants: the four flagship research focuses (fill in `fokus-riset`; signed by the head of the research centre), supporting focuses and strategic policy research (signed by the dean), and research within a unit (signed by the head of the unit). The comments in `main.typ` explain each one.
 
-All bundled content is sample text. Replace the names, staff numbers, letter numbers, and chapter text with your own.
+Comments that start with `// Panduan` hold the LPPM guidance for each chapter, including word limits. Comments are not printed, so you can leave them in place.
+
+All bundled content is sample text. Replace the names, staff numbers, letter numbers, and chapter text with your own. The officials' names (head of LPPM, commitment officer, treasurer) are placeholders too; fill in the current office holders.
 
 ## Automatic budget totals
 
-In the budget justification, budget recap, expenditure statement (SPTB), and budget revision form you only enter the description, quantity, unit, and unit price. Amounts, subtotals, and totals are calculated for you. The proposal shows a red warning when output costs exceed 30% of the total budget.
+In the budget justification, budget summary, budget recap, expenditure statement (SPTB), and budget revision form you only enter the line items. Amounts, subtotals, percentages, and totals are calculated for you.
+
+- Ordinary rows: `("Description", quantity, "unit", unit price)`.
+- Team fees and wages: `("Team", people, weeks/month, working months, hours/week, rate/hour)`. The table switches to team columns automatically.
+- SPTB: `("Description", amount)` per component. A red warning appears when the total exceeds the contract value.
+
+The components and their limits follow the activity type, and a red warning appears when a component falls outside its limit.
+
+- Research: consumables, data collection, data analysis, equipment rental, output costs (at most 30%), and team fees (at most 25%).
+- Community service: wages and services (at most 10%), technology and innovation (50%–90%), training (at most 20%), travel (at most 15%), and outputs (at most 15%).
+
+## Ready-made appendices
+
+The templates include the team structure, CVs for the lead and members (tables A–J), the lead's statement letter, the partner's letter of willingness, the student list, logbook, SPTB, budget recap, and budget revision form. The final community service report also has a handover record, an appropriate-technology (TTG) form, and a partner questionnaire. Download the payment order and ITK receipt forms from s.itk.ac.id/spj2026 and insert the scans.
 
 ## References
 

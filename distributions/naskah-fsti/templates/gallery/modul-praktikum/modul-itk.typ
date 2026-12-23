@@ -9,7 +9,8 @@
 
 #let font-utama = "Liberation Serif"
 #let spasi-1-5 = 1.07em
-#let warna-fsti = rgb("#0b2fc4")
+// Warna resmi fakultas ITK: FSTI #364ccb, FPB #43972a, FRTI #c43227.
+#let warna-fsti = rgb("#364ccb")
 
 #let panduan-tampil = state("panduan-modul", true)
 

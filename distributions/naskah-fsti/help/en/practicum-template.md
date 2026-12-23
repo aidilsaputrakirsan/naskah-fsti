@@ -8,7 +8,7 @@ Open the **Template gallery**, choose the **Teaching** category, and create a pr
 
 The details live at the top of `main.typ`: course code and name, semester, academic year, authors, reviewer, study programme coordinator, study programme, department, faculty, and approval date. The cover and approval sheet are filled in from them. The cover uses the current ITK logo.
 
-`warna-fakultas` sets the bar on the left of the cover. Change it to your faculty's main colour, for example `warna-fakultas: rgb("#0b2fc4")`.
+`warna-fakultas` sets the bar on the left of the cover. It defaults to FSTI blue (`#364ccb`). Other faculties can use FPB green `rgb("#43972a")` or FRTI red `rgb("#c43227")`.
 
 ## Order of contents
 

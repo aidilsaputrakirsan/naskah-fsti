@@ -134,9 +134,9 @@
           "id": "Proposal penelitian (LPPM ITK)"
         },
         "description": {
-          "en": "LPPM ITK research proposal: cover with SDGs, approval page, chapters, schedule, Vancouver references, and an automatic budget justification.",
-          "zh-CN": "LPPM ITK 科研申请书：含 SDGs 封面、审批页、各章节、进度表、Vancouver 参考文献和自动计算的预算说明。",
-          "id": "Proposal penelitian format LPPM ITK: sampul dengan SDGs, halaman pengesahan, bab, jadwal, pustaka Vancouver, dan justifikasi anggaran yang dihitung otomatis."
+          "en": "LPPM ITK 2026 research proposal: SDG cover, approval page, chapters, schedule, Vancouver references, automatic budget justification (with honorarium), team, CVs, and statement letters.",
+          "zh-CN": "LPPM ITK 2026 科研申请书：SDGs 封面、审批页、各章节、进度表、Vancouver 参考文献、自动计算的预算说明（含劳务费）、团队、个人简历和声明书。",
+          "id": "Proposal penelitian format LPPM ITK 2026: sampul SDGs, pengesahan, bab, jadwal, pustaka Vancouver, justifikasi anggaran otomatis (termasuk honorarium), susunan tim, biodata, dan surat pernyataan."
         },
         "category": "research",
         "tags": [
@@ -160,9 +160,9 @@
           "id": "Laporan kemajuan penelitian (LPPM ITK)"
         },
         "description": {
-          "en": "LPPM ITK progress report with results, output status, logbook, 70% expenditure statement (SPTB), and student list.",
-          "zh-CN": "LPPM ITK 进展报告：含研究结果、成果状态、工作日志、70% 支出责任声明（SPTB）和学生名单。",
-          "id": "Laporan kemajuan format LPPM ITK: hasil, status luaran, log book, SPTB 70%, dan daftar mahasiswa."
+          "en": "LPPM ITK 2026 progress report with results, output status, logbook, itemised 70% expenditure statement (SPTB), student list, and output evidence.",
+          "zh-CN": "LPPM ITK 2026 进展报告：含研究结果、成果状态、工作日志、按项目列出的 70% 支出责任声明（SPTB）、学生名单和成果证明。",
+          "id": "Laporan kemajuan format LPPM ITK 2026: hasil, status luaran, log book, SPTB 70% per komponen, daftar mahasiswa, dan bukti luaran."
         },
         "category": "research",
         "tags": [
@@ -186,9 +186,9 @@
           "id": "Laporan akhir penelitian (LPPM ITK)"
         },
         "description": {
-          "en": "LPPM ITK final report with logbook, 100% expenditure statement (SPTB), budget recap, budget revision form, and output evidence.",
-          "zh-CN": "LPPM ITK 结题报告：含工作日志、100% 支出责任声明（SPTB）、预算汇总、预算调整表和成果证明。",
-          "id": "Laporan akhir format LPPM ITK: log book, SPTB 100%, rekap penggunaan anggaran, form revisi anggaran, dan bukti luaran."
+          "en": "LPPM ITK 2026 final report with logbook, itemised 100% SPTB, budget recap, budget revision form with honorarium, and output evidence.",
+          "zh-CN": "LPPM ITK 2026 结题报告：含工作日志、按项目列出的 100% SPTB、预算汇总、含劳务费的预算调整表和成果证明。",
+          "id": "Laporan akhir format LPPM ITK 2026: log book, SPTB 100% per komponen, rekap penggunaan anggaran, form revisi anggaran dengan honorarium, dan bukti luaran."
         },
         "category": "research",
         "tags": [
@@ -203,6 +203,87 @@
         "thumbnail": "templates/gallery-thumbnails/penelitian-laporan-akhir.png",
         "featured": true,
         "accent_color": "#26316f"
+      },
+      {
+        "id": "pengabdian-proposal",
+        "name": {
+          "en": "Community service proposal (LPPM ITK)",
+          "zh-CN": "社区服务项目申请书（LPPM ITK）",
+          "id": "Proposal pengabdian kepada masyarakat (LPPM ITK)"
+        },
+        "description": {
+          "en": "LPPM ITK 2026 community service proposal: SDG cover, approval page, partner analysis, solutions, methods, outputs, budget with percentage limits, schedule, and all appendices including the partner location map.",
+          "zh-CN": "LPPM ITK 2026 社区服务申请书：SDGs 封面、审批页、合作方分析、解决方案、方法、成果、带比例上限的预算、进度表及全部附件（含合作方位置图）。",
+          "id": "Proposal PkM format LPPM ITK 2026: sampul SDGs, pengesahan, analisis mitra, solusi, metode, luaran, anggaran dengan batas persentase, jadwal, dan semua lampiran termasuk peta lokasi mitra."
+        },
+        "category": "community-service",
+        "tags": [
+          "pengabdian",
+          "pkm",
+          "lppm",
+          "itk",
+          "community-service"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/pengabdian-proposal",
+        "thumbnail": "templates/gallery-thumbnails/pengabdian-proposal.png",
+        "featured": true,
+        "accent_color": "#2e7d32"
+      },
+      {
+        "id": "pengabdian-laporan-kemajuan",
+        "name": {
+          "en": "Community service progress report (LPPM ITK)",
+          "zh-CN": "社区服务进展报告（LPPM ITK）",
+          "id": "Laporan kemajuan pengabdian kepada masyarakat (LPPM ITK)"
+        },
+        "description": {
+          "en": "LPPM ITK 2026 community service progress report: results with before/after partner conditions, output status, logbook, itemised 70% SPTB, and student list.",
+          "zh-CN": "LPPM ITK 2026 社区服务进展报告：含合作方前后对比的成果、成果状态、工作日志、按项目列出的 70% SPTB 和学生名单。",
+          "id": "Laporan kemajuan PkM format LPPM ITK 2026: hasil dengan kondisi mitra sebelum dan sesudah, status luaran, log book, SPTB 70% per komponen, dan daftar mahasiswa."
+        },
+        "category": "community-service",
+        "tags": [
+          "pengabdian",
+          "pkm",
+          "lppm",
+          "itk",
+          "community-service"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/pengabdian-laporan-kemajuan",
+        "thumbnail": "templates/gallery-thumbnails/pengabdian-laporan-kemajuan.png",
+        "featured": true,
+        "accent_color": "#3f8f3a"
+      },
+      {
+        "id": "pengabdian-laporan-akhir",
+        "name": {
+          "en": "Final community service report (LPPM ITK)",
+          "zh-CN": "社区服务结题报告（LPPM ITK）",
+          "id": "Laporan akhir pengabdian kepada masyarakat (LPPM ITK)"
+        },
+        "description": {
+          "en": "LPPM ITK 2026 final community service report with 100% SPTB, budget recap, handover record, appropriate-technology form, partner questionnaire, and budget revision form.",
+          "zh-CN": "LPPM ITK 2026 社区服务结题报告：含 100% SPTB、预算汇总、移交记录、适用技术表、合作方问卷和预算调整表。",
+          "id": "Laporan akhir PkM format LPPM ITK 2026: SPTB 100%, rekap anggaran, berita acara serah terima, form identifikasi TTG, kuesioner mitra, dan form revisi anggaran."
+        },
+        "category": "community-service",
+        "tags": [
+          "pengabdian",
+          "pkm",
+          "lppm",
+          "itk",
+          "community-service"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/pengabdian-laporan-akhir",
+        "thumbnail": "templates/gallery-thumbnails/pengabdian-laporan-akhir.png",
+        "featured": true,
+        "accent_color": "#1b5e20"
       },
       {
         "id": "modul-praktikum",
@@ -228,7 +309,7 @@
         "source_dir": "templates/gallery/modul-praktikum",
         "thumbnail": "templates/gallery-thumbnails/modul-praktikum.png",
         "featured": true,
-        "accent_color": "#0b2fc4"
+        "accent_color": "#364ccb"
       },
       {
         "id": "blank-document",
@@ -497,14 +578,14 @@
         {
           "id": "research-templates",
           "title": {
-            "en": "LPPM ITK research templates",
-            "zh-CN": "LPPM ITK 科研模板",
-            "id": "Template penelitian LPPM ITK"
+            "en": "LPPM ITK research and community service templates",
+            "zh-CN": "LPPM ITK 科研与社区服务模板",
+            "id": "Template penelitian dan pengabdian LPPM ITK"
           },
           "summary": {
-            "en": "Write proposals and progress or final reports in the LPPM ITK format, with automatic budgets and Vancouver references.",
-            "zh-CN": "按 LPPM ITK 格式撰写申请书、进展报告和结题报告，预算自动计算，引用采用 Vancouver 格式。",
-            "id": "Tulis proposal, laporan kemajuan, dan laporan akhir format LPPM ITK dengan anggaran otomatis dan pustaka Vancouver."
+            "en": "Write research and community service proposals and progress or final reports in the LPPM ITK 2026 format, with automatic budgets and Vancouver references.",
+            "zh-CN": "按 LPPM ITK 2026 格式撰写科研与社区服务的申请书、进展报告和结题报告，预算自动计算，引用采用 Vancouver 格式。",
+            "id": "Tulis proposal, laporan kemajuan, dan laporan akhir penelitian maupun pengabdian format LPPM ITK 2026, dengan anggaran otomatis dan pustaka Vancouver."
           },
           "sources": {
             "en": "help/en/research-templates.md",

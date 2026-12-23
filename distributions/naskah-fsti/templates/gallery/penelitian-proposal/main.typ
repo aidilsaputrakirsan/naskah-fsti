@@ -1,6 +1,7 @@
 // =========================================================
-// PROPOSAL PENELITIAN: format LPPM Institut Teknologi Kalimantan
+// PROPOSAL PENELITIAN: format LPPM Institut Teknologi Kalimantan 2026
 // Times New Roman (Liberation Serif) 12 pt, spasi 1,15, sitasi Vancouver.
+// Cetak: dijilid langsung soft cover dengan sampul berwarna biru.
 //
 // Cara pakai:
 // 1. Isi data penelitian dan halaman pengesahan di bawah.
@@ -37,6 +38,16 @@
   jenis: "PROPOSAL PENELITIAN",
   data: data,
   pengesahan: (
+    // Halaman pengesahan ada tiga varian. Pilih satu:
+    // a. 4 Fokus Riset Unggulan: isi fokus-riset dan mengetahui Kepala Pusat Riset.
+    // b. Fokus Riset Pendukung dan Riset Kebijakan Strategis: fokus-riset: none,
+    //    mengetahui Dekan (seperti contoh ini).
+    // c. Penelitian dalam sebuah unit: fokus-riset: none, mengetahui Kepala Unit.
+    // Contoh varian a (pilih satu fokus: Energi, Smart City, Pangan Pertanian,
+    // Kemaritiman, atau Manufaktur):
+    //   fokus-riset: "Smart City",
+    //   mengetahui: (jabatan: [Kepala Pusat Riset ...], nama: "...", nip: "..."),
+    fokus-riset: none,
     ketua: (
       nama: "Nama Ketua, S.Kom., M.Kom.",
       nip: "000000000000000000",
@@ -49,9 +60,15 @@
     ),
     jumlah-mahasiswa: 2,
     // Isi bila ada mitra; jika tidak, tulis: mitra: none,
-    mitra: none,
+    mitra: (
+      nama: "Unit Pengelola Kampus Hijau (contoh)",
+      kontak: "0812-0000-0001 / mitra@example.org",
+      jabatan: "Kepala Unit",
+      alamat: "Jl. Soekarno Hatta Km 15, Balikpapan",
+    ),
+    // Label biaya mengikuti format LPPM 2026.
     biaya: (
-      ("Dana ITK", 15000000),
+      ("Dana pribadi", 15000000),
       ("Sumber lain (sebutkan jika ada)", 0),
     ),
     tempat-tanggal: [Balikpapan, ... 2026],
@@ -60,7 +77,7 @@
   ),
 )
 
-// Panduan: ringkasan tidak lebih dari 500 kata: latar belakang (isu dan
+// Panduan: ringkasan tidak lebih dari 500 kata, kata kunci maksimal 5 kata: latar belakang (isu dan
 // fenomena), rangkuman permasalahan, tujuan, metode dan teknik analisis, hasil
 // yang direncanakan, luaran yang ditargetkan, serta uraian TKT yang diusulkan.
 #bagian[Ringkasan]
@@ -69,7 +86,7 @@ Kualitas udara di lingkungan kampus memengaruhi kesehatan dan kenyamanan sivitas
 
 *Kata kunci:* Internet of Things; kualitas udara; pemantauan; kampus berkelanjutan; sensor
 
-// Panduan: tidak lebih dari 500 kata: (1) latar belakang isu dan fenomena,
+// Panduan: tidak lebih dari 1000 kata: (1) latar belakang isu dan fenomena,
 // (2) permasalahan utama, (3) tujuan khusus, (4) urgensi penelitian, serta
 // spesifikasi khusus terkait skema.
 = Pendahuluan
@@ -91,9 +108,9 @@ Menghasilkan prototipe sistem pemantauan kualitas udara beserta dasbor daring ya
 
 Data waktu nyata memungkinkan pengelola kampus menjadwalkan aktivitas luar ruang dan mengevaluasi kebijakan kampus hijau.
 
-// Panduan: tidak lebih dari 1000 kata: teori pendukung, state of the art, dan
-// peta jalan (road map) penelitian (gambar). Utamakan jurnal/paten 10 tahun
-// terakhir.
+// Panduan: tidak lebih dari 1500 kata: teori pendukung, state of the art, dan
+// peta jalan (road map) penelitian dalam bentuk gambar JPG/PNG. Utamakan
+// jurnal/paten 10 tahun terakhir.
 = Tinjauan Pustaka
 
 == State of the Art
@@ -159,7 +176,7 @@ Penelitian dilaksanakan dalam empat tahap seperti pada @alir.
 )
 
 // Panduan: capaian luaran wajib dan tambahan sesuai skema, lengkap dengan
-// target capaian dan tujuan publikasi.
+// target capaian (Accepted/Published) dan tujuan publikasi.
 = Luaran Penelitian
 
 #figure(
@@ -167,8 +184,8 @@ Penelitian dilaksanakan dalam empat tahap seperti pada @alir.
     kepala: ([Luaran], [Target Capaian], [Keterangan Luaran]),
     lebar: (1.6fr, 1fr, 1.4fr),
     ([Jurnal nasional terakreditasi], [Accepted], [Nama jurnal (terakreditasi SINTA 4)]),
-    ([Prosiding internasional terindeks], [Accepted], [Nama seminar internasional]),
-    ([Artikel laman LPPM], [Published], [Katalog Riset]),
+    ([Prosiding internasional], [Accepted], [Nama seminar internasional]),
+    ([Artikel laman LPPM], [Published], [Website LPPM ITK]),
   ),
   caption: [Rencana luaran penelitian],
 )
@@ -191,20 +208,22 @@ Penelitian dilaksanakan dalam empat tahap seperti pada @alir.
 
 // Panduan: (1) Justifikasi Anggaran; (2) Susunan Organisasi Tim Pengusul dan
 // Pembagian Tugas; (3) Biodata Ketua dan Anggota; (4) Surat Pernyataan Ketua
-// Tim Pengusul; (5) Surat Pernyataan Kesediaan Mitra (jika ada); (6) Daftar
-// Nama Mahasiswa Terlibat; (7) Surat Keterangan Dosen Pembimbing dan (8) Surat
-// Keterangan Aktif Mahasiswa (khusus riset Pascasarjana).
+// Tim Pengusul; (5) Surat Pernyataan Kesediaan Mitra Penelitian (jika ada);
+// (6) Daftar Nama Mahasiswa Terlibat; (7) Surat Pernyataan sebagai Dosen
+// Pembimbing dan (8) Surat Keterangan Aktif Mahasiswa (khusus riset
+// Pascasarjana). Hapus lampiran yang tidak diperlukan.
 #pagebreak()
 #bagian[Lampiran]
 
 #lampiran(halaman-baru: false)[(1) Lampiran Justifikasi Anggaran Penelitian]
 
 // Setiap baris: ("Uraian", banyak, "satuan", harga satuan). Jumlah, subtotal,
-// total, dan batas 30% biaya luaran dihitung otomatis.
-#justifikasi-anggaran((
+// total, batas biaya luaran 30%, dan batas honorarium 25% dihitung otomatis.
+#let rincian = (
   bahan: (
     ("Modul sensor PM2.5", 3, "unit", 450000),
     ("Mikrokontroler dan catu daya", 3, "paket", 350000),
+    ("Casing dan komponen pendukung", 3, "paket", 200000),
   ),
   pengumpulan-data: (
     ("Transportasi pengambilan data", 10, "kali", 100000),
@@ -213,37 +232,112 @@ Penelitian dilaksanakan dalam empat tahap seperti pada @alir.
     ("Langganan layanan cloud", 6, "bulan", 250000),
   ),
   sewa-peralatan: (
-    ("Sewa alat ukur kualitas udara acuan", 2, "hari", 1500000),
+    ("Sewa alat ukur kualitas udara acuan", 2, "hari", 1250000),
   ),
   luaran: (
     ("Biaya publikasi jurnal nasional", 1, "artikel", 2500000),
+    ("Penyuntingan bahasa artikel", 1, "artikel", 500000),
+    ("Pendaftaran prosiding", 1, "paket", 400000),
   ),
-))
+  honorarium: (
+    ("Honorarium ketua peneliti", 6, "OB", 300000),
+    ("Honorarium anggota peneliti", 12, "OB", 150000),
+  ),
+)
+#justifikasi-anggaran(rincian)
 
-#lampiran[(2) Susunan Organisasi Tim Pengusul dan Pembagian Tugas]
+#lampiran[(2) Lampiran Susunan Organisasi Tim Pengusul dan Pembagian Tugas]
 
-#tabel-bernomor(
-  kepala: ([Nama / NIP], [Prodi], [Bidang Ilmu], [Alokasi Waktu (jam/ minggu)], [Uraian Tugas]),
-  lebar: (4.3cm, 1fr, 1fr, 2cm, 1.4fr),
-  ([Nama Ketua \ 000000000000000000], [Informatika], [Sistem Tertanam], [10], [Koordinasi dan perancangan sistem]),
-  ([Nama Anggota 1 \ 000000000000000000], [Sistem Informasi], [Rekayasa Perangkat Lunak], [8], [Pengembangan dasbor]),
+// Setiap baris: ([Nama], [Prodi/Jurusan], [Bidang keahlian dan tugas], jam per minggu)
+#susunan-tim(
+  ([Nama Ketua, S.Kom., M.Kom.], [Informatika / Matematika dan Teknologi Informasi], [Sistem tertanam; koordinasi dan perancangan perangkat], 10),
+  ([Nama Anggota 1, S.T., M.T.], [Sistem Informasi / Matematika dan Teknologi Informasi], [Rekayasa perangkat lunak; pengembangan dasbor], 8),
+  ([Nama Anggota 2, S.Si., M.Si.], [Matematika / Matematika dan Teknologi Informasi], [Statistika; analisis akurasi sensor], 6),
 )
 
-#lampiran[(3) Biodata Ketua dan Anggota]
+#lampiran[(3) Lampiran Biodata Ketua dan Anggota]
 
-Tuliskan biodata ketua dan setiap anggota (identitas diri, riwayat pendidikan, dan publikasi lima tahun terakhir).
+#align(center, strong[Biodata Ketua Peneliti dan Anggota])
+#v(0.5em)
 
-#lampiran[(4) Surat Pernyataan Ketua Tim Pengusul]
-
-Lampirkan surat pernyataan orisinalitas yang telah ditandatangani.
-
-#lampiran[(6) Daftar Nama Mahasiswa Terlibat]
-
-#tabel-bernomor(
-  kepala: ([Nama Mahasiswa], [NIM / Program Studi], [Judul Tugas Akhir (jika ada)]),
-  lebar: (1.3fr, 1.3fr, 2fr),
-  ([Nama Mahasiswa 1], [00000000 \ Informatika], [Judul tugas akhir]),
-  ([Nama Mahasiswa 2], [00000000 \ Sistem Informasi], [--]),
+// Isi satu biodata untuk ketua, lalu ulangi #biodata(...) untuk setiap anggota
+// dengan judul: [Identitas Diri Anggota] dan nomor: 2, 3, dst. Daftar yang
+// dikosongkan tetap tampil sebagai tabel kosong.
+#biodata(
+  (
+    nama: "Nama Ketua, S.Kom., M.Kom.",
+    jenis-kelamin: "Laki-laki",
+    jabatan: "Asisten Ahli",
+    nip: "000000000000000000",
+    nidn: "0000000000",
+    scholar: "https://scholar.google.com/citations?user=CONTOH",
+    sinta: true,
+    kedaireka: false,
+    ttl: "Balikpapan, 1 Januari 1990",
+    email: "nama.ketua@lecturer.itk.ac.id",
+    hp: "0812-0000-0000",
+    alamat-kantor: "Jl. Soekarno Hatta Km 15, Karang Joang, Balikpapan",
+    telp-kantor: "(0542) 0000000",
+    lulusan: (s1: 12, s2: 0, s3: 0),
+    matakuliah: ("Sistem Tertanam", "Jaringan Komputer"),
+    // (Perguruan tinggi, bidang ilmu, tahun masuk/lulus, judul TA, promotor)
+    pendidikan: (
+      s1: ("Universitas Contoh", "Teknik Informatika", "2008/2012", "Judul skripsi contoh", "Nama Pembimbing"),
+      s2: ("Institut Contoh", "Ilmu Komputer", "2013/2015", "Judul tesis contoh", "Nama Pembimbing"),
+    ),
+    // C dan D: (tahun, judul, sumber dana, jumlah dalam juta rupiah)
+    penelitian: (
+      ("2024", "Contoh judul penelitian sebelumnya", "ITK", "10"),
+    ),
+    pengabdian: (
+      ("2025", "Contoh judul pengabdian sebelumnya", "ITK", "15"),
+    ),
+    // E: (tahun, judul artikel, volume/nomor, nama jurnal)
+    artikel: (
+      ("2024", "Contoh judul artikel jurnal", "10/2", "Nama Jurnal Contoh"),
+    ),
+    // F: (judul, penyelenggara, tempat dan tanggal); G: (judul, tahun, halaman,
+    // penerbit); H: (judul, tahun, jenis, nomor); I: (judul, tahun, tempat,
+    // respons); J: (jenis, institusi pemberi, tahun)
+    makalah: (),
+    buku: (),
+    hki: (),
+    kebijakan: (),
+    penghargaan: (),
+  ),
+  tempat-tanggal: [Balikpapan, ... 2026],
 )
 
-_Keterangan: kegiatan penelitian melibatkan maksimal 5 mahasiswa._
+#lampiran[(4) Lampiran Surat Pernyataan Ketua Tim Pengusul]
+
+#surat-pernyataan-ketua(
+  data,
+  (nama: "Nama Ketua, S.Kom., M.Kom.", nip: "000000000000000000", prodi: "Informatika"),
+  tempat-tanggal: [Balikpapan, ... 2026],
+)
+
+#lampiran[(5) Lampiran Surat Pernyataan Kesediaan Mitra Penelitian]
+
+// Hapus lampiran ini bila tidak ada mitra.
+#surat-kesediaan-mitra(
+  data,
+  (
+    nama: "Nama Perwakilan Mitra",
+    jabatan: "Kepala Unit",
+    identitas: "NIP 000000000000000000",
+    instansi: "Unit Pengelola Kampus Hijau (contoh)",
+    alamat: "Jl. Soekarno Hatta Km 15, Balikpapan",
+  ),
+  ketua: "Nama Ketua, S.Kom., M.Kom.",
+  skema: "Riset Dosen Pemula / Dana ITK",
+  jangka-waktu: "Maret 2026 s.d. Desember 2026",
+  peran: [menyediakan akses lokasi pemasangan sensor, data aktivitas kampus, dan umpan balik terhadap dasbor pemantauan.],
+  tempat-tanggal: [Balikpapan, ... 2026],
+)
+
+#lampiran[(6) Lampiran Daftar Nama Mahasiswa Terlibat]
+
+#daftar-mahasiswa(
+  ([Nama Mahasiswa 1], [00000000 / Informatika], [Judul tugas akhir]),
+  ([Nama Mahasiswa 2], [00000000 / Sistem Informasi], [--]),
+)

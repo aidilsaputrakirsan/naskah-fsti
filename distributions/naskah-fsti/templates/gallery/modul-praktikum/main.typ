@@ -34,8 +34,9 @@
   jurusan: "Matematika dan Teknologi Informasi",
   fakultas: "Sains dan Teknologi Informasi",
   tanggal-sah: "1 Agustus 2025",
-  // Warna dominan fakultas untuk batang di sisi kiri sampul.
-  warna-fakultas: rgb("#0b2fc4"),
+  // Warna fakultas untuk batang di sisi kiri sampul:
+  // FSTI #364ccb, FPB #43972a, FRTI #c43227.
+  warna-fakultas: rgb("#364ccb"),
   // Poster K3 dari UPA Laboratorium Terpadu (wajib, satu halaman penuh).
   // Ganti berkasnya bila UPA menerbitkan versi terbaru.
   poster-k3: image("aset/poster-k3-lab-terpadu.jpg"),

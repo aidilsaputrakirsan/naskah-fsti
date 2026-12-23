@@ -1,20 +1,40 @@
-## Template penelitian LPPM ITK
+## Template penelitian dan pengabdian LPPM ITK
 
-Galeri template berisi tiga dokumen penelitian sesuai format LPPM ITK: **Proposal penelitian**, **Laporan kemajuan penelitian**, dan **Laporan akhir penelitian**. Format yang dipakai: A4, margin 2,54 cm, huruf 12 pt dengan spasi 1,15, dan sitasi gaya Vancouver.
+Galeri template berisi enam dokumen sesuai format LPPM ITK 2026:
 
-Buka **Galeri template**, pilih kategori **Penelitian**, lalu buat proyek dari template yang sesuai. Proyek baru tetap privat sampai Anda membagikannya.
+- Kategori **Penelitian**: Proposal penelitian, Laporan kemajuan penelitian, dan Laporan akhir penelitian.
+- Kategori **Pengabdian Masyarakat**: Proposal, Laporan kemajuan, dan Laporan akhir pengabdian kepada masyarakat (PkM).
+
+Format yang dipakai: A4, margin 2,54 cm, huruf 12 pt dengan spasi 1,15, dan sitasi gaya Vancouver. Laporan penelitian dijilid dengan sampul biru, laporan PkM dengan sampul hijau.
+
+Buka **Galeri template**, pilih kategorinya, lalu buat proyek dari template yang sesuai. Proyek baru tetap privat sampai Anda membagikannya.
 
 ## Mengisi data
 
-Semua data sampul dan halaman pengesahan ada di bagian atas `main.typ`: judul, skema, tema, topik, nomor SDGs (maksimal tiga), tim peneliti, identitas ketua, biaya, dan penanda tangan. Sampul, halaman pengesahan, dan kotak SDGs berwarna dibuat otomatis dari data itu.
+Semua data sampul dan halaman pengesahan ada di bagian atas `main.typ`: judul, skema, nomor SDGs, tim, identitas ketua, mitra, biaya, dan penanda tangan. Penelitian juga mengisi tema dan topik riset. Sampul, halaman pengesahan, dan kotak SDGs berwarna dibuat otomatis dari data itu.
 
-Komentar yang diawali `// Panduan` memuat ketentuan LPPM untuk setiap bab. Komentar tidak ikut tercetak, jadi Anda tidak perlu menghapusnya.
+Halaman pengesahan proposal penelitian punya tiga varian: 4 Fokus Riset Unggulan (isi `fokus-riset`, penanda tangan Kepala Pusat Riset), Fokus Riset Pendukung dan Riset Kebijakan Strategis (penanda tangan Dekan), serta penelitian dalam sebuah unit (penanda tangan Kepala Unit). Petunjuknya ada di komentar `main.typ`.
 
-Seluruh isi bawaan adalah contoh. Ganti nama, NIP, nomor surat, dan isi bab dengan data Anda.
+Komentar yang diawali `// Panduan` memuat ketentuan LPPM untuk setiap bab, termasuk batas jumlah kata. Komentar tidak ikut tercetak, jadi Anda tidak perlu menghapusnya.
+
+Seluruh isi bawaan adalah contoh. Ganti nama, NIP, nomor surat, dan isi bab dengan data Anda. Nama pejabat (Kepala LPPM, PPK, Bendahara) juga sengaja dikosongkan; isi sesuai pejabat yang menjabat.
 
 ## Anggaran dihitung otomatis
 
-Pada justifikasi anggaran, rekap penggunaan anggaran, SPTB, dan form revisi anggaran, Anda cukup menulis uraian, banyak, satuan, dan harga satuan. Jumlah, subtotal, dan total dihitung sendiri. Proposal menampilkan peringatan merah bila biaya luaran melebihi 30% dari total anggaran.
+Pada justifikasi anggaran, ringkasan anggaran, rekap penggunaan anggaran, SPTB, dan form revisi anggaran, Anda cukup menulis rinciannya. Jumlah, subtotal, persentase, dan total dihitung sendiri.
+
+- Baris biasa: `("Uraian", banyak, "satuan", harga satuan)`.
+- Honorarium dan upah tim: `("Tim", orang, minggu/bulan, bulan kerja, jam/minggu, tarif/jam)`. Tabelnya otomatis berganti ke kolom tim.
+- SPTB: `("Uraian", jumlah)` per komponen. Muncul peringatan merah bila jumlahnya melebihi nilai kontrak.
+
+Komponen dan batasnya mengikuti jenis kegiatan. Peringatan merah muncul bila suatu komponen keluar dari batasnya.
+
+- Penelitian: bahan habis pakai, pengumpulan data, analisis data, sewa peralatan, biaya luaran (maksimal 30%), dan honorarium tim peneliti (maksimal 25%).
+- Pengabdian: upah dan jasa (maksimal 10%), teknologi dan inovasi (50%–90%), pelatihan (maksimal 20%), perjalanan (maksimal 15%), dan luaran (maksimal 15%).
+
+## Lampiran siap pakai
+
+Template sudah menyertakan susunan tim, biodata ketua dan anggota (tabel A–J), surat pernyataan ketua, surat kesediaan mitra, daftar mahasiswa, log book, SPTB, rekap anggaran, dan form revisi anggaran. Laporan akhir PkM juga berisi berita acara serah terima, form identifikasi TTG, dan kuesioner mitra. Surat perintah bayar dan kuitansi ITK diunduh dari s.itk.ac.id/spj2026, lalu tempel hasil pindaiannya.
 
 ## Daftar pustaka
 

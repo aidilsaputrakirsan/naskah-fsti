@@ -187,6 +187,7 @@ export const idMessages: Record<string, string> = {
   "gallery.category.article": "Artikel",
   "gallery.category.custom": "Kustom",
   "gallery.category.research": "Penelitian",
+  "gallery.category.community-service": "Pengabdian Masyarakat",
   "gallery.category.thesis": "Tugas Akhir",
   "gallery.category.teaching": "Pembelajaran",
   "gallery.loading": "Memuat template...",

@@ -3,8 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Naskah FSTI: the LPPM ITK research templates each ship a copy of the shared
-// style module (every template becomes an independent project), and the
+// Naskah FSTI: the LPPM ITK research and community service (pengabdian)
+// templates each ship a copy of the shared style module (every template
+// becomes an independent project), and the
 // distribution bundles Liberation Serif as the Times New Roman substitute
 // (and Liberation Sans, the Arial substitute used by the final-project covers).
 const distributionRoot = path.resolve(__dirname, "../../../../distributions/naskah-fsti");
@@ -13,6 +14,12 @@ const researchTemplates = [
   "penelitian-laporan-kemajuan",
   "penelitian-laporan-akhir",
 ];
+const communityServiceTemplates = [
+  "pengabdian-proposal",
+  "pengabdian-laporan-kemajuan",
+  "pengabdian-laporan-akhir",
+];
+const lppmTemplates = [...researchTemplates, ...communityServiceTemplates];
 
 function read(relative: string) {
   return readFileSync(path.join(distributionRoot, relative));
@@ -22,16 +29,16 @@ function read(relative: string) {
 // build context, so these checks run only where the Naskah FSTI files exist.
 const distributionPresent = existsSync(path.join(distributionRoot, "toss.json"));
 
-describe.skipIf(!distributionPresent)("Naskah FSTI research templates", () => {
+describe.skipIf(!distributionPresent)("Naskah FSTI LPPM templates", () => {
   it("keep identical copies of the shared LPPM ITK style module", () => {
-    const [first, ...rest] = researchTemplates.map((id) =>
+    const [first, ...rest] = lppmTemplates.map((id) =>
       read(`templates/gallery/${id}/lppm-itk.typ`).toString("utf8"),
     );
     for (const copy of rest) expect(copy).toBe(first);
   });
 
   it("ship every file the style and the bibliography need", () => {
-    for (const id of researchTemplates) {
+    for (const id of lppmTemplates) {
       for (const file of ["main.typ", "logo-itk.png", "pustaka.bib", "vancouver.csl"]) {
         expect(read(`templates/gallery/${id}/${file}`).byteLength).toBeGreaterThan(0);
       }
@@ -41,7 +48,7 @@ describe.skipIf(!distributionPresent)("Naskah FSTI research templates", () => {
     }
   });
 
-  it("are registered in the gallery under the research category", () => {
+  it("are registered in the gallery under the research and community service categories", () => {
     const config = JSON.parse(read("toss.json").toString("utf8"));
     const builtins = config.template_gallery.builtins as Array<{
       id: string;
@@ -49,14 +56,26 @@ describe.skipIf(!distributionPresent)("Naskah FSTI research templates", () => {
       source_dir: string;
       thumbnail?: string;
     }>;
-    for (const id of researchTemplates) {
+    for (const id of lppmTemplates) {
       const entry = builtins.find((template) => template.id === id);
-      expect(entry?.category).toBe("research");
+      expect(entry?.category).toBe(id.startsWith("pengabdian-") ? "community-service" : "research");
       expect(entry?.source_dir).toBe(`templates/gallery/${id}`);
       // The thumbnail is a render of the real LPPM cover, not an illustration.
       expect(entry?.thumbnail).toBe(`templates/gallery-thumbnails/${id}.png`);
       expect(read(entry!.thumbnail!).subarray(1, 4).toString("latin1")).toBe("PNG");
     }
+  });
+
+  it("declare the activity type that picks the budget components", () => {
+    for (const id of lppmTemplates) {
+      const main = read(`templates/gallery/${id}/main.typ`).toString("utf8");
+      // dokumen-lppm derives the activity from the document type, which picks the
+      // LPPM 2026 budget components and their percentage limits.
+      expect(main).toContain(id.startsWith("pengabdian-") ? "PENGABDIAN KEPADA MASYARAKAT" : "PENELITIAN");
+    }
+    const style = read("templates/gallery/penelitian-proposal/lppm-itk.typ").toString("utf8");
+    expect(style).toContain('(kunci: "honorarium"');
+    expect(style).toContain('(kunci: "teknologi-inovasi"');
   });
 
   it("bundle Liberation Serif and Liberation Sans with matching checksums", () => {

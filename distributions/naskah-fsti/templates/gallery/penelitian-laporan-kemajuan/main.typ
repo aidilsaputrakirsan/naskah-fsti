@@ -1,5 +1,5 @@
 // =========================================================
-// LAPORAN KEMAJUAN PENELITIAN: format LPPM Institut Teknologi Kalimantan
+// LAPORAN KEMAJUAN PENELITIAN: format LPPM Institut Teknologi Kalimantan 2026
 // Times New Roman (Liberation Serif) 12 pt, spasi 1,15, sitasi Vancouver.
 //
 // Cara pakai:
@@ -66,10 +66,12 @@
     // Isi bila ada mitra; jika tidak, tulis: mitra: none,
     mitra: none,
     biaya: (
-      ("Dana ITK", 15000000),
+      ("Dana pribadi", 15000000),
       ("Sumber lain (sebutkan jika ada)", 0),
     ),
     tempat-tanggal: [Balikpapan, ... 2026],
+    // Mengetahui: Kepala Pusat Riset ... atau Dekan; pilih salah satu sesuai
+    // fokus riset penelitian (lihat panduan halaman pengesahan proposal).
     mengetahui: (jabatan: [Dekan Fakultas Sains dan Teknologi Informasi], nama: "Nama Dekan", nip: "000000000000000000"),
     kepala-lppm: (nama: "Nama Kepala LPPM ITK", nip: "000000000000000000"),
   ),
@@ -147,7 +149,8 @@ Penelitian ini tidak melibatkan mitra.
 #bibliography("pustaka.bib", style: "vancouver.csl", title: none)
 
 // Panduan: lampiran berisi (1) Catatan harian (log book); (2) SPTB 70%;
-// (3) Daftar nama mahasiswa terlibat.
+// (3) Daftar nama mahasiswa terlibat; (4) Bukti luaran wajib; (5) Bukti
+// luaran tambahan (jika ada).
 #pagebreak()
 #bagian[Lampiran]
 
@@ -162,23 +165,36 @@ Penelitian ini tidak melibatkan mitra.
 
 #lampiran[(2) Lampiran Surat Pernyataan Tanggung Jawab Belanja (SPTB) 70%]
 
+// Rincian per komponen: ("Uraian", jumlah). Total komponen dan jumlah
+// keseluruhan dihitung otomatis; jumlah tidak boleh melebihi nilai kontrak.
 #sptb(
   data,
   kontrak,
   persen: 70,
-  tahap: (
-    ([Pembayaran tahap 1: persiapan dan pelaksanaan penelitian], 10500000),
+  rincian: (
+    bahan: (("Modul sensor PM2.5 dan mikrokontroler", 2400000), ("Casing dan komponen pendukung", 600000)),
+    pengumpulan-data: (("Transportasi pengambilan data", 700000),),
+    analisis-data: (("Langganan layanan cloud", 1000000),),
+    sewa-peralatan: (("Sewa alat ukur kualitas udara acuan", 2500000),),
+    luaran: (("Penyuntingan bahasa artikel", 500000),),
+    honorarium: (("Honorarium ketua dan anggota peneliti", 2800000),),
   ),
   tempat-tanggal: [Balikpapan, ... 2026],
 )
 
 #lampiran[(3) Lampiran Daftar Nama Mahasiswa Terlibat]
 
-#tabel-bernomor(
-  kepala: ([Nama Mahasiswa], [NIM / Program Studi], [Judul Tugas Akhir (jika ada)]),
-  lebar: (1.3fr, 1.3fr, 2fr),
-  ([Nama Mahasiswa 1], [00000000 \ Informatika], [Judul tugas akhir]),
-  ([Nama Mahasiswa 2], [00000000 \ Sistem Informasi], [--]),
+#daftar-mahasiswa(
+  ([Nama Mahasiswa 1], [00000000 / Informatika], [Judul tugas akhir]),
+  ([Nama Mahasiswa 2], [00000000 / Sistem Informasi], [--]),
 )
 
-_Keterangan: kegiatan penelitian melibatkan maksimal 5 mahasiswa._
+#lampiran[(4) Lampiran Bukti Luaran Wajib]
+
+// Tempel tangkapan layar bukti luaran (status submit/accepted, nama jurnal,
+// DOI), misalnya #image("bukti-jurnal.png", width: 80%).
+#kotak-gambar[Tangkapan layar bukti submit artikel ke jurnal nasional terakreditasi]
+
+#lampiran[(5) Lampiran Bukti Luaran Tambahan (Jika Ada)]
+
+#kotak-gambar[Bukti luaran tambahan (hapus lampiran ini bila tidak ada)]

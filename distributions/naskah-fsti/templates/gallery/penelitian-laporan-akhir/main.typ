@@ -1,5 +1,5 @@
 // =========================================================
-// LAPORAN AKHIR PENELITIAN: format LPPM Institut Teknologi Kalimantan
+// LAPORAN AKHIR PENELITIAN: format LPPM Institut Teknologi Kalimantan 2026
 // Times New Roman (Liberation Serif) 12 pt, spasi 1,15, sitasi Vancouver.
 //
 // Cara pakai:
@@ -67,10 +67,12 @@
     // Isi bila ada mitra; jika tidak, tulis: mitra: none,
     mitra: none,
     biaya: (
-      ("Dana ITK", 15000000),
+      ("Dana pribadi", 15000000),
       ("Sumber lain (sebutkan jika ada)", 0),
     ),
     tempat-tanggal: [Balikpapan, ... 2026],
+    // Mengetahui: Kepala Pusat Riset ... atau Dekan; pilih salah satu sesuai
+    // fokus riset penelitian (lihat panduan halaman pengesahan proposal).
     mengetahui: (jabatan: [Dekan Fakultas Sains dan Teknologi Informasi], nama: "Nama Dekan", nip: "000000000000000000"),
     kepala-lppm: (nama: "Nama Kepala LPPM ITK", nip: "000000000000000000"),
   ),
@@ -175,27 +177,29 @@ Penelitian ini tidak melibatkan mitra.
 
 #lampiran[(2) Lampiran Surat Pernyataan Tanggung Jawab Belanja (SPTB) 100%]
 
+// Rincian per komponen: ("Uraian", jumlah). Total komponen dan jumlah
+// keseluruhan dihitung otomatis; jumlah tidak boleh melebihi nilai kontrak.
 #sptb(
   data,
   kontrak,
   persen: 100,
-  tahap: (
-    ([Pembayaran tahap 1: persiapan dan pelaksanaan penelitian], 10500000),
-    ([Pembayaran tahap 2: pengujian, analisis data, dan luaran], 4500000),
+  rincian: (
+    bahan: (("Modul sensor PM2.5 dan mikrokontroler", 2400000), ("Casing, komponen pendukung, dan sensor CO2", 1100000)),
+    pengumpulan-data: (("Transportasi pengambilan data", 1000000),),
+    analisis-data: (("Langganan layanan cloud", 1000000),),
+    sewa-peralatan: (("Sewa alat ukur kualitas udara acuan", 2500000),),
+    luaran: (("Biaya publikasi jurnal nasional", 2500000), ("Penyuntingan bahasa dan pendaftaran prosiding", 900000)),
+    honorarium: (("Honorarium ketua peneliti", 1800000), ("Honorarium anggota peneliti", 1800000)),
   ),
   tempat-tanggal: [Balikpapan, ... 2026],
 )
 
 #lampiran[(3) Lampiran Daftar Nama Mahasiswa Terlibat]
 
-#tabel-bernomor(
-  kepala: ([Nama Mahasiswa], [NIM / Program Studi], [Judul Tugas Akhir (jika ada)]),
-  lebar: (1.3fr, 1.3fr, 2fr),
-  ([Nama Mahasiswa 1], [00000000 \ Informatika], [Judul tugas akhir]),
-  ([Nama Mahasiswa 2], [00000000 \ Sistem Informasi], [--]),
+#daftar-mahasiswa(
+  ([Nama Mahasiswa 1], [00000000 / Informatika], [Judul tugas akhir]),
+  ([Nama Mahasiswa 2], [00000000 / Sistem Informasi], [--]),
 )
-
-_Keterangan: kegiatan penelitian melibatkan maksimal 5 mahasiswa._
 
 // Setiap transaksi: ("Uraian", "Penerima", "tanggal", jumlah,
 // (PPh 21, PPh 22, PPh 23, PPN)). Subtotal dan total dihitung otomatis.
@@ -205,18 +209,26 @@ _Keterangan: kegiatan penelitian melibatkan maksimal 5 mahasiswa._
     bahan: (
       ("Modul sensor PM2.5", "Toko Elektronik Contoh", "20/04/2026", 1350000, (0, 0, 0, 0)),
       ("Mikrokontroler dan catu daya", "Toko Elektronik Contoh", "20/04/2026", 1050000, (0, 0, 0, 0)),
+      ("Casing dan komponen pendukung", "Toko Elektronik Contoh", "27/04/2026", 600000, (0, 0, 0, 0)),
+      ("Sensor CO2 tambahan", "Toko Elektronik Contoh", "15/06/2026", 500000, (0, 0, 0, 0)),
     ),
     pengumpulan-data: (
       ("Transportasi pengambilan data", "Nama Ketua", "05/2026", 1000000, (0, 0, 0, 0)),
     ),
     analisis-data: (
-      ("Langganan layanan cloud", "Penyedia Layanan Contoh", "04-09/2026", 1500000, (0, 0, 0, 0)),
+      ("Langganan layanan cloud", "Penyedia Layanan Contoh", "04-07/2026", 1000000, (0, 0, 0, 0)),
     ),
     sewa-peralatan: (
-      ("Sewa alat ukur acuan", "Laboratorium Contoh", "12/05/2026", 3000000, (0, 0, 0, 0)),
+      ("Sewa alat ukur acuan", "Laboratorium Contoh", "12/05/2026", 2500000, (0, 0, 0, 0)),
     ),
     luaran: (
       ("Biaya publikasi jurnal", "Pengelola Jurnal Contoh", "20/08/2026", 2500000, (0, 0, 0, 0)),
+      ("Penyuntingan bahasa artikel", "Penyedia Jasa Contoh", "01/08/2026", 500000, (0, 0, 0, 0)),
+      ("Pendaftaran prosiding", "Panitia Seminar Contoh", "10/09/2026", 400000, (0, 0, 0, 0)),
+    ),
+    honorarium: (
+      ("Honorarium ketua peneliti", "Nama Ketua", "30/09/2026", 1800000, (90000, 0, 0, 0)),
+      ("Honorarium anggota peneliti", "Nama Anggota 1 dan 2", "30/09/2026", 1800000, (90000, 0, 0, 0)),
     ),
   ),
   tempat-tanggal: [Balikpapan, ... 2026],
@@ -230,22 +242,30 @@ _Keterangan: kegiatan penelitian melibatkan maksimal 5 mahasiswa._
 #lampiran(halaman-baru: false)[(5) Lampiran Form Usulan Revisi Perubahan Anggaran Penelitian]
 
 // Isi bila ada perubahan anggaran; hapus lampiran ini bila tidak ada.
+// Format baris sama dengan justifikasi anggaran. Honorarium memakai format
+// tim: ("Tim", orang, minggu/bulan, bulan kerja, jam/minggu, tarif/jam).
+#let honorarium = (
+  ("Ketua", 1, 4, 6, 3, 25000),
+  ("Anggota", 2, 4, 6, 3, 12500),
+)
 #form-revisi-anggaran(
   data,
   kontrak,
   semula: (
-    bahan: (("Bahan habis pakai", 1, "paket", 2400000),),
-    pengumpulan-data: (("Pengumpulan data", 1, "paket", 1000000),),
-    analisis-data: (("Analisis data", 1, "paket", 1500000),),
-    sewa-peralatan: (("Sewa peralatan", 1, "paket", 3000000),),
-    luaran: (("Biaya luaran", 1, "paket", 2500000),),
+    bahan: (("Modul sensor dan mikrokontroler", 3, "paket", 800000), ("Casing dan komponen pendukung", 3, "paket", 200000)),
+    pengumpulan-data: (("Transportasi pengambilan data", 10, "kali", 100000),),
+    analisis-data: (("Langganan layanan cloud", 6, "bulan", 250000),),
+    sewa-peralatan: (("Sewa alat ukur acuan", 2, "hari", 1250000),),
+    luaran: (("Publikasi jurnal nasional", 1, "artikel", 2500000), ("Penyuntingan dan prosiding", 1, "paket", 900000)),
+    honorarium: honorarium,
   ),
   menjadi: (
-    bahan: (("Bahan habis pakai", 1, "paket", 2900000),),
-    pengumpulan-data: (("Pengumpulan data", 1, "paket", 1000000),),
-    analisis-data: (("Analisis data", 1, "paket", 1000000),),
-    sewa-peralatan: (("Sewa peralatan", 1, "paket", 3000000),),
-    luaran: (("Biaya luaran", 1, "paket", 2500000),),
+    bahan: (("Modul sensor dan mikrokontroler", 3, "paket", 800000), ("Casing dan komponen pendukung", 3, "paket", 200000), ("Sensor CO2 tambahan", 1, "unit", 500000)),
+    pengumpulan-data: (("Transportasi pengambilan data", 10, "kali", 100000),),
+    analisis-data: (("Langganan layanan cloud", 4, "bulan", 250000),),
+    sewa-peralatan: (("Sewa alat ukur acuan", 2, "hari", 1250000),),
+    luaran: (("Publikasi jurnal nasional", 1, "artikel", 2500000), ("Penyuntingan dan prosiding", 1, "paket", 900000)),
+    honorarium: honorarium,
   ),
   tempat-tanggal: [Balikpapan, ... 2026],
   mengetahui: (
@@ -256,8 +276,10 @@ _Keterangan: kegiatan penelitian melibatkan maksimal 5 mahasiswa._
 
 #lampiran[(6) Lampiran Bukti Luaran Wajib]
 
-Lampirkan bukti luaran wajib, misalnya surat penerimaan (_letter of acceptance_), tangkapan layar artikel, atau DOI.
+// Tempel bukti luaran wajib, misalnya surat penerimaan (letter of acceptance),
+// tangkapan layar artikel, atau DOI: #image("bukti-jurnal.png", width: 80%).
+#kotak-gambar[Surat penerimaan (_letter of acceptance_) atau tangkapan layar artikel jurnal]
 
 #lampiran[(7) Lampiran Bukti Luaran Tambahan (Jika Ada)]
 
-Lampirkan bukti luaran tambahan bila ada.
+#kotak-gambar[Bukti luaran tambahan (hapus lampiran ini bila tidak ada)]

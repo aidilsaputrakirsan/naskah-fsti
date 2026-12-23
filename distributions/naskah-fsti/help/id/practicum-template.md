@@ -8,7 +8,7 @@ Buka **Galeri template**, pilih kategori **Pembelajaran**, lalu buat proyek dari
 
 Identitas ada di bagian atas `main.typ`: kode dan nama mata kuliah, semester, tahun ajar, dosen penyusun, dosen pereview, koordinator program studi, program studi, jurusan, fakultas, dan tanggal pengesahan. Sampul dan lembar pengesahan diisi otomatis dari data itu. Sampul memakai logo ITK terbaru.
 
-`warna-fakultas` mengisi batang di sisi kiri sampul. Ganti dengan warna dominan fakultas Anda, misalnya `warna-fakultas: rgb("#0b2fc4")`.
+`warna-fakultas` mengisi batang di sisi kiri sampul. Bawaannya biru FSTI (`#364ccb`). Untuk fakultas lain pakai hijau FPB `rgb("#43972a")` atau merah FRTI `rgb("#c43227")`.
 
 ## Urutan isi
 
