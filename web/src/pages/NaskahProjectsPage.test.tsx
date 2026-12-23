@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -11,7 +11,7 @@ import type {
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createProject, type Project } from "@/lib/api";
+import { createProject, setProjectArchived, type Project } from "@/lib/api";
 import type { Translator } from "@/lib/i18n";
 import { NaskahProjectsPage, filterProjects } from "@/pages/NaskahProjectsPage";
 import { ApplicationRuntimeProvider } from "@/composition/applicationRuntime";
@@ -125,7 +125,10 @@ function renderPage(list: Project[] = projects, canCreateProjects = true) {
   );
 }
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  window.localStorage.clear();
+});
 
 describe("filterProjects", () => {
   it("separates own, shared, and archived projects and hides templates", () => {
@@ -184,5 +187,44 @@ describe("NaskahProjectsPage", () => {
     renderPage();
     fireEvent.click(screen.getByText("projects.newLatex"));
     expect(within(screen.getByRole("dialog")).getByText("settings.latexEngine")).toBeTruthy();
+  });
+
+  it("sorts by a column header and remembers the choice", () => {
+    renderPage([
+      project({ id: "a", name: "Bab 2", last_edited_at: "2026-07-14T00:00:00Z" }),
+      project({ id: "b", name: "Abstrak", last_edited_at: "2026-07-12T00:00:00Z" })
+    ]);
+    const rowNames = () =>
+      within(screen.getByRole("table"))
+        .getAllByRole("button", { name: /Bab 2|Abstrak/ })
+        .map((button) => button.textContent);
+    expect(rowNames()).toEqual(["Bab 2", "Abstrak"]);
+    const header = screen.getByRole("button", { name: "projects.tableTitle" });
+    fireEvent.click(header);
+    expect(rowNames()).toEqual(["Abstrak", "Bab 2"]);
+    expect(header.closest("th")?.getAttribute("aria-sort")).toBe("ascending");
+    expect(window.localStorage.getItem("naskah-fsti.projects.sort")).toContain("title");
+  });
+
+  it("says how many projects the search shows out of the current filter", () => {
+    renderPage();
+    expect(screen.getByText("projects.showingCount").textContent).toBe("projects.showingCount");
+    fireEvent.change(screen.getByLabelText("projects.searchPlaceholder"), { target: { value: "hibah" } });
+    expect(within(screen.getByRole("table")).queryByText("Modul Ajar")).toBeNull();
+  });
+
+  it("hides an archived project at once and offers to undo it", async () => {
+    vi.mocked(setProjectArchived).mockResolvedValue(undefined);
+    renderPage();
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "projects.archive" })[0]!);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("projects.archivedToast"));
+    expect(setProjectArchived).toHaveBeenCalledWith("a", true);
+    expect(within(screen.getByRole("table")).queryByText("Laporan Hibah")).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "projects.undo" }));
+    });
+    expect(setProjectArchived).toHaveBeenLastCalledWith("a", false);
+    expect(screen.queryByText("projects.undo")).toBeNull();
   });
 });

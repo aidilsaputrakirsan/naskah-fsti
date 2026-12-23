@@ -4,6 +4,10 @@ Buka **Galeri** untuk membuat proyek mandiri dari template yang dikelola, atau b
 
 Setelah masuk, animasi logo singkat diputar sekali sebelum daftar proyek tampil. Klik **Lewati**, klik di mana saja, atau tekan Esc untuk langsung masuk. Animasi tidak diputar bila perangkat Anda diatur untuk mengurangi gerakan.
 
+## Atur daftar proyek
+
+Klik judul kolom **Judul**, **Pemilik**, atau **Terakhir diubah** untuk mengurutkan daftar; klik sekali lagi untuk membalik urutannya. Pilihan urutan diingat di browser ini. Proyek yang diarsipkan langsung pindah ke **Diarsipkan**, dan notifikasi di bawah layar menyediakan tombol **Urungkan** selama beberapa detik.
+
 ## Kenali ruang kerja
 
 - **Berkas** berisi sumber Typst, data, gambar, font, dan aset lainnya.

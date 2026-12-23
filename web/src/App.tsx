@@ -55,6 +55,7 @@ import {
 } from "@/lib/i18n";
 import { clearProjectSnapshotCaches } from "@/lib/projectCache";
 import { StatusPage } from "@/pages/StatusPage";
+import { ProjectsDashboardSkeleton } from "@/pages/projects/ProjectsDashboardSkeleton";
 import { NaskahFooter } from "@/components/NaskahFooter";
 import { NaskahAccountMenu } from "@/components/NaskahAccountMenu";
 import { ProcessingTaskCenter } from "@/pages/processing/ProcessingTaskCenter";
@@ -732,6 +733,8 @@ export function App() {
               fallback={
                 onWorkspaceRoute ? (
                   <WorkspaceContentSkeleton label={t("common.loading")} />
+                ) : location.pathname === "/projects" ? (
+                  <ProjectsDashboardSkeleton label={t("common.loading")} />
                 ) : (
                   <PageContentSkeleton label={t("common.loading")} />
                 )

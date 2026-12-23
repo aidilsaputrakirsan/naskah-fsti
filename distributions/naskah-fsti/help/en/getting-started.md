@@ -4,6 +4,10 @@ Open **Gallery** to create an independent project from a maintained template, or
 
 After you sign in, a short logo animation plays once before your projects appear. Click **Skip**, click anywhere, or press Esc to go straight in. It does not play when your device is set to reduce motion.
 
+## Organize your projects
+
+Click the **Title**, **Owner**, or **Last edited** column heading to sort the list; click it again to reverse the order. The choice is remembered in this browser. An archived project moves to **Archived** right away, and a notice at the bottom of the screen offers **Undo** for a few seconds.
+
 ## Understand the workspace
 
 - **Files** contains Typst source, data, images, fonts, and other assets.

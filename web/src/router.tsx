@@ -15,6 +15,7 @@ import { HomePage } from "@/pages/HomePage";
 import { SignInPage } from "@/pages/SignInPage";
 import { ComparePage } from "@/pages/ComparePage";
 import { StatusPage } from "@/pages/StatusPage";
+import { ProjectsDashboardSkeleton } from "@/pages/projects/ProjectsDashboardSkeleton";
 
 const AboutPage = lazy(() =>
   import("@/pages/AboutPage").then((module) => ({ default: module.AboutPage }))
@@ -79,6 +80,9 @@ function RequireAuthenticatedRoute() {
     );
   }
   if (!context.signedInContextReady) {
+    if (location.pathname === "/projects") {
+      return <ProjectsDashboardSkeleton label={context.t("common.loading")} />;
+    }
     return <RouteLoading>{context.t("common.loading")}</RouteLoading>;
   }
   return <Outlet />;

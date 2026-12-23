@@ -770,6 +770,29 @@ html .topbar-brand-link:hover .brand-mark {
   transform: rotate(-6deg) scale(1.06);
 }
 
+/* Dialogs grow in slightly from the centre instead of popping up. The
+   individual "scale" property leaves the component's own transform alone. */
+@keyframes nf-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes nf-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+html nve-dialog.ui-dialog:popover-open {
+  animation: nf-dialog-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html nve-dialog.ui-dialog:popover-open::backdrop {
+  animation: nf-backdrop-in 180ms ease-out;
+}
+
 /* Lists settle in instead of popping: first rows fade up one after another. */
 @keyframes nf-enter {
   from {
@@ -801,6 +824,8 @@ html .projects-row:nth-child(n + 7) { animation-delay: 150ms; }
   }
 
   html .projects-row,
+  html nve-dialog.ui-dialog:popover-open,
+  html nve-dialog.ui-dialog:popover-open::backdrop,
   html .topbar-brand-link .brand-mark {
     animation: none;
     transition: none;

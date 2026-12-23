@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 import {
   Archive,
   ArchiveRestore,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   ChevronDown,
   Copy,
   Download,
@@ -39,6 +42,16 @@ import { ExternalGitImportDialog } from "@/pages/projects/ExternalGitImportDialo
 import { PptxImportDialog } from "@/pages/projects/PptxImportDialog";
 import { usePptxImport } from "@/pages/processing/usePptxImport";
 import { useProjectCatalog } from "@/projects/projectCatalog";
+import { updateWithListTransition } from "@/pages/projects/listTransition";
+import {
+  nextProjectSort,
+  readProjectSort,
+  sortProjects,
+  storeProjectSort,
+  type ProjectSort,
+  type ProjectSortKey
+} from "@/pages/projects/projectSort";
+import { UndoToast } from "@/pages/projects/UndoToast";
 import "@/pages/naskah-projects.css";
 
 export type ProjectFilter = "all" | "mine" | "shared" | "archived";
@@ -62,6 +75,8 @@ export function filterProjects(projects: Project[], filter: ProjectFilter, searc
     )
     .sort((a, b) => Date.parse(b.last_edited_at) - Date.parse(a.last_edited_at));
 }
+
+type UndoState = { project: Project; archived: boolean };
 
 type CreateDialogState = { type: "typst" | "latex"; name: string; engine: "pdftex" | "xetex"; validate: boolean };
 
@@ -105,12 +120,23 @@ export function NaskahProjectsPage({
   const [error, setError] = useState<string | null>(null);
   const [externalGitImportDialogOpen, setExternalGitImportDialogOpen] = useState(false);
   const [pptxImportDialogOpen, setPptxImportDialogOpen] = useState(false);
+  const [sort, setSort] = useState<ProjectSort>(readProjectSort);
+  // Rows already archived on the server but not yet gone from the refreshed list.
+  const [leftIds, setLeftIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [undo, setUndo] = useState<UndoState | null>(null);
+  const [undoBusy, setUndoBusy] = useState(false);
+  const [restoredId, setRestoredId] = useState<string | null>(null);
   const createNameRef = useRef<HTMLInputElement | null>(null);
+  const tableRef = useRef<HTMLTableElement | null>(null);
   const pptxImport = usePptxImport({ userId: processingUserId ?? null, enabled: !!processingUserId });
   const latexEnabled = enabledProjectTypes.includes("latex");
   const showProjectType = enabledProjectTypes.length > 1;
 
-  const visibleProjects = useMemo(() => filterProjects(projects, filter, search), [projects, filter, search]);
+  const filteredProjects = useMemo(
+    () => filterProjects(projects, filter, search).filter((project) => !leftIds.has(project.id)),
+    [projects, filter, search, leftIds]
+  );
+  const visibleProjects = useMemo(() => sortProjects(filteredProjects, sort, locale), [filteredProjects, sort, locale]);
   const counts = useMemo(
     () => ({
       all: filterProjects(projects, "all", "").length,
@@ -120,6 +146,26 @@ export function NaskahProjectsPage({
     }),
     [projects]
   );
+  const filterTotal = counts[filter];
+
+  // A refreshed list already reflects the archive, so the local hiding can go.
+  useEffect(() => setLeftIds(new Set()), [projects]);
+
+  useEffect(() => {
+    if (!restoredId) return;
+    const timer = window.setTimeout(() => setRestoredId(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [restoredId]);
+
+  const changeFilter = (next: ProjectFilter) => {
+    if (next === filter) return;
+    updateWithListTransition(tableRef.current, () => setFilter(next));
+  };
+  const changeSort = (key: ProjectSortKey) => {
+    const next = nextProjectSort(sort, key);
+    storeProjectSort(next);
+    updateWithListTransition(tableRef.current, () => setSort(next));
+  };
   const createIssue = createDialog?.validate ? newProjectNameIssue(createDialog.name, projects) : null;
 
   useEffect(() => {
@@ -203,10 +249,16 @@ export function NaskahProjectsPage({
   }
 
   async function toggleArchived(project: Project) {
+    const archived = !project.archived;
     try {
       setError(null);
       setBusyProjectId(project.id);
-      await projectCatalog.setArchived(project.id, !project.archived);
+      await projectCatalog.setArchived(project.id, archived);
+      // The row leaves the current filter: let it fade out while the rest slide up.
+      updateWithListTransition(tableRef.current, () =>
+        setLeftIds((current) => new Set(current).add(project.id))
+      );
+      setUndo({ project, archived });
       await refreshProjects();
     } catch (err) {
       setError(
@@ -218,6 +270,49 @@ export function NaskahProjectsPage({
       setBusyProjectId(null);
     }
   }
+
+  async function undoArchive() {
+    if (!undo) return;
+    const { project, archived } = undo;
+    try {
+      setUndoBusy(true);
+      setError(null);
+      await projectCatalog.setArchived(project.id, !archived);
+      setUndo(null);
+      setLeftIds((current) => {
+        const next = new Set(current);
+        next.delete(project.id);
+        return next;
+      });
+      await refreshProjects();
+      setRestoredId(project.id);
+    } catch (err) {
+      setUndo(null);
+      setError(
+        err instanceof Error ? err.message : t(archived ? "projects.unarchiveFailed" : "projects.archiveFailed")
+      );
+    } finally {
+      setUndoBusy(false);
+    }
+  }
+
+  const sortHeader = (key: ProjectSortKey, label: string) => {
+    const active = sort.key === key;
+    const Icon = !active ? ArrowUpDown : sort.direction === "asc" ? ArrowUp : ArrowDown;
+    return (
+      <th scope="col" aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}>
+        <button
+          type="button"
+          className={`naskah-sort${active ? " active" : ""}`}
+          data-sort={key}
+          onClick={() => changeSort(key)}
+        >
+          {label}
+          <Icon size={13} aria-hidden />
+        </button>
+      </th>
+    );
+  };
 
   const filters: { id: ProjectFilter; label: string; icon: ReactNode }[] = [
     { id: "all", label: t("projects.filterAll"), icon: <FolderOpen size={16} aria-hidden /> },
@@ -307,7 +402,7 @@ export function NaskahProjectsPage({
               type="button"
               className={`naskah-filter${filter === item.id ? " active" : ""}`}
               aria-current={filter === item.id ? "page" : undefined}
-              onClick={() => setFilter(item.id)}
+              onClick={() => changeFilter(item.id)}
             >
               {item.icon}
               <span>{item.label}</span>
@@ -352,12 +447,12 @@ export function NaskahProjectsPage({
             <UiEmptyState description={t("projects.empty")} />
           </div>
         ) : (
-          <table className="naskah-projects-table">
+          <table className="naskah-projects-table" ref={tableRef}>
             <thead>
               <tr>
-                <th scope="col">{t("projects.tableTitle")}</th>
-                <th scope="col">{t("projects.tableOwner")}</th>
-                <th scope="col">{t("projects.tableLastEdited")}</th>
+                {sortHeader("title", t("projects.tableTitle"))}
+                {sortHeader("owner", t("projects.tableOwner"))}
+                {sortHeader("edited", t("projects.tableLastEdited"))}
                 <th scope="col" className="naskah-col-actions">
                   <span className="naskah-visually-hidden">{t("projects.tableActions")}</span>
                 </th>
@@ -365,7 +460,7 @@ export function NaskahProjectsPage({
             </thead>
             <tbody>
               {visibleProjects.map((project) => (
-                <tr key={project.id}>
+                <tr key={project.id} className={restoredId === project.id ? "is-restored" : undefined}>
                   <td className="naskah-col-title">
                     <button
                       type="button"
@@ -438,7 +533,25 @@ export function NaskahProjectsPage({
             </tbody>
           </table>
         )}
+        {filterTotal > 0 && (
+          <p className="naskah-dashboard-count" aria-live="polite">
+            {t("projects.showingCount", { shown: visibleProjects.length, total: filterTotal })}
+          </p>
+        )}
       </div>
+
+      {undo && (
+        <UndoToast
+          message={t(undo.archived ? "projects.archivedToast" : "projects.unarchivedToast", {
+            name: undo.project.name
+          })}
+          undoLabel={t("projects.undo")}
+          closeLabel={t("common.close")}
+          busy={undoBusy}
+          onUndo={() => void undoArchive()}
+          onClose={() => setUndo(null)}
+        />
+      )}
 
       <UiDialog
         open={!!createDialog}

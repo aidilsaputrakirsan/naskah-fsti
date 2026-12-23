@@ -242,6 +242,276 @@
   white-space: nowrap;
 }
 
+/* Sortable column headers: the whole label is the button. */
+.naskah-projects-table th:has(.naskah-sort) {
+  padding: 6px 10px;
+}
+
+.naskah-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--toss-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.naskah-sort svg {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.naskah-sort:hover {
+  background: var(--toss-surface-subtle);
+  color: var(--toss-text-emphasis);
+}
+
+.naskah-sort:hover svg,
+.naskah-sort:focus-visible svg,
+.naskah-sort.active svg {
+  opacity: 1;
+}
+
+.naskah-sort.active {
+  color: var(--toss-text-emphasis);
+}
+
+.naskah-sort:focus-visible {
+  outline: 2px solid var(--toss-focus-color);
+  outline-offset: 1px;
+}
+
+.naskah-dashboard-count {
+  margin: 0;
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+  text-align: center;
+}
+
+/* While the list changes (sort, filter, archive), every row is its own
+   transition layer: rows that stay glide to their new place, rows that go
+   fade out. Outside those moments rows have no layer of their own. */
+.naskah-projects-table.is-list-transition tbody tr {
+  view-transition-name: match-element;
+  view-transition-class: nf-project-row;
+}
+
+::view-transition-group(*.nf-project-row) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(*.nf-project-row):only-child {
+  animation: nf-row-leave 180ms ease-in both;
+}
+
+::view-transition-new(*.nf-project-row):only-child {
+  animation: nf-row-arrive 220ms 60ms ease-out both;
+}
+
+@keyframes nf-row-leave {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes nf-row-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* A project brought back with Undo lights up briefly so the eye finds it. */
+.naskah-projects-table tbody tr.is-restored td {
+  animation: nf-row-restored 1.6s ease-out;
+}
+
+@keyframes nf-row-restored {
+  from {
+    background: var(--toss-brand-subtle);
+  }
+}
+
+/* Undo notice, bottom centre. */
+.naskah-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--toss-radius-card);
+  background: var(--toss-text-emphasis);
+  color: var(--toss-surface);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.22);
+  font-size: var(--toss-font-size-label);
+  transform: translateX(-50%);
+  animation: nf-toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.naskah-toast-message {
+  min-width: 0;
+  margin-inline-end: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.naskah-toast-action,
+.naskah-toast-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--toss-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.naskah-toast-action {
+  color: color-mix(in srgb, var(--toss-brand-subtle) 85%, white);
+  font-weight: var(--toss-font-weight-semibold);
+}
+
+.naskah-toast-close {
+  padding: 6px;
+  opacity: 0.75;
+}
+
+.naskah-toast-action:hover,
+.naskah-toast-close:hover {
+  background: rgb(255 255 255 / 0.12);
+  opacity: 1;
+}
+
+.naskah-toast-action:focus-visible,
+.naskah-toast-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.naskah-toast-action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@keyframes nf-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+/* Loading placeholder in the dashboard's own shape. */
+.naskah-skeleton {
+  position: relative;
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--toss-border-subtle);
+}
+
+.naskah-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--toss-brand-primary) 16%, transparent),
+    transparent
+  );
+  animation: nf-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes nf-skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.naskah-skeleton--button {
+  height: 38px;
+  border-radius: var(--toss-radius-control);
+}
+
+.naskah-skeleton--filter {
+  height: 32px;
+  margin-block: 2px;
+  border-radius: var(--toss-radius-control);
+  opacity: 0.6;
+}
+
+.naskah-skeleton--heading {
+  width: 160px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.naskah-skeleton--search {
+  width: min(360px, 100%);
+  height: 36px;
+  border-radius: var(--toss-radius-control);
+  opacity: 0.6;
+}
+
+.naskah-skeleton-table {
+  overflow: hidden;
+  border: var(--toss-border-width) solid var(--toss-border-subtle);
+  border-radius: var(--toss-radius-card);
+  background: var(--toss-surface);
+  box-shadow: var(--toss-shadow-surface);
+}
+
+.naskah-skeleton-row {
+  display: grid;
+  grid-template-columns: 55% minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  height: 46px;
+  padding-inline: 16px;
+  border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+}
+
+.naskah-skeleton-row:last-child {
+  border-bottom: 0;
+}
+
+.naskah-skeleton-row--head {
+  height: 40px;
+}
+
+.naskah-skeleton-row--head .naskah-skeleton {
+  height: 10px;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naskah-skeleton::after,
+  .naskah-toast,
+  .naskah-projects-table tbody tr.is-restored,
+  .naskah-projects-table tbody tr.is-restored td {
+    animation: none;
+  }
+
+  .naskah-sort svg {
+    transition: none;
+  }
+}
+
 /* Tablet and phone: filters become a horizontal row, rows become cards. */
 @media (max-width: 860px) {
   .naskah-dashboard {
@@ -282,10 +552,47 @@
     width: auto;
   }
 
-  .naskah-projects-table tr {
-    position: relative;
-    padding: 12px 132px 12px 14px;
+  /* Title on its own line; owner, time, and the actions share the second, so
+     the four action buttons never cover a long title. */
+  .naskah-projects-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 6px 4px 14px;
     border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
+  }
+
+  /* Cells no longer fill the row, so the row itself carries hover and the
+     restore highlight. */
+  .naskah-projects-table tbody tr:hover {
+    background: var(--toss-surface-subtle);
+  }
+
+  .naskah-projects-table tbody tr:hover td,
+  .naskah-projects-table tbody tr.is-restored td {
+    background: transparent;
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .naskah-projects-table tbody tr.is-restored {
+      animation: nf-row-restored 1.6s ease-out;
+    }
+  }
+
+  .naskah-projects-table tbody tr:last-child {
+    border-bottom: 0;
+    border-radius: 0 0 var(--toss-radius-card) var(--toss-radius-card);
+  }
+
+  .naskah-projects-table tbody tr:first-child {
+    border-radius: var(--toss-radius-card) var(--toss-radius-card) 0 0;
+  }
+
+  .naskah-projects-table td.naskah-col-title {
+    grid-column: 1 / -1;
+    padding-inline-end: 8px;
   }
 
   .naskah-projects-table td {
@@ -295,14 +602,27 @@
 
   .naskah-col-owner,
   .naskah-col-edited {
-    display: inline-block !important;
-    margin-inline-end: 12px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: var(--toss-font-size-caption);
   }
 
+  .naskah-skeleton-row {
+    grid-template-columns: minmax(0, 1fr);
+    height: 58px;
+  }
+
+  .naskah-skeleton-row > :not(:first-child),
+  .naskah-skeleton-row--head {
+    display: none;
+  }
+
+  .naskah-toast {
+    bottom: 16px;
+  }
+
   .naskah-projects-table td.naskah-col-actions {
-    position: absolute;
-    top: 6px;
-    right: 6px;
+    padding: 0;
   }
 }
