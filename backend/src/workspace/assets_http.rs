@@ -97,6 +97,7 @@ pub(crate) async fn upload_project_asset(
             },
         )
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, actor).await;
     record_event(
         &state.db,
         actor,
@@ -145,6 +146,7 @@ pub(crate) async fn delete_project_asset(
         .collaboration
         .workspace_changed(project_id, WorkspaceChange::Assets { path: None })
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, actor).await;
     record_event(
         &state.db,
         actor,

@@ -5261,6 +5261,49 @@
         }
       }
     },
+    "/v1/projects/{project_id}/trash": {
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "workspace"
+        ],
+        "operationId": "update_project_trashed",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectTrashedInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          },
+          "default": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project_id}/pdf-artifacts": {
       "parameters": [
         {
@@ -8684,7 +8727,11 @@
           "created_at",
           "last_edited_at",
           "archived",
-          "archived_at"
+          "archived_at",
+          "trashed",
+          "trashed_at",
+          "last_edited_by_user_id",
+          "last_edited_by_name"
         ],
         "properties": {
           "id": {
@@ -8746,6 +8793,31 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "trashed": {
+            "type": "boolean",
+            "description": "Naskah FSTI: in the caller's trash (only the owner can put it there)."
+          },
+          "trashed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "last_edited_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Naskah FSTI: the account behind the most recent attributed edit, when\nknown."
+          },
+          "last_edited_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -10537,6 +10609,17 @@
         ],
         "properties": {
           "is_template": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateProjectTrashedInput": {
+        "type": "object",
+        "required": [
+          "trashed"
+        ],
+        "properties": {
+          "trashed": {
             "type": "boolean"
           }
         }

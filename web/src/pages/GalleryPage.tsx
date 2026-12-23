@@ -282,7 +282,8 @@ export function GalleryPage({
             project.my_role === "Owner" &&
             project.can_read &&
             !project.is_template &&
-            !project.archived
+            !project.archived &&
+            !project.trashed
         )
         .sort((left, right) => left.name.localeCompare(right.name, locale)),
     [locale, projects]

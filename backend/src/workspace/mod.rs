@@ -42,6 +42,7 @@ mod project_entry_point;
 mod project_file_creation;
 mod project_file_deletion;
 mod project_file_move;
+mod project_last_edit;
 mod project_metadata;
 mod project_model;
 mod project_name;
@@ -51,6 +52,8 @@ mod project_settings;
 mod project_thumbnail;
 mod project_thumbnail_http;
 mod project_thumbnail_persistence;
+mod project_trash_state;
+mod project_trash_state_http;
 mod project_tree;
 mod projects_http;
 mod projects_persistence;
@@ -130,6 +133,7 @@ pub(crate) use project_copy_http::{copy_project, CreateProjectCopyInput};
 pub(crate) use project_entry_point::{
     load_project_entry_point, LoadProjectEntryPointError, ProjectEntryPoint,
 };
+pub(crate) use project_last_edit::record_project_edit_in;
 pub(crate) use project_metadata::{
     list_project_template_sources, lock_project_template_status, project_descriptor,
     project_template_status, set_project_template_status, ProjectDescriptor,
@@ -145,6 +149,7 @@ pub(crate) use project_thumbnail_http::{
     get_project_thumbnail, upload_project_thumbnail, UploadProjectThumbnailInput,
 };
 pub(crate) use project_thumbnail_persistence::project_ids_with_thumbnails;
+pub(crate) use project_trash_state_http::{update_project_trashed, UpdateProjectTrashedInput};
 pub(crate) use project_tree::ProjectTreeResponse;
 pub(crate) use projects_http::{
     create_project, list_projects, update_project_name, CreateProjectInput, ProjectListResponse,

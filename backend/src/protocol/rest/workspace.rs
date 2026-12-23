@@ -7,8 +7,9 @@ use crate::workspace::{
     ProjectCommentListResponse, ProjectExportEventInput, ProjectListResponse, ProjectSettings,
     ProjectTreeResponse, StorageQuotaSetting, StorageUsage, UpdateCommentResolutionInput,
     UpdateDocumentInput, UpdateProjectArchivedInput, UpdateProjectEntryFileInput,
-    UpdateProjectLatexEngineInput, UpdateProjectNameInput, UploadAssetInput,
-    UploadPdfArtifactInput, UploadProjectThumbnailInput, UpsertDocumentByPathInput,
+    UpdateProjectLatexEngineInput, UpdateProjectNameInput, UpdateProjectTrashedInput,
+    UploadAssetInput, UploadPdfArtifactInput, UploadProjectThumbnailInput,
+    UpsertDocumentByPathInput,
 };
 
 json_operation!(
@@ -224,6 +225,14 @@ empty_operation!(
     "/v1/projects/{project_id}/archive",
     "workspace",
     UpdateProjectArchivedInput,
+    204
+);
+empty_operation!(
+    update_project_trashed,
+    patch,
+    "/v1/projects/{project_id}/trash",
+    "workspace",
+    UpdateProjectTrashedInput,
     204
 );
 json_operation!(

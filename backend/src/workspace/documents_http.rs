@@ -114,6 +114,7 @@ pub(crate) async fn create_document(
             },
         )
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, Some(actor)).await;
     record_event(
         &state.db,
         Some(actor),
@@ -165,6 +166,7 @@ pub(crate) async fn upsert_document_by_path(
             },
         )
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, principal.user_id).await;
     record_event(
         &state.db,
         principal.user_id,
@@ -231,6 +233,7 @@ pub(crate) async fn update_document(
             },
         )
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, principal.user_id).await;
     record_event(
         &state.db,
         principal.user_id,
@@ -275,6 +278,7 @@ pub(crate) async fn delete_document(
         .collaboration
         .workspace_changed(project_id, WorkspaceChange::Tree { path: None })
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, Some(actor)).await;
     record_event(
         &state.db,
         Some(actor),

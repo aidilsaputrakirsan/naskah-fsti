@@ -85,6 +85,7 @@ pub(crate) async fn create_project_file(
             },
         )
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, actor).await;
     record_event(
         &state.db,
         actor,
@@ -126,6 +127,7 @@ pub(crate) async fn move_project_file(
             },
         )
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, actor).await;
     record_event(
         &state.db,
         actor,
@@ -165,6 +167,7 @@ pub(crate) async fn delete_project_file(
             },
         )
         .await;
+    super::project_last_edit::record_project_edit(&state.db, project_id, actor).await;
     record_event(
         &state.db,
         actor,

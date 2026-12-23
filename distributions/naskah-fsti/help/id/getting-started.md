@@ -8,6 +8,14 @@ Setelah masuk, animasi logo singkat diputar sekali sebelum daftar proyek tampil.
 
 Klik judul kolom **Judul**, **Pemilik**, atau **Terakhir diubah** untuk mengurutkan daftar; klik sekali lagi untuk membalik urutannya. Pilihan urutan diingat di browser ini. Proyek yang diarsipkan langsung pindah ke **Diarsipkan**, dan notifikasi di bawah layar menyediakan tombol **Urungkan** selama beberapa detik.
 
+Kolom **Terakhir diubah** juga menyebut siapa yang terakhir mengedit, misalnya "5 menit yang lalu oleh Anda".
+
+### Tempat sampah
+
+Ikon tempat sampah di baris proyek memindahkan proyek milik Anda ke **Tempat sampah**, dan langkah ini juga bisa diurungkan. Proyek di Tempat sampah hanya disembunyikan dari daftar Anda: kolaborator masih bisa membukanya, dan proyek tetap memakai kuota penyimpanan. Dari Tempat sampah, pilih **Pulihkan** untuk mengembalikannya, atau **Hapus permanen** untuk menghapus proyek beserta seluruh isinya bagi semua orang. Penghapusan permanen hanya tersedia untuk proyek yang sudah ada di Tempat sampah.
+
+Pemakaian penyimpanan Anda tampil di bagian bawah daftar filter; klik untuk melihat detailnya di Profil.
+
 ## Kenali ruang kerja
 
 - **Berkas** berisi sumber Typst, data, gambar, font, dan aset lainnya.

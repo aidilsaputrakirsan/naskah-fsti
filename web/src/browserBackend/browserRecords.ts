@@ -69,6 +69,10 @@ export function toProject(record: StoredBrowserProject): Project {
   return {
     archived: record.archived,
     archived_at: record.archivedAt,
+    trashed: false,
+    trashed_at: null,
+    last_edited_by_user_id: null,
+    last_edited_by_name: null,
     can_read: true,
     created_at: record.createdAt,
     has_thumbnail: record.hasThumbnail,

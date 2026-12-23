@@ -45,7 +45,8 @@ export {
   listProjects,
   listTemplateGallery,
   renameProject,
-  setProjectArchived
+  setProjectArchived,
+  setProjectTrashed
 } from "@/lib/api/projects";
 
 export {

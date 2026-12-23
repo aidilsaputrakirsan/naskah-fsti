@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
   ArchiveRestore,
@@ -12,10 +13,12 @@ import {
   FileText,
   FileUp,
   FolderOpen,
+  Info,
   LayoutTemplate,
   Pencil,
   Trash2,
   Plus,
+  RotateCcw,
   Search,
   Share2,
   User
@@ -31,6 +34,7 @@ import {
 } from "@/components/ui";
 import {
   deleteProjectPermanently,
+  setProjectTrashed,
   type ExternalGitProvider,
   type OrganizationMembership,
   type Project
@@ -52,9 +56,10 @@ import {
   type ProjectSortKey
 } from "@/pages/projects/projectSort";
 import { UndoToast } from "@/pages/projects/UndoToast";
+import { StorageSidebarMeter } from "@/features/storage/StorageSidebarMeter";
 import "@/pages/naskah-projects.css";
 
-export type ProjectFilter = "all" | "mine" | "shared" | "archived";
+export type ProjectFilter = "all" | "mine" | "shared" | "archived" | "trash";
 
 const NEW_PROJECT_MENU_ID = "naskah-new-project-menu";
 
@@ -63,7 +68,9 @@ export function filterProjects(projects: Project[], filter: ProjectFilter, searc
   const keyword = search.trim().toLowerCase();
   return projects
     .filter((project) => !project.is_template)
-    .filter((project) => (filter === "archived" ? project.archived : !project.archived))
+    // Naskah FSTI: the trash holds a project whatever its archive state.
+    .filter((project) => (filter === "trash" ? project.trashed : !project.trashed))
+    .filter((project) => filter === "trash" || (filter === "archived" ? project.archived : !project.archived))
     .filter((project) =>
       filter === "mine" ? project.my_role === "Owner" : filter === "shared" ? project.my_role !== "Owner" : true
     )
@@ -76,7 +83,28 @@ export function filterProjects(projects: Project[], filter: ProjectFilter, searc
     .sort((a, b) => Date.parse(b.last_edited_at) - Date.parse(a.last_edited_at));
 }
 
-type UndoState = { project: Project; archived: boolean };
+/** A list move the user can take back from the notice. */
+type ProjectMove = "archive" | "unarchive" | "trash" | "restore";
+type UndoState = { project: Project; move: ProjectMove };
+
+const MOVE_TOAST: Record<ProjectMove, string> = {
+  archive: "projects.archivedToast",
+  unarchive: "projects.unarchivedToast",
+  trash: "projects.trashedToast",
+  restore: "projects.restoredToast"
+};
+const MOVE_FAILED: Record<ProjectMove, string> = {
+  archive: "projects.archiveFailed",
+  unarchive: "projects.unarchiveFailed",
+  trash: "projects.trashFailed",
+  restore: "projects.restoreFailed"
+};
+const MOVE_INVERSE: Record<ProjectMove, ProjectMove> = {
+  archive: "unarchive",
+  unarchive: "archive",
+  trash: "restore",
+  restore: "trash"
+};
 
 type CreateDialogState = { type: "typst" | "latex"; name: string; engine: "pdftex" | "xetex"; validate: boolean };
 
@@ -92,6 +120,7 @@ export function NaskahProjectsPage({
   processingUserId,
   refreshProjects,
   canCreateProjects = true,
+  currentUserId,
   locale,
   t
 }: {
@@ -103,10 +132,13 @@ export function NaskahProjectsPage({
   refreshProjects: () => Promise<void>;
   /** False for student accounts while project creation is closed to them. */
   canCreateProjects?: boolean;
+  /** Names the user's own edits "You" in the last-edited column. */
+  currentUserId?: string;
   locale: UiLocale;
   t: Translator;
 }) {
   const projectCatalog = useProjectCatalog();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [search, setSearch] = useState("");
@@ -142,7 +174,8 @@ export function NaskahProjectsPage({
       all: filterProjects(projects, "all", "").length,
       mine: filterProjects(projects, "mine", "").length,
       shared: filterProjects(projects, "shared", "").length,
-      archived: filterProjects(projects, "archived", "").length
+      archived: filterProjects(projects, "archived", "").length,
+      trash: filterProjects(projects, "trash", "").length
     }),
     [projects]
   );
@@ -161,6 +194,10 @@ export function NaskahProjectsPage({
     if (next === filter) return;
     updateWithListTransition(tableRef.current, () => setFilter(next));
   };
+  const hideRow = (projectId: string) =>
+    updateWithListTransition(tableRef.current, () =>
+      setLeftIds((current) => new Set(current).add(projectId))
+    );
   const changeSort = (key: ProjectSortKey) => {
     const next = nextProjectSort(sort, key);
     storeProjectSort(next);
@@ -239,6 +276,8 @@ export function NaskahProjectsPage({
       setDialogBusy(true);
       await deleteProjectPermanently(deleteDialog.project.id);
       setDeleteDialog(null);
+      hideRow(deleteDialog.project.id);
+      void queryClient.invalidateQueries({ queryKey: ["my-storage"] });
       await refreshProjects();
     } catch (err) {
       setDeleteDialog(null);
@@ -248,36 +287,37 @@ export function NaskahProjectsPage({
     }
   }
 
-  async function toggleArchived(project: Project) {
-    const archived = !project.archived;
+  function applyMove(project: Project, move: ProjectMove) {
+    if (move === "archive" || move === "unarchive") {
+      return projectCatalog.setArchived(project.id, move === "archive");
+    }
+    return setProjectTrashed(project.id, move === "trash");
+  }
+
+  async function moveProject(project: Project, move: ProjectMove) {
     try {
       setError(null);
       setBusyProjectId(project.id);
-      await projectCatalog.setArchived(project.id, archived);
+      await applyMove(project, move);
       // The row leaves the current filter: let it fade out while the rest slide up.
-      updateWithListTransition(tableRef.current, () =>
-        setLeftIds((current) => new Set(current).add(project.id))
-      );
-      setUndo({ project, archived });
+      hideRow(project.id);
+      setUndo({ project, move });
       await refreshProjects();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t(project.archived ? "projects.unarchiveFailed" : "projects.archiveFailed")
-      );
+      setError(err instanceof Error ? err.message : t(MOVE_FAILED[move]));
     } finally {
       setBusyProjectId(null);
     }
   }
 
-  async function undoArchive() {
+  async function undoMove() {
     if (!undo) return;
-    const { project, archived } = undo;
+    const { project, move } = undo;
+    const inverse = MOVE_INVERSE[move];
     try {
       setUndoBusy(true);
       setError(null);
-      await projectCatalog.setArchived(project.id, !archived);
+      await applyMove(project, inverse);
       setUndo(null);
       setLeftIds((current) => {
         const next = new Set(current);
@@ -288,13 +328,21 @@ export function NaskahProjectsPage({
       setRestoredId(project.id);
     } catch (err) {
       setUndo(null);
-      setError(
-        err instanceof Error ? err.message : t(archived ? "projects.unarchiveFailed" : "projects.archiveFailed")
-      );
+      setError(err instanceof Error ? err.message : t(MOVE_FAILED[inverse]));
     } finally {
       setUndoBusy(false);
     }
   }
+
+  const editedLabel = (project: Project) => {
+    const time = formatRelativeTime(project.last_edited_at, locale);
+    if (!project.last_edited_by_name) return time;
+    const name =
+      currentUserId && project.last_edited_by_user_id === currentUserId
+        ? t("projects.ownerYou")
+        : project.last_edited_by_name;
+    return t("projects.editedBy", { time, name });
+  };
 
   const sortHeader = (key: ProjectSortKey, label: string) => {
     const active = sort.key === key;
@@ -318,7 +366,8 @@ export function NaskahProjectsPage({
     { id: "all", label: t("projects.filterAll"), icon: <FolderOpen size={16} aria-hidden /> },
     { id: "mine", label: t("projects.filterMine"), icon: <User size={16} aria-hidden /> },
     { id: "shared", label: t("projects.filterShared"), icon: <Share2 size={16} aria-hidden /> },
-    { id: "archived", label: t("projects.archived"), icon: <Archive size={16} aria-hidden /> }
+    { id: "archived", label: t("projects.archived"), icon: <Archive size={16} aria-hidden /> },
+    { id: "trash", label: t("projects.filterTrash"), icon: <Trash2 size={16} aria-hidden /> }
   ];
   const activeFilterLabel = filters.find((item) => item.id === filter)?.label ?? "";
 
@@ -404,9 +453,15 @@ export function NaskahProjectsPage({
               aria-current={filter === item.id ? "page" : undefined}
               onClick={() => changeFilter(item.id)}
             >
-              {item.icon}
-              <span>{item.label}</span>
-              <span className="naskah-filter-count">{counts[item.id]}</span>
+              {/* The highlight glides between filters (view transition). */}
+              {filter === item.id && <span className="naskah-filter-pill" aria-hidden />}
+              <span className="naskah-filter-content" style={{ viewTransitionName: `nf-filter-${item.id}` }}>
+                {item.icon}
+                <span>{item.label}</span>
+                <span className={`naskah-filter-count${counts[item.id] === 0 ? " is-zero" : ""}`}>
+                  {counts[item.id]}
+                </span>
+              </span>
             </button>
           ))}
         </nav>
@@ -420,6 +475,7 @@ export function NaskahProjectsPage({
             ))}
           </div>
         )}
+        <StorageSidebarMeter locale={locale} t={t} />
       </aside>
 
       <div className="naskah-dashboard-main">
@@ -442,9 +498,18 @@ export function NaskahProjectsPage({
           </nve-alert>
         )}
 
+        {filter === "trash" && filterTotal > 0 && (
+          <p className="naskah-dashboard-note" role="note">
+            <Info size={15} aria-hidden />
+            <span>{t("projects.trashNote")}</span>
+          </p>
+        )}
+
         {visibleProjects.length === 0 ? (
           <div className="naskah-dashboard-empty">
-            <UiEmptyState description={t("projects.empty")} />
+            <UiEmptyState
+              description={t(filter === "trash" && filterTotal === 0 ? "projects.trashEmpty" : "projects.empty")}
+            />
           </div>
         ) : (
           <table className="naskah-projects-table" ref={tableRef}>
@@ -485,47 +550,70 @@ export function NaskahProjectsPage({
                     data-label={t("projects.tableLastEdited")}
                     title={formatDateTime(locale, project.last_edited_at)}
                   >
-                    {formatRelativeTime(project.last_edited_at, locale)}
+                    {editedLabel(project)}
                   </td>
                   <td className="naskah-col-actions">
-                    <UiIconButton
-                      tooltip={t("projects.rename")}
-                      label={t("projects.rename")}
-                      disabled={project.my_role !== "Owner"}
-                      onClick={() => setRenameDialog({ project, name: project.name })}
-                    >
-                      <Pencil size={15} />
-                    </UiIconButton>
-                    {canCreateProjects && (
-                      <UiIconButton
-                        tooltip={t("projects.copy")}
-                        label={t("projects.copy")}
-                        onClick={() =>
-                          setCopyDialog({ project, name: `${project.name} ${t("projects.copySuffix")}` })
-                        }
-                      >
-                        <Copy size={15} />
-                      </UiIconButton>
-                    )}
-                    <UiIconButton
-                      tooltip={project.archived ? t("projects.unarchive") : t("projects.archive")}
-                      label={project.archived ? t("projects.unarchive") : t("projects.archive")}
-                      disabled={busyProjectId === project.id}
-                      onClick={() => void toggleArchived(project)}
-                    >
-                      {project.archived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
-                    </UiIconButton>
-                    {project.my_role === "Owner" && (
-                      <UiIconButton
-                        tooltip={t("projects.delete")}
-                        label={t("projects.deleteNamed", { name: project.name })}
-                        onClick={() => {
-                          setError(null);
-                          setDeleteDialog({ project, typed: "" });
-                        }}
-                      >
-                        <Trash2 size={15} />
-                      </UiIconButton>
+                    {project.trashed ? (
+                      <>
+                        <UiIconButton
+                          tooltip={t("projects.restore")}
+                          label={t("projects.restore")}
+                          disabled={busyProjectId === project.id}
+                          onClick={() => void moveProject(project, "restore")}
+                        >
+                          <RotateCcw size={15} />
+                        </UiIconButton>
+                        <UiIconButton
+                          tooltip={t("projects.delete")}
+                          label={t("projects.deleteNamed", { name: project.name })}
+                          onClick={() => {
+                            setError(null);
+                            setDeleteDialog({ project, typed: "" });
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </UiIconButton>
+                      </>
+                    ) : (
+                      <>
+                        <UiIconButton
+                          tooltip={t("projects.rename")}
+                          label={t("projects.rename")}
+                          disabled={project.my_role !== "Owner"}
+                          onClick={() => setRenameDialog({ project, name: project.name })}
+                        >
+                          <Pencil size={15} />
+                        </UiIconButton>
+                        {canCreateProjects && (
+                          <UiIconButton
+                            tooltip={t("projects.copy")}
+                            label={t("projects.copy")}
+                            onClick={() =>
+                              setCopyDialog({ project, name: `${project.name} ${t("projects.copySuffix")}` })
+                            }
+                          >
+                            <Copy size={15} />
+                          </UiIconButton>
+                        )}
+                        <UiIconButton
+                          tooltip={project.archived ? t("projects.unarchive") : t("projects.archive")}
+                          label={project.archived ? t("projects.unarchive") : t("projects.archive")}
+                          disabled={busyProjectId === project.id}
+                          onClick={() => void moveProject(project, project.archived ? "unarchive" : "archive")}
+                        >
+                          {project.archived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
+                        </UiIconButton>
+                        {project.my_role === "Owner" && (
+                          <UiIconButton
+                            tooltip={t("projects.moveToTrash")}
+                            label={t("projects.moveToTrash")}
+                            disabled={busyProjectId === project.id}
+                            onClick={() => void moveProject(project, "trash")}
+                          >
+                            <Trash2 size={15} />
+                          </UiIconButton>
+                        )}
+                      </>
                     )}
                   </td>
                 </tr>
@@ -542,13 +630,11 @@ export function NaskahProjectsPage({
 
       {undo && (
         <UndoToast
-          message={t(undo.archived ? "projects.archivedToast" : "projects.unarchivedToast", {
-            name: undo.project.name
-          })}
+          message={t(MOVE_TOAST[undo.move], { name: undo.project.name })}
           undoLabel={t("projects.undo")}
           closeLabel={t("common.close")}
           busy={undoBusy}
-          onUndo={() => void undoArchive()}
+          onUndo={() => void undoMove()}
           onClose={() => setUndo(null)}
         />
       )}

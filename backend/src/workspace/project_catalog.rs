@@ -59,10 +59,13 @@ pub(crate) async fn list_projects(
         .map_err(ListProjectsError::ThumbnailCatalog)?
         .into_iter()
         .collect::<HashSet<_>>();
-    let owner_ids = records
+    let mut owner_ids = records
         .iter()
-        .filter_map(|record| record.owner_user_id)
+        .flat_map(|record| [record.owner_user_id, record.last_edited_by_user_id])
+        .flatten()
         .collect::<Vec<_>>();
+    owner_ids.sort_unstable();
+    owner_ids.dedup();
     let owner_names = list_user_identities(db, &owner_ids)
         .await?
         .into_iter()
@@ -82,10 +85,14 @@ pub(crate) async fn list_projects(
                 .ok_or(ListProjectsError::CatalogAccessMissing { project_id })?;
             if access.permits_catalog_entry(record.is_template) {
                 let has_thumbnail = thumbnail_project_ids.contains(&project_id);
+                let last_edited_by_name = record
+                    .last_edited_by_user_id
+                    .and_then(|editor| owner_names.get(&editor).cloned());
                 Ok(Some(project_from_record(
                     record,
                     access,
                     owner_display_name,
+                    last_edited_by_name,
                     has_thumbnail,
                 )))
             } else {
@@ -100,6 +107,7 @@ fn project_from_record(
     record: projects_persistence::ProjectListRecord,
     access: ProjectCatalogAccess,
     owner_display_name: String,
+    last_edited_by_name: Option<String>,
     has_thumbnail: bool,
 ) -> Project {
     Project {
@@ -117,5 +125,12 @@ fn project_from_record(
         last_edited_at: record.last_edited_at,
         archived: record.archived_at.is_some(),
         archived_at: record.archived_at,
+        trashed: record.trashed_at.is_some(),
+        trashed_at: record.trashed_at,
+        // An editor without a resolvable name is left out entirely.
+        last_edited_by_user_id: last_edited_by_name
+            .as_ref()
+            .and(record.last_edited_by_user_id),
+        last_edited_by_name,
     }
 }

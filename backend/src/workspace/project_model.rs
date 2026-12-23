@@ -32,6 +32,16 @@ pub(crate) struct Project {
     pub archived: bool,
     #[schema(required)]
     pub archived_at: Option<DateTime<Utc>>,
+    /// Naskah FSTI: in the caller's trash (only the owner can put it there).
+    pub trashed: bool,
+    #[schema(required)]
+    pub trashed_at: Option<DateTime<Utc>>,
+    /// Naskah FSTI: the account behind the most recent attributed edit, when
+    /// known.
+    #[schema(required)]
+    pub last_edited_by_user_id: Option<Uuid>,
+    #[schema(required)]
+    pub last_edited_by_name: Option<String>,
 }
 
 impl ProjectType {

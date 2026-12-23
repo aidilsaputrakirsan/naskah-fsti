@@ -50,13 +50,26 @@ impl From<DeleteProjectError> for ApiError {
     }
 }
 
-/// Deletes a project and everything stored for it. Owner only.
+/// Deletes a project and everything stored for it. Owner only, and only from
+/// the owner's trash.
 pub(crate) async fn delete_project(
     State(state): State<AppState>,
     headers: HeaderMap,
     Path(project_id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
     let actor = ensure_project_role(&state.db, &headers, project_id, AccessNeed::Manage).await?;
+    // Naskah FSTI: only a project already in the owner's trash can be deleted
+    // for good, so one mis-click in the project list cannot destroy it.
+    if !super::project_trash_state::is_project_trashed_by(&state.db, project_id, actor)
+        .await
+        .map_err(|error| internal("Failed to check the trash", error))?
+    {
+        return Err(ApiError::new(
+            StatusCode::CONFLICT,
+            ApiErrorCode::Conflict,
+            "Move the project to the trash before deleting it permanently",
+        ));
+    }
     let deleted =
         delete_project_permanently(&state.db, &state.collaboration, &state.data_dir, project_id)
             .await?;

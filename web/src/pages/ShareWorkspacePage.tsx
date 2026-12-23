@@ -146,7 +146,11 @@ export function ShareWorkspacePage({
               created_at: new Date(0).toISOString(),
               last_edited_at: new Date().toISOString(),
               archived: false,
-              archived_at: null
+              archived_at: null,
+              trashed: false,
+              trashed_at: null,
+              last_edited_by_user_id: null,
+              last_edited_by_name: null
             }
           ]
         : [],

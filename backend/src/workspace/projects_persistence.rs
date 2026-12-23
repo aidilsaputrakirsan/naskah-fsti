@@ -16,6 +16,8 @@ pub(crate) struct ProjectListRecord {
     pub created_at: DateTime<Utc>,
     pub last_edited_at: DateTime<Utc>,
     pub archived_at: Option<DateTime<Utc>>,
+    pub trashed_at: Option<DateTime<Utc>>,
+    pub last_edited_by_user_id: Option<Uuid>,
 }
 
 impl<'row> FromRow<'row, PgRow> for ProjectListRecord {
@@ -30,6 +32,8 @@ impl<'row> FromRow<'row, PgRow> for ProjectListRecord {
             created_at: row.try_get("created_at")?,
             last_edited_at: row.try_get("last_edited_at")?,
             archived_at: row.try_get("archived_at")?,
+            trashed_at: row.try_get("trashed_at")?,
+            last_edited_by_user_id: row.try_get("last_edited_by_user_id")?,
         })
     }
 }
@@ -51,22 +55,49 @@ pub(crate) async fn list_for_user(
                 p.created_at,
                 greatest(
                   p.created_at,
-                  coalesce(
-                    (select max(document.updated_at) from documents document where document.project_id = p.id),
-                    p.created_at
-                  ),
-                  coalesce(
-                    (select max(asset.created_at) from project_assets asset where asset.project_id = p.id),
-                    p.created_at
-                  )
+                  coalesce(doc.changed_at, p.created_at),
+                  coalesce(asset.changed_at, p.created_at),
+                  coalesce(edit.edited_at, p.created_at)
                 ) as last_edited_at,
-                archive.archived_at
+                -- Naskah FSTI: the newest attributed change (a recorded edit or
+                -- an upload) names the editor, unless an unattributed document
+                -- change came well after it. Realtime text reaches the documents
+                -- table a little after the typing, hence the allowance.
+                case
+                  when attributed.changed_at is null then null
+                  when doc.changed_at > attributed.changed_at + interval '10 minutes' then null
+                  else attributed.user_id
+                end as last_edited_by_user_id,
+                archive.archived_at,
+                trash.trashed_at
          from projects p
          left join project_settings settings on settings.project_id = p.id
+         left join lateral (
+           select max(document.updated_at) as changed_at
+           from documents document where document.project_id = p.id
+         ) doc on true
+         left join lateral (
+           select uploaded.created_at as changed_at, uploaded.uploaded_by
+           from project_assets uploaded where uploaded.project_id = p.id
+           order by uploaded.created_at desc limit 1
+         ) asset on true
+         left join project_last_edits edit on edit.project_id = p.id
+         left join lateral (
+           select candidate.changed_at, candidate.user_id
+           from (values
+             (edit.edited_at, edit.user_id),
+             (asset.changed_at, asset.uploaded_by)
+           ) as candidate(changed_at, user_id)
+           where candidate.changed_at is not null
+           order by candidate.changed_at desc
+           limit 1
+         ) attributed on true
          left join project_user_archives archive
            on archive.project_id = p.id and archive.user_id = $1
+         left join project_user_trash trash
+           on trash.project_id = p.id and trash.user_id = $1
          where p.id = any($2)
-           and ($3::boolean = true or archive.archived_at is null)
+           and ($3::boolean = true or (archive.archived_at is null and trash.trashed_at is null))
            and ($4::text is null or p.name ilike $4)
          order by last_edited_at desc",
     )

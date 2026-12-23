@@ -143,10 +143,17 @@ Malformed or unknown events are ignored by the browser.
 - `GET|POST /v1/organizations`
 - `GET /v1/organizations/mine`
 - `GET|POST /v1/projects`
-- `PATCH|DELETE /v1/projects/{project_id}`: rename; delete permanently (owner only, Naskah FSTI)
+- `PATCH|DELETE /v1/projects/{project_id}`: rename; delete permanently (owner only, and only once the project is in the owner's trash; otherwise `409`, Naskah FSTI)
 - `POST /v1/projects/{project_id}/copy`
 - `GET|PATCH /v1/projects/{project_id}/archive`
+- `PATCH /v1/projects/{project_id}/trash`: `{ "trashed": bool }` moves an owned project into or out of the owner's trash (owner only, Naskah FSTI)
 - `GET|PUT /v1/projects/{project_id}/thumbnail`
+
+Naskah FSTI: each listed project also carries `trashed`/`trashed_at` (the
+caller's trash; trashed projects are left out when `include_archived=false`)
+and `last_edited_by_user_id`/`last_edited_by_name`, the account behind the
+latest recorded edit (realtime typing, file and upload changes). Both are null
+when the editor is unknown or a later unrecorded change happened.
 
 `POST /v1/projects` and project copy enforce the active distribution's
 `enabled_project_types`. A Typst-only distribution accepts only Typst projects.

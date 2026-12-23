@@ -20,16 +20,17 @@ export function prefersReducedMotion() {
  */
 export function updateWithListTransition(list: HTMLElement | null, update: () => void) {
   const doc = document as ViewTransitionDocument;
-  if (!list || typeof doc.startViewTransition !== "function" || prefersReducedMotion()) {
+  if (typeof doc.startViewTransition !== "function" || prefersReducedMotion()) {
     update();
     return;
   }
-  list.classList.add(LIST_TRANSITION_CLASS);
+  // Without a list (an empty filter) the rest of the page still transitions.
+  list?.classList.add(LIST_TRANSITION_CLASS);
   try {
     const transition = doc.startViewTransition(() => flushSync(update));
-    void transition.finished.finally(() => list.classList.remove(LIST_TRANSITION_CLASS));
+    void transition.finished.finally(() => list?.classList.remove(LIST_TRANSITION_CLASS));
   } catch {
-    list.classList.remove(LIST_TRANSITION_CLASS);
+    list?.classList.remove(LIST_TRANSITION_CLASS);
     update();
   }
 }

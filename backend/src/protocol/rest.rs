@@ -271,6 +271,7 @@ pub use external_repositories::ExternalGitCheckpointResponse;
         workspace::get_project_asset_raw,
         workspace::download_project_archive,
         workspace::update_project_archived,
+        workspace::update_project_trashed,
         workspace::upload_pdf_artifact,
         workspace::download_latest_pdf_artifact,
         runtime::typst_package,

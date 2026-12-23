@@ -227,6 +227,10 @@ pub(super) async fn copy_project(
         last_edited_at: created_at,
         archived: false,
         archived_at: None,
+        trashed: false,
+        trashed_at: None,
+        last_edited_by_user_id: None,
+        last_edited_by_name: None,
     })
 }
 

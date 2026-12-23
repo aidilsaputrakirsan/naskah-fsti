@@ -55,7 +55,7 @@ use crate::workspace::{
     list_projects, move_project_file, record_project_export, reply_project_comment,
     resolve_project_comment, update_admin_storage_quota, update_document, update_project_archived,
     update_project_comment, update_project_entry_file, update_project_latex_engine,
-    update_project_name, upload_project_asset, upload_project_pdf_artifact,
+    update_project_name, update_project_trashed, upload_project_asset, upload_project_pdf_artifact,
     upload_project_thumbnail, upsert_document_by_path,
 };
 use axum::middleware;
@@ -418,6 +418,10 @@ pub(super) fn build_router() -> Router<AppState> {
         .route(
             "/v1/projects/{project_id}/archive",
             get(download_project_archive).patch(update_project_archived),
+        )
+        .route(
+            "/v1/projects/{project_id}/trash",
+            patch(update_project_trashed),
         )
         .route(
             "/v1/projects/{project_id}/pdf-artifacts",

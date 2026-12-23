@@ -8,6 +8,14 @@ After you sign in, a short logo animation plays once before your projects appear
 
 Click the **Title**, **Owner**, or **Last edited** column heading to sort the list; click it again to reverse the order. The choice is remembered in this browser. An archived project moves to **Archived** right away, and a notice at the bottom of the screen offers **Undo** for a few seconds.
 
+The **Last edited** column also names who edited last, for example "5 minutes ago by You".
+
+### Trash
+
+The trash icon on a project row moves a project you own to the **Trash**, and this can be undone as well. A project in the Trash is only hidden from your list: collaborators can still open it, and it still counts toward your storage. From the Trash, choose **Restore** to bring it back, or **Delete permanently** to remove the project and everything in it for everyone. Permanent deletion is only available for projects already in the Trash.
+
+Your storage use is shown below the filters; click it for details in your profile.
+
 ## Understand the workspace
 
 - **Files** contains Typst source, data, images, fonts, and other assets.

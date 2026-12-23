@@ -160,6 +160,7 @@ function ProjectsRoute() {
       processingUserId={context.authUser?.user_id}
       refreshProjects={context.refreshProjects}
       canCreateProjects={context.authUser?.can_create_projects ?? true}
+      currentUserId={context.authUser?.user_id}
       locale={context.locale}
       t={context.t}
     />

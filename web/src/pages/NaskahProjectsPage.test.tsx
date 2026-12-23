@@ -11,7 +11,7 @@ import type {
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createProject, setProjectArchived, type Project } from "@/lib/api";
+import { createProject, deleteProjectPermanently, setProjectArchived, setProjectTrashed, type Project } from "@/lib/api";
 import type { Translator } from "@/lib/i18n";
 import { NaskahProjectsPage, filterProjects } from "@/pages/NaskahProjectsPage";
 import { ApplicationRuntimeProvider } from "@/composition/applicationRuntime";
@@ -22,10 +22,13 @@ vi.mock("@/lib/api", () => ({
   copyProject: vi.fn(),
   getProcessingCapabilities: vi.fn(),
   createProject: vi.fn(),
+  deleteProjectPermanently: vi.fn(),
+  getMyStorage: vi.fn().mockResolvedValue({ used_bytes: 1048576, quota_bytes: 1073741824, quota_source: "role" }),
   listProjects: vi.fn(),
   projectThumbnailUrl: vi.fn(),
   renameProject: vi.fn(),
   setProjectArchived: vi.fn(),
+  setProjectTrashed: vi.fn(),
   uploadProjectThumbnail: vi.fn()
 }));
 
@@ -80,6 +83,10 @@ function project(overrides: Partial<Project>): Project {
   return {
     archived: false,
     archived_at: null,
+    trashed: false,
+    trashed_at: null,
+    last_edited_by_user_id: null,
+    last_edited_by_name: null,
     can_read: true,
     created_at: "2026-07-13T00:00:00Z",
     has_thumbnail: false,
@@ -100,7 +107,8 @@ const projects = [
   project({ id: "a", name: "Laporan Hibah", last_edited_at: "2026-07-14T00:00:00Z" }),
   project({ id: "b", name: "Modul Ajar", my_role: "ReadWrite", owner_display_name: "dosen.dua" }),
   project({ id: "c", name: "Catatan Lama", archived: true }),
-  project({ id: "d", name: "Template Prodi", is_template: true })
+  project({ id: "d", name: "Template Prodi", is_template: true }),
+  project({ id: "e", name: "Draf Usang", trashed: true, archived: true })
 ];
 
 function renderPage(list: Project[] = projects, canCreateProjects = true) {
@@ -111,6 +119,7 @@ function renderPage(list: Project[] = projects, canCreateProjects = true) {
         <MemoryRouter>
           <NaskahProjectsPage
             projects={list}
+            currentUserId="u1"
             organizations={[]}
             enabledProjectTypes={["typst", "latex"]}
             externalGitProviders={[]}
@@ -136,6 +145,7 @@ describe("filterProjects", () => {
     expect(filterProjects(projects, "mine", "").map((p) => p.id)).toEqual(["a"]);
     expect(filterProjects(projects, "shared", "").map((p) => p.id)).toEqual(["b"]);
     expect(filterProjects(projects, "archived", "").map((p) => p.id)).toEqual(["c"]);
+    expect(filterProjects(projects, "trash", "").map((p) => p.id)).toEqual(["e"]);
   });
 
   it("searches by project name and owner", () => {
@@ -226,5 +236,40 @@ describe("NaskahProjectsPage", () => {
     });
     expect(setProjectArchived).toHaveBeenLastCalledWith("a", false);
     expect(screen.queryByText("projects.undo")).toBeNull();
+  });
+
+  it("moves an owned project to the trash, and deletes for good only from there", async () => {
+    vi.mocked(setProjectTrashed).mockResolvedValue(undefined);
+    vi.mocked(deleteProjectPermanently).mockResolvedValue(undefined);
+    renderPage();
+    const firstRow = within(screen.getByRole("table")).getAllByRole("row")[1]!;
+    expect(within(firstRow).queryByRole("button", { name: "projects.deleteNamed" })).toBeNull();
+    fireEvent.click(within(firstRow).getByRole("button", { name: "projects.moveToTrash" }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("projects.trashedToast"));
+    expect(setProjectTrashed).toHaveBeenCalledWith("a", true);
+
+    fireEvent.click(screen.getByRole("button", { name: /projects\.filterTrash/ }));
+    expect(screen.getByRole("note").textContent).toBe("projects.trashNote");
+    const trashRow = within(screen.getByRole("table")).getAllByRole("row")[1]!;
+    expect(within(trashRow).getByText("Draf Usang")).toBeTruthy();
+    expect(within(trashRow).queryByRole("button", { name: "projects.archive" })).toBeNull();
+    fireEvent.click(within(trashRow).getByRole("button", { name: "projects.restore" }));
+    await waitFor(() => expect(setProjectTrashed).toHaveBeenLastCalledWith("e", false));
+  });
+
+  it("names who edited last, calling the user's own edits You", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-07-14T00:05:00Z"));
+    try {
+      renderPage([
+        project({ id: "a", name: "Milik saya", last_edited_by_user_id: "u1", last_edited_by_name: "Aidil" }),
+        project({ id: "b", name: "Bersama", last_edited_by_user_id: "u2", last_edited_by_name: "Budi" }),
+        project({ id: "c", name: "Tanpa jejak" })
+      ]);
+      const edited = Array.from(document.querySelectorAll(".naskah-col-edited")).map((cell) => cell.textContent);
+      expect(edited).toEqual(["projects.editedBy", "projects.editedBy", expect.not.stringContaining("editedBy")]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -13,7 +13,7 @@ export function ProjectsDashboardSkeleton({ label }: { label: string }) {
       <div className="naskah-dashboard-sidebar" aria-hidden>
         <span className="naskah-skeleton naskah-skeleton--button" />
         <div className="naskah-dashboard-filters">
-          {[0, 1, 2, 3].map((index) => (
+          {[0, 1, 2, 3, 4].map((index) => (
             <span key={index} className="naskah-skeleton naskah-skeleton--filter" />
           ))}
         </div>

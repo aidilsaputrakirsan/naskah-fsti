@@ -17,7 +17,8 @@ import type {
   ProjectListResponse,
   TemplateGalleryResponse,
   UpdateProjectArchivedInput,
-  UpdateProjectNameInput
+  UpdateProjectNameInput,
+  UpdateProjectTrashedInput
 } from "@/lib/api/types";
 
 export async function listProjects(input?: { includeArchived?: boolean; q?: string }) {
@@ -101,6 +102,20 @@ export async function setProjectArchived(projectId: string, archived: boolean) {
   });
   if (!response.ok) {
     await throwApiError(response, archived ? "api.archiveProject" : "api.unarchiveProject");
+  }
+}
+
+/** Naskah FSTI: moves an owned project into or out of the owner's trash. */
+export async function setProjectTrashed(projectId: string, trashed: boolean) {
+  const input: UpdateProjectTrashedInput = { trashed };
+  const response = await fetch(apiUrl(`/v1/projects/${projectId}/trash`), {
+    method: "PATCH",
+    credentials: authCredentials(),
+    headers: authHeaders({ "content-type": "application/json" }),
+    body: JSON.stringify(input)
+  });
+  if (!response.ok) {
+    await throwApiError(response, trashed ? "api.trashProject" : "api.restoreProject");
   }
 }
 

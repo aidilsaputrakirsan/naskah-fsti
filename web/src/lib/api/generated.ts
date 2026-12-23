@@ -1748,6 +1748,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{project_id}/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_project_trashed"];
+        trace?: never;
+    };
     "/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -2676,6 +2694,13 @@ export interface components {
             is_template: boolean;
             /** Format: date-time */
             last_edited_at: string;
+            last_edited_by_name: string | null;
+            /**
+             * Format: uuid
+             * @description Naskah FSTI: the account behind the most recent attributed edit, when
+             *     known.
+             */
+            last_edited_by_user_id: string | null;
             latex_engine: null | components["schemas"]["LatexEngine"];
             my_role: components["schemas"]["ProjectRole"];
             name: string;
@@ -2683,6 +2708,10 @@ export interface components {
             /** Format: uuid */
             owner_user_id: string | null;
             project_type: components["schemas"]["ProjectType"];
+            /** @description Naskah FSTI: in the caller's trash (only the owner can put it there). */
+            trashed: boolean;
+            /** Format: date-time */
+            trashed_at: string | null;
         };
         ProjectAccessSource: {
             /** @enum {string} */
@@ -3168,6 +3197,9 @@ export interface components {
         };
         UpdateProjectTemplateInput: {
             is_template: boolean;
+        };
+        UpdateProjectTrashedInput: {
+            trashed: boolean;
         };
         UploadAssetInput: {
             content_base64: string;
@@ -7274,6 +7306,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UploadProjectThumbnailInput"];
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_project_trashed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProjectTrashedInput"];
             };
         };
         responses: {

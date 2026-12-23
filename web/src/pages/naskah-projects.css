@@ -35,10 +35,9 @@
 }
 
 .naskah-filter {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
+  position: relative;
+  isolation: isolate;
+  display: block;
   padding: 8px 10px;
   border: 0;
   border-radius: var(--toss-radius-control);
@@ -50,8 +49,40 @@
   cursor: pointer;
 }
 
+.naskah-filter-content {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
 .naskah-filter svg {
   color: var(--toss-text-muted);
+}
+
+/* The active highlight is its own element so it can glide from one filter
+   to the next (view transition); the labels stay above it meanwhile. */
+.naskah-filter-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--toss-brand-subtle);
+  view-transition-name: nf-filter-pill;
+}
+
+::view-transition-group(nf-filter-pill) {
+  z-index: 1;
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-group(nf-filter-all),
+::view-transition-group(nf-filter-mine),
+::view-transition-group(nf-filter-shared),
+::view-transition-group(nf-filter-archived),
+::view-transition-group(nf-filter-trash) {
+  z-index: 2;
 }
 
 .naskah-filter:hover {
@@ -64,7 +95,6 @@
 }
 
 .naskah-filter.active {
-  background: var(--toss-brand-subtle);
   color: var(--toss-brand-ink);
   font-weight: var(--toss-font-weight-semibold);
 }
@@ -77,6 +107,72 @@
   color: var(--toss-text-muted);
   font-size: var(--toss-font-size-caption);
   font-weight: var(--toss-font-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty filters step back so the eye lands on the ones with projects. */
+.naskah-filter-count.is-zero {
+  opacity: 0.45;
+}
+
+/* Storage at the foot of the sidebar; the whole block opens the profile. */
+.naskah-sidebar-storage {
+  display: grid;
+  gap: 8px;
+  padding: 14px 10px 4px;
+  border-top: var(--toss-border-width) solid var(--toss-border-subtle);
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-caption);
+  text-decoration: none;
+  border-radius: 0 0 var(--toss-radius-control) var(--toss-radius-control);
+}
+
+.naskah-sidebar-storage-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.naskah-sidebar-storage-head > :first-child {
+  color: var(--toss-text);
+  font-weight: var(--toss-font-weight-semibold);
+}
+
+.naskah-sidebar-storage-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.naskah-sidebar-storage .storage-meter {
+  display: block;
+  height: 6px;
+}
+
+.naskah-sidebar-storage:hover .naskah-sidebar-storage-head > :first-child {
+  color: var(--toss-brand-strong);
+}
+
+.naskah-sidebar-storage:focus-visible {
+  outline: 2px solid var(--toss-focus-color);
+  outline-offset: 2px;
+}
+
+.naskah-dashboard-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--toss-radius-control);
+  background: var(--toss-surface-subtle);
+  color: var(--toss-text-muted);
+  font-size: var(--toss-font-size-label);
+  line-height: 1.45;
+}
+
+.naskah-dashboard-note svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
 }
 
 .naskah-dashboard-orgs {
@@ -536,7 +632,8 @@
     border: var(--toss-border-width) solid var(--toss-border-subtle);
   }
 
-  .naskah-dashboard-orgs {
+  .naskah-dashboard-orgs,
+  .naskah-sidebar-storage {
     display: none;
   }
 

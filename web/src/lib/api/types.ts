@@ -151,6 +151,7 @@ export type CreateBuiltinTemplateProjectInput =
   ApiSchema<"CreateBuiltinTemplateProjectInput">;
 export type UpdateProjectNameInput = ApiSchema<"UpdateProjectNameInput">;
 export type UpdateProjectArchivedInput = ApiSchema<"UpdateProjectArchivedInput">;
+export type UpdateProjectTrashedInput = ApiSchema<"UpdateProjectTrashedInput">;
 export type CreateProjectFileInput = ApiSchema<"CreateProjectFileInput">;
 export type MoveProjectFileInput = ApiSchema<"MoveProjectFileInput">;
 export type UpdateProjectEntryFileInput = ApiSchema<"UpdateProjectEntryFileInput">;

@@ -7,7 +7,8 @@ use super::projection::{
 use super::{CollaborationContext, CollaborationDocument, WorkspaceChange};
 use crate::access::{lock_project_access_epoch, ProjectAccessEpochMatch};
 use crate::workspace::{
-    lock_project_collaboration_document, lock_project_content_epoch, ProjectContentEpochMatch,
+    lock_project_collaboration_document, lock_project_content_epoch, record_project_edit_in,
+    ProjectContentEpochMatch,
 };
 use thiserror::Error;
 use uuid::Uuid;
@@ -104,6 +105,24 @@ impl CollaborationContext {
                     source,
                 )
             })?;
+        // Naskah FSTI: typing names its author as the project's last editor.
+        // A sync replays a client's state on connect and is not attributed.
+        if kind == PersistedUpdateKind::Update {
+            record_project_edit_in(
+                &mut transaction,
+                document.project_id,
+                user_id,
+                chrono::Utc::now(),
+            )
+            .await
+            .map_err(|source| {
+                PersistUpdateError::persistence(
+                    PersistUpdateStage::RecordEdit,
+                    document.project_id,
+                    source,
+                )
+            })?;
+        }
         let mut projected = false;
         let mut workspace_change = None;
         if kind == PersistedUpdateKind::Sync {
@@ -178,6 +197,7 @@ pub(super) enum PersistUpdateStage {
     LockDocument,
     LockDocumentIdentity,
     InsertUpdate,
+    RecordEdit,
     LoadCompactionState,
     PruneUpdates,
     Commit,
