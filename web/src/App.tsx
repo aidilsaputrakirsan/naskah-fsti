@@ -742,7 +742,9 @@ export function App() {
             >
               <Outlet />
             </Suspense>
-            {!onWorkspaceRoute && <NaskahFooter t={t} />}
+            {/* The project dashboard is an app page: its sidebar carries the
+                footer's links, so the site footer stays on the other pages. */}
+            {!onWorkspaceRoute && location.pathname !== "/projects" && <NaskahFooter t={t} />}
           </section>
       </nve-page>
       <UiDialog

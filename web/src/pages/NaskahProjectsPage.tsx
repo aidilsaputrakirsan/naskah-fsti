@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
@@ -15,13 +15,15 @@ import {
   FolderOpen,
   Info,
   LayoutTemplate,
+  PanelLeft,
   Pencil,
   Trash2,
   Plus,
   RotateCcw,
   Search,
   Share2,
-  User
+  User,
+  X
 } from "lucide-react";
 import {
   UiBadge,
@@ -197,6 +199,8 @@ export function NaskahProjectsPage({
   const navigate = useNavigate();
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [search, setSearch] = useState("");
+  // Phones and tablets: the sidebar slides in as a drawer.
+  const [navOpen, setNavOpen] = useState(false);
   const [busyProjectId, setBusyProjectId] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -282,7 +286,17 @@ export function NaskahProjectsPage({
     setSelectedIds(new Set());
     lastCheckedIndex.current = null;
   };
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navOpen]);
+
   const changeFilter = (next: ProjectFilter) => {
+    setNavOpen(false);
     if (next === filter) return;
     clearSelection();
     updateWithListTransition(tableRef.current, () => setFilter(next));
@@ -727,59 +741,104 @@ export function NaskahProjectsPage({
             {t("projects.studentNotice")}
           </p>
         )}
-        <nav className="naskah-dashboard-filters" aria-label={t("projects.filtersLabel")}>
-          {filters.map((item) => filterButton(item.id, item.label, item.icon, counts[item.id as keyof typeof counts]))}
-        </nav>
-        {organizations.length > 0 && (
-          <div className="naskah-dashboard-orgs">
-            <span className="naskah-dashboard-section">{t("projects.organizations")}</span>
-            {organizations.map((org) => (
-              <span key={org.organization_id} className="naskah-dashboard-org">
-                {org.organization_name}
-              </span>
-            ))}
-          </div>
-        )}
-        <section className="naskah-dashboard-tags" aria-label={t("projects.tags")}>
-          <div className="naskah-dashboard-section-row">
-            <span className="naskah-dashboard-section">{t("projects.tags")}</span>
-            <UiIconButton
-              tooltip={t("projects.newTag")}
-              label={t("projects.newTag")}
-              data-action="new-tag"
-              onClick={() => {
-                setTagError(null);
-                setTagDialog({ tag: null, assignTo: [] });
-              }}
-            >
-              <Plus size={14} />
+        <button
+          type="button"
+          className="naskah-sidebar-toggle"
+          aria-expanded={navOpen}
+          aria-controls="naskah-sidebar-panel"
+          onClick={() => setNavOpen(true)}
+        >
+          <PanelLeft size={16} aria-hidden />
+          <span className="naskah-filter-label">{activeFilterLabel}</span>
+          <ChevronDown size={14} aria-hidden />
+        </button>
+        {navOpen && <div className="naskah-sidebar-backdrop" aria-hidden onClick={() => setNavOpen(false)} />}
+        <div
+          id="naskah-sidebar-panel"
+          className={`naskah-sidebar-panel${navOpen ? " is-open" : ""}`}
+        >
+          <div className="naskah-sidebar-panel-head">
+            <span>{t("projects.filtersLabel")}</span>
+            <UiIconButton tooltip={t("common.close")} label={t("common.close")} onClick={() => setNavOpen(false)}>
+              <X size={16} />
             </UiIconButton>
           </div>
-          {tags.length === 0 ? (
-            <p className="naskah-dashboard-tags-hint">{t("projects.tagsHint")}</p>
-          ) : (
-            <div className="naskah-dashboard-filters">
-              {tags.map((tag) => (
-                <div key={tag.id} className="naskah-tag-filter-row">
-                  {filterButton(`tag:${tag.id}`, tag.name, <TagDot color={tag.color} />, tagCounts.get(tag.id) ?? 0)}
-                  <button
-                    type="button"
-                    className="naskah-tag-edit"
-                    aria-label={t("projects.editTag", { name: tag.name })}
-                    title={t("projects.editTag", { name: tag.name })}
-                    onClick={() => {
-                      setTagError(null);
-                      setTagDialog({ tag, assignTo: [] });
-                    }}
-                  >
-                    <Pencil size={13} aria-hidden />
-                  </button>
-                </div>
+          <nav className="naskah-dashboard-filters" aria-label={t("projects.filtersLabel")}>
+            {filters.map((item) => filterButton(item.id, item.label, item.icon, counts[item.id as keyof typeof counts]))}
+          </nav>
+          {organizations.length > 0 && (
+            <div className="naskah-dashboard-orgs">
+              <span className="naskah-dashboard-section">{t("projects.organizations")}</span>
+              {organizations.map((org) => (
+                <span key={org.organization_id} className="naskah-dashboard-org">
+                  {org.organization_name}
+                </span>
               ))}
             </div>
           )}
-        </section>
-        <StorageSidebarMeter locale={locale} t={t} />
+          <section className="naskah-dashboard-tags" aria-label={t("projects.tags")}>
+            <div className="naskah-dashboard-section-row">
+              <span className="naskah-dashboard-section">{t("projects.tags")}</span>
+              {tags.length > 0 && (
+                <UiIconButton
+                  tooltip={t("projects.newTag")}
+                  label={t("projects.newTag")}
+                  data-action="new-tag"
+                  onClick={() => {
+                    setTagError(null);
+                    setTagDialog({ tag: null, assignTo: [] });
+                  }}
+                >
+                  <Plus size={14} />
+                </UiIconButton>
+              )}
+            </div>
+            {tags.length === 0 ? (
+              <button
+                type="button"
+                className="naskah-filter naskah-tag-add"
+                data-action="new-tag"
+                title={t("projects.tagsHint")}
+                onClick={() => {
+                  setTagError(null);
+                  setTagDialog({ tag: null, assignTo: [] });
+                }}
+              >
+                <span className="naskah-filter-content">
+                  <Plus size={15} aria-hidden />
+                  <span className="naskah-filter-label">{t("projects.newTag")}</span>
+                </span>
+              </button>
+            ) : (
+              <div className="naskah-dashboard-filters">
+                {tags.map((tag) => (
+                  <div key={tag.id} className="naskah-tag-filter-row">
+                    {filterButton(`tag:${tag.id}`, tag.name, <TagDot color={tag.color} />, tagCounts.get(tag.id) ?? 0)}
+                    <button
+                      type="button"
+                      className="naskah-tag-edit"
+                      aria-label={t("projects.editTag", { name: tag.name })}
+                      title={t("projects.editTag", { name: tag.name })}
+                      onClick={() => {
+                        setTagError(null);
+                        setTagDialog({ tag, assignTo: [] });
+                      }}
+                    >
+                      <Pencil size={13} aria-hidden />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+          <StorageSidebarMeter locale={locale} t={t} />
+          {/* The app pages drop the site footer; its links live here instead. */}
+          <nav className="naskah-sidebar-links" aria-label={t("footer.label")}>
+            <Link to="/help">{t("nav.help")}</Link>
+            <Link to="/compare">{t("footer.compare")}</Link>
+            <Link to="/about">{t("footer.about")}</Link>
+          </nav>
+        </div>
       </aside>
 
       <div className="naskah-dashboard-main">

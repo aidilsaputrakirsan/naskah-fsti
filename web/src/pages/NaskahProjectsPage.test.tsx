@@ -193,6 +193,34 @@ describe("NaskahProjectsPage", () => {
     expect(within(screen.getByRole("table")).getByText("Catatan Lama")).toBeTruthy();
   });
 
+  it("opens the sidebar as a drawer and closes it on a filter or Escape", () => {
+    renderPage();
+    const toggle = document.querySelector(".naskah-sidebar-toggle") as HTMLElement;
+    const panel = document.getElementById("naskah-sidebar-panel") as HTMLElement;
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.classList.contains("is-open")).toBe(false);
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(panel.classList.contains("is-open")).toBe(true);
+    fireEvent.click(within(panel).getByRole("button", { name: /projects\.archived/ }));
+    expect(panel.classList.contains("is-open")).toBe(false);
+    expect(toggle.textContent).toContain("projects.archived");
+
+    fireEvent.click(toggle);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(panel.classList.contains("is-open")).toBe(false);
+  });
+
+  it("carries the footer links and a first-tag button in the sidebar", () => {
+    renderPage();
+    const links = screen.getByRole("navigation", { name: "footer.label" });
+    expect(within(links).getByRole("link", { name: "footer.compare" }).getAttribute("href")).toBe("/compare");
+    expect(within(links).getByRole("link", { name: "footer.about" }).getAttribute("href")).toBe("/about");
+    fireEvent.click(screen.getByRole("button", { name: "projects.newTag" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
   it("validates the name in the new-project dialog before creating", () => {
     renderPage();
     fireEvent.click(screen.getByText("projects.newTypst"));

@@ -1,13 +1,22 @@
-import { Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { Link } from "react-router-dom";
 import "@/pages/home.css";
 import "@/pages/public-pages.css";
 import { ExperienceResourceLink } from "@/components/ExperienceResourceLink";
 import { UiButton } from "@/components/ui";
 import { contentLocale, landingCopy } from "@/features/naskahLanding/content";
-import { ClosingCta, ComparisonSummary, FeatureRows, InstitutionBand } from "@/features/naskahLanding/sections";
+import { HeroEditor } from "@/features/naskahLanding/HeroEditor";
+import { heroCopy } from "@/features/naskahLanding/homeContent";
+import {
+  ClosingCta,
+  ComparisonSummary,
+  FaqSection,
+  FeatureRows,
+  InstitutionBand,
+  TemplateShowcase
+} from "@/features/naskahLanding/sections";
 import type { Experience } from "@/lib/api";
 import { localizedText } from "@/lib/experience";
-import { NASKAH_LOGO_URL, NASKAH_PRODUCT_SHOT_URL } from "@/lib/naskah";
 import type { Translator, UiLocale } from "@/lib/i18n";
 
 export function HomePage({
@@ -23,12 +32,18 @@ export function HomePage({
   onSignIn: () => void;
   onOpenHelp: () => void;
 }) {
-  const copy = landingCopy[contentLocale(locale)];
+  const lang = contentLocale(locale);
+  const copy = landingCopy[lang];
+  const hero = heroCopy[lang];
   return (
     <section className="home-page">
       <div className="home-hero">
         <div className="home-hero-copy">
-          <img className="home-logo" src={NASKAH_LOGO_URL} alt={t("brand.name")} width={433} height={518} />
+          <Link className="nl-hero-badge" to={`/help?topic=${hero.badgeTopic}`}>
+            <span className="nl-hero-badge-tag">{hero.badge}</span>
+            <span>{hero.badgeText}</span>
+            <ArrowRight size={14} aria-hidden />
+          </Link>
           <span className="home-eyebrow">{t("home.eyebrow")}</span>
           <h1>{localizedText(experience.landing.headline, locale)}</h1>
           <p>{localizedText(experience.landing.summary, locale)}</p>
@@ -49,18 +64,14 @@ export function HomePage({
             ))}
           </ul>
         </div>
-        <figure className="home-product-visual">
-          <img
-            className="home-product-shot"
-            src={NASKAH_PRODUCT_SHOT_URL}
-            alt={t("home.productShotAlt")}
-            width={1600}
-            height={950}
-          />
-        </figure>
+        <div className="home-product-visual">
+          <HeroEditor locale={lang} />
+        </div>
       </div>
 
       <InstitutionBand locale={locale} />
+
+      <TemplateShowcase locale={locale} onSignIn={onSignIn} />
 
       <FeatureRows highlights={experience.landing.highlights} locale={locale} />
 
@@ -81,6 +92,8 @@ export function HomePage({
           ))}
         </div>
       </section>
+
+      <FaqSection locale={locale} />
 
       <ClosingCta locale={locale} onSignIn={onSignIn} />
     </section>

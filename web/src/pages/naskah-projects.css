@@ -1,20 +1,71 @@
-/* Naskah FSTI project dashboard (Overleaf-style sidebar + table). */
+/* Naskah FSTI project dashboard: an app shell with a full-height sidebar on
+   the left edge and the project table filling the rest. The page itself does
+   not scroll; the sidebar and the main column scroll on their own. */
+
+.app-content.page-content:has(> .naskah-dashboard) {
+  overflow: hidden;
+}
 
 .naskah-dashboard {
-  width: min(1280px, 100%);
-  margin-inline: auto;
-  padding: 28px clamp(16px, 3vw, 32px) 40px;
+  height: 100%;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
+  grid-template-columns: 256px minmax(0, 1fr);
 }
 
 .naskah-dashboard-sidebar {
-  position: sticky;
-  top: 0;
-  display: grid;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
+  padding: 20px 16px 16px;
+  overflow-y: auto;
+  border-inline-end: var(--toss-border-width) solid var(--toss-border-subtle);
+  background: var(--toss-surface);
+}
+
+.naskah-sidebar-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Drawer-only parts, shown on narrow screens. */
+.naskah-sidebar-toggle,
+.naskah-sidebar-panel-head,
+.naskah-sidebar-backdrop {
+  display: none;
+}
+
+/* Help, compare and about: the site footer's links, at the sidebar's foot. */
+.naskah-sidebar-links {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 4px 10px 0;
+  font-size: var(--toss-font-size-caption);
+}
+
+.naskah-sidebar-links a {
+  color: var(--toss-text-muted);
+  text-decoration: none;
+}
+
+.naskah-sidebar-links a:hover,
+.naskah-sidebar-links a:focus-visible {
+  color: var(--toss-brand-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* With no tags yet, one quiet row invites the first; the hint is its title. */
+.naskah-tag-add {
+  color: var(--toss-text-muted);
+}
+
+.naskah-tag-add:hover {
+  color: var(--toss-text-emphasis);
 }
 
 .naskah-new-project-trigger {
@@ -131,14 +182,6 @@
   align-items: center;
   justify-content: space-between;
   min-height: 28px;
-}
-
-.naskah-dashboard-tags-hint {
-  margin: 0;
-  padding: 0 10px;
-  color: var(--toss-text-muted);
-  font-size: var(--toss-font-size-caption);
-  line-height: 1.45;
 }
 
 .naskah-tag-filter-row {
@@ -461,8 +504,27 @@
 
 .naskah-dashboard-main {
   min-width: 0;
+  min-height: 0;
   display: grid;
+  align-content: start;
   gap: 16px;
+  padding: 28px clamp(20px, 3vw, 40px) 40px;
+  overflow-y: auto;
+}
+
+/* Row actions wait for the pointer (or keyboard focus) so the list reads
+   calmly; touch screens, which have no hover, keep them visible. */
+@media (hover: hover) and (min-width: 861px) {
+  .naskah-projects-table tbody .naskah-col-actions > * {
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .naskah-projects-table tbody tr:hover .naskah-col-actions > *,
+  .naskah-projects-table tbody tr:focus-within .naskah-col-actions > *,
+  .naskah-projects-table tbody tr.is-selected .naskah-col-actions > * {
+    opacity: 1;
+  }
 }
 
 .naskah-dashboard-header {
@@ -867,51 +929,120 @@
   }
 
   .naskah-sort svg,
-  .naskah-tag-edit {
+  .naskah-tag-edit,
+  .naskah-sidebar-panel,
+  .naskah-projects-table tbody .naskah-col-actions > * {
     transition: none;
   }
 }
 
-/* Tablet and phone: filters become a horizontal row, rows become cards. */
+/* Tablet and phone: the sidebar shrinks to a bar (new project + the current
+   filter); the filters, tags and storage slide in as a drawer. Rows become
+   cards. */
 @media (max-width: 860px) {
   .naskah-dashboard {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding-top: 16px;
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .naskah-dashboard-sidebar {
-    position: static;
-    gap: 12px;
-  }
-
-  .naskah-dashboard-filters {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-  }
-
-  .naskah-filter {
-    flex: 0 0 auto;
-    border: var(--toss-border-width) solid var(--toss-border-subtle);
-  }
-
-  /* Tag chips keep their full name in the scrolling row, and the edit button
-     sits visibly beside each one, since touch screens have no hover. */
-  .naskah-tag-filter-row {
-    display: flex;
-    flex: 0 0 auto;
+    flex-direction: row;
     align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    overflow: visible;
+    border-inline-end: 0;
+    border-bottom: var(--toss-border-width) solid var(--toss-border-subtle);
   }
 
-  .naskah-tag-edit {
-    position: static;
-    opacity: 1;
+  .naskah-new-project {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Student accounts: the notice takes its own line above the filter bar. */
+  .naskah-dashboard-sidebar:has(.naskah-new-project-notice) {
+    flex-wrap: wrap;
+  }
+
+  .naskah-new-project-notice {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  .naskah-sidebar-toggle {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: var(--toss-border-width) solid var(--toss-border);
+    border-radius: var(--toss-radius-control);
+    background: var(--toss-surface);
+    color: var(--toss-text-emphasis);
+    font: inherit;
+    font-size: var(--toss-font-size-label);
+    font-weight: var(--toss-font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .naskah-sidebar-toggle:focus-visible {
+    outline: 2px solid var(--toss-focus-color);
+    outline-offset: 1px;
+  }
+
+  .naskah-sidebar-panel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: min(300px, 86vw);
+    padding: 12px 16px 16px;
+    overflow-y: auto;
+    background: var(--toss-surface);
+    box-shadow: 0 10px 40px rgb(15 23 42 / 0.22);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 220ms;
+  }
+
+  .naskah-sidebar-panel.is-open {
     transform: none;
+    visibility: visible;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .naskah-tag-filter-row:hover .naskah-filter-count {
-    visibility: visible;
+  .naskah-sidebar-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline-start: 10px;
+    color: var(--toss-text-emphasis);
+    font-weight: var(--toss-font-weight-semibold);
+  }
+
+  .naskah-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgb(15 23 42 / 0.35);
+  }
+
+  /* Touch screens have no hover: the tag edit button stays visible. */
+  .naskah-tag-edit {
+    opacity: 1;
+  }
+
+  .naskah-tag-filter-row .naskah-filter-count {
+    visibility: hidden;
+  }
+
+  .naskah-dashboard-main {
+    padding: 16px 16px 32px;
   }
 
   /* Count and clear share the top row; the actions get a row of their own. */
@@ -923,11 +1054,6 @@
     order: 3;
     flex-basis: 100%;
     margin-inline-start: -10px;
-  }
-
-  .naskah-dashboard-orgs,
-  .naskah-sidebar-storage {
-    display: none;
   }
 
   .naskah-projects-table thead {

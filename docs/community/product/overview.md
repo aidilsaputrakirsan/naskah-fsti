@@ -64,12 +64,20 @@ doubles as the top-bar logo. Links live in `web/src/lib/naskah.ts`.
 Decorative upstream effects (accent edge lines, glows, gradients, tilted
 mockups) are flattened in `web/src/naskah-theme.css`, an override layer that
 leaves upstream stylesheets untouched.
-The `/projects` route renders `NaskahProjectsPage` (Overleaf-style sidebar with a
-"New project" menu and All / Yours / Shared / Archived filters, plus a compact
-project table); upstream `ProjectsPage` stays in the tree for merges.
-The home page shows a real editor screenshot
-(`web/src/assets/naskah/product-editor.webp`, dummy content) and sign-in is a
-single centered card. In the workspace, project owners get a **Share**
+The `/projects` route renders `NaskahProjectsPage`, an app shell: a full-height
+sidebar on the left edge ("New project" menu, All / Yours / Shared / Archived /
+Trash filters, tags, storage, and the help, compare, and about links that the
+site footer carries elsewhere) beside a project table that fills the rest.
+The page itself does not scroll; the sidebar and the table column scroll on
+their own, and row actions appear on hover or focus. Below 860 px the sidebar
+becomes a bar (New project plus the current filter) that opens the filters as
+a drawer. Upstream `ProjectsPage` stays in the tree for merges.
+The home page hero is an editor window drawn in HTML
+(`web/src/features/naskahLanding/HeroEditor.tsx`): tabs switch between three
+short Typst examples (equations, a table, citations) whose previews are real
+Typst SVG output in `web/src/assets/naskah/hero/`. Below it, a template
+showcase uses web-sized gallery covers from `web/src/assets/naskah/templates/`,
+and a short FAQ closes the page. Sign-in is a single centered card. In the workspace, project owners get a **Share**
 ("Bagikan") button that opens Settings directly on the Access section; panel
 toggles use a quiet tint so Share is the only solid button.
 The profile page opens with an account summary (name, email, username, role)

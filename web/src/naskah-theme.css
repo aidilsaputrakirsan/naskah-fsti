@@ -229,10 +229,10 @@ html .home-hero {
 }
 
 html .home-hero h1 {
-  font-size: clamp(30px, 2.8vw, 40px);
-  font-weight: var(--toss-font-weight-semibold);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-size: clamp(32px, 3.5vw, 50px);
+  font-weight: var(--toss-font-weight-bold);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
 html .home-hero-copy > p {
@@ -243,15 +243,6 @@ html .home-product-visual {
   margin-block: 0;
   padding: 0;
   border: 0;
-}
-
-html .home-product-shot {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: var(--toss-border-width) solid var(--toss-border);
-  border-radius: var(--toss-radius-card);
-  box-shadow: 0 12px 32px -12px rgb(16 40 28 / 0.22);
 }
 
 /* Placeholders and empty states: flat surfaces. */
@@ -301,13 +292,6 @@ html .project-meta-value {
 }
 
 /* Naskah FSTI logo placements (mark + wordmark). */
-html .home-logo {
-  display: block;
-  width: auto;
-  height: 84px;
-  margin-bottom: var(--toss-space-lg);
-}
-
 html .auth-brand--logo {
   justify-content: center;
 }

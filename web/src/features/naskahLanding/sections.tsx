@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { UiButton } from "@/components/ui";
 import { localizedText } from "@/lib/experience";
@@ -7,6 +7,7 @@ import { ComparisonLegend, ComparisonTable } from "./ComparisonTable";
 import type { DemoHighlight } from "./DemoCarousel";
 import { DEMO_ORDER, OVERLEAF_CHECKED_ON, contentLocale, landingCopy, summaryRows } from "./content";
 import { ProductDemo } from "./demos";
+import { faqCopy, templatesCopy } from "./homeContent";
 import lambangItk from "@/assets/naskah/lambang-itk.webp";
 import logoFstiPrestasi from "@/assets/naskah/logo-fsti-prestasi.png";
 import "./landing.css";
@@ -107,6 +108,62 @@ export function ClosingCta({ locale, onSignIn }: { locale: UiLocale; onSignIn: (
       <UiButton variant="primary" size="lg" onClick={onSignIn}>
         {copy.closingAction}
       </UiButton>
+    </section>
+  );
+}
+
+/** Home page: the official ITK templates, shown with their real covers. */
+export function TemplateShowcase({ locale, onSignIn }: { locale: UiLocale; onSignIn: () => void }) {
+  const copy = templatesCopy[contentLocale(locale)];
+  return (
+    <section className="nl-section nl-templates" aria-labelledby="nl-templates-title">
+      <header className="nl-section-head">
+        <span className="nl-templates-eyebrow">{copy.eyebrow}</span>
+        <h2 id="nl-templates-title">{copy.title}</h2>
+        <p>{copy.lead}</p>
+      </header>
+      <ul className="nl-template-grid">
+        {copy.cards.map((card) => (
+          <li className="nl-template-card" key={card.title}>
+            <div className="nl-template-cover">
+              <img src={card.thumbnail} alt="" width={720} height={405} loading="lazy" />
+              <span className="nl-template-guide">{card.guide}</span>
+            </div>
+            <div className="nl-template-body">
+              <span className="nl-template-category">{card.category}</span>
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="nl-more-link nl-templates-more" onClick={onSignIn}>
+        {copy.more}
+        <ArrowRight size={16} aria-hidden />
+      </button>
+    </section>
+  );
+}
+
+/** Home page: short answers to what lecturers ask first. */
+export function FaqSection({ locale }: { locale: UiLocale }) {
+  const copy = faqCopy[contentLocale(locale)];
+  return (
+    <section className="nl-section nl-faq" aria-labelledby="nl-faq-title">
+      <header className="nl-section-head">
+        <h2 id="nl-faq-title">{copy.title}</h2>
+      </header>
+      <div className="nl-faq-list">
+        {copy.items.map((item) => (
+          <details className="nl-faq-item" key={item.q}>
+            <summary>
+              <span>{item.q}</span>
+              <ChevronDown size={18} aria-hidden />
+            </summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }
