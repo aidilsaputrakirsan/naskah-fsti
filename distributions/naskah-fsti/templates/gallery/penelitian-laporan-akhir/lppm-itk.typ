@@ -8,7 +8,7 @@
 // ukuran hurufnya identik), spasi 1,15, sitasi Vancouver.
 // =========================================================
 
-#let font-utama = ("Liberation Serif", "Times New Roman")
+#let font-utama = "Liberation Serif"
 
 // ---------------------------------------------------------
 // Angka dan rupiah

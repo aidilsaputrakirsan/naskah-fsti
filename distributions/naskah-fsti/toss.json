@@ -148,7 +148,7 @@
         "project_type": "typst",
         "entry_file": "main.typ",
         "source_dir": "templates/gallery/penelitian-proposal",
-        "thumbnail": "templates/gallery-thumbnails/penelitian-proposal.svg",
+        "thumbnail": "templates/gallery-thumbnails/penelitian-proposal.png",
         "featured": true,
         "accent_color": "#1e7f4f"
       },
@@ -174,7 +174,7 @@
         "project_type": "typst",
         "entry_file": "main.typ",
         "source_dir": "templates/gallery/penelitian-laporan-kemajuan",
-        "thumbnail": "templates/gallery-thumbnails/penelitian-laporan-kemajuan.svg",
+        "thumbnail": "templates/gallery-thumbnails/penelitian-laporan-kemajuan.png",
         "featured": true,
         "accent_color": "#2f6db5"
       },
@@ -200,7 +200,7 @@
         "project_type": "typst",
         "entry_file": "main.typ",
         "source_dir": "templates/gallery/penelitian-laporan-akhir",
-        "thumbnail": "templates/gallery-thumbnails/penelitian-laporan-akhir.svg",
+        "thumbnail": "templates/gallery-thumbnails/penelitian-laporan-akhir.png",
         "featured": true,
         "accent_color": "#26316f"
       },
@@ -250,6 +250,32 @@
         "thumbnail": "templates/gallery-thumbnails/structured-report.svg",
         "featured": true,
         "accent_color": "#5b6ee1"
+      },
+      {
+        "id": "presentasi-naskah",
+        "name": {
+          "en": "Naskah FSTI presentation",
+          "zh-CN": "Naskah FSTI 演示文稿",
+          "id": "Presentasi Naskah FSTI"
+        },
+        "description": {
+          "en": "Signature 16:9 deck in the assertion-evidence style: auto agenda, section dividers, key numbers, bar chart, process steps, and a progress bar.",
+          "zh-CN": "Naskah FSTI 特色 16:9 幻灯片，采用“论断-证据”结构：自动议程、章节页、关键数字、条形图、流程步骤和进度条。",
+          "id": "Slide 16:9 khas Naskah FSTI bergaya assertion-evidence: agenda otomatis, pembatas bagian, angka kunci, grafik batang, alur proses, dan bilah kemajuan."
+        },
+        "category": "presentation",
+        "tags": [
+          "slides",
+          "presentation",
+          "presentasi",
+          "itk"
+        ],
+        "project_type": "typst",
+        "entry_file": "main.typ",
+        "source_dir": "templates/gallery/presentasi-naskah",
+        "thumbnail": "templates/gallery-thumbnails/presentasi-naskah.png",
+        "featured": true,
+        "accent_color": "#1e7f4f"
       },
       {
         "id": "simple-presentation",
@@ -477,6 +503,25 @@
             "en": "help/en/thesis-templates.md",
             "zh-CN": "help/zh-CN/thesis-templates.md",
             "id": "help/id/thesis-templates.md"
+          },
+          "visibility": "public"
+        },
+        {
+          "id": "presentation-template",
+          "title": {
+            "en": "Naskah FSTI presentation",
+            "zh-CN": "Naskah FSTI 演示文稿",
+            "id": "Presentasi Naskah FSTI"
+          },
+          "summary": {
+            "en": "Build a clear 16:9 deck: one conclusion per slide, evidence underneath, ready to present as PDF.",
+            "zh-CN": "制作清晰的 16:9 幻灯片：每页一个结论，下方给出证据，导出 PDF 即可演示。",
+            "id": "Susun slide 16:9 yang jelas: satu kesimpulan per slide, bukti di bawahnya, siap dipresentasikan sebagai PDF."
+          },
+          "sources": {
+            "en": "help/en/presentation-template.md",
+            "zh-CN": "help/zh-CN/presentation-template.md",
+            "id": "help/id/presentation-template.md"
           },
           "visibility": "public"
         },

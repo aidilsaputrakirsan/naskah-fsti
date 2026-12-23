@@ -47,11 +47,15 @@ describe.skipIf(!distributionPresent)("Naskah FSTI research templates", () => {
       id: string;
       category: string;
       source_dir: string;
+      thumbnail?: string;
     }>;
     for (const id of researchTemplates) {
       const entry = builtins.find((template) => template.id === id);
       expect(entry?.category).toBe("research");
       expect(entry?.source_dir).toBe(`templates/gallery/${id}`);
+      // The thumbnail is a render of the real LPPM cover, not an illustration.
+      expect(entry?.thumbnail).toBe(`templates/gallery-thumbnails/${id}.png`);
+      expect(read(entry!.thumbnail!).subarray(1, 4).toString("latin1")).toBe("PNG");
     }
   });
 

@@ -30,8 +30,14 @@ Community distribution stays neutral.
   BY-SA 3.0) with documented changes: citations with three or more authors
   shorten to "dkk.", the reference list names every author, and "dkk." is
   upright.
-- The gallery thumbnails `ta-*.png` are renders of each template's real front
-  cover and inner title page; regenerate them when the covers change.
+- The gallery thumbnails `ta-*.png` and `penelitian-*.png` are renders of each
+  template's real cover and second page; `presentasi-naskah.png` stacks its
+  title, section, and chart slides. Regenerate them when those pages change.
+- `templates/gallery/presentasi-naskah` is the signature Naskah FSTI deck:
+  `naskah-slide.typ` (16:9, assertion-evidence layout, no packages, so it
+  compiles offline) plus a sample seminar with dummy data. It uses only
+  bundled fonts (Liberation Sans, DejaVu Sans Mono from Typst's text assets)
+  and the ITK and #FSTIPrestasi logos in `aset/`.
 - `typst/catalog.json` bundles Liberation Serif 2.1.5 (SIL OFL 1.1, licence in
   `typst/fonts/liberation-serif-2.1.5/LICENSE`) as the metric-compatible Times
   New Roman substitute for every project, and Liberation Sans 2.1.5 Regular and
