@@ -778,6 +778,30 @@
               "latex"
             ]
           }
+        },
+        {
+          "id": "typst-ai-code",
+          "title": {
+            "en": "Using Typst code from AI tools",
+            "zh-CN": "使用 AI 工具生成的 Typst 代码",
+            "id": "Memakai kode Typst dari AI"
+          },
+          "summary": {
+            "en": "Make Typst from ChatGPT, Gemini and similar tools compile: old syntax, available fonts, packages, and a ready-to-paste prompt.",
+            "zh-CN": "让 ChatGPT、Gemini 等工具生成的 Typst 顺利编译：旧语法、可用字体、包，以及可直接粘贴的提示词。",
+            "id": "Agar kode Typst dari ChatGPT, Gemini, dan sejenisnya langsung bisa dikompilasi: sintaks lama, font yang tersedia, paket, dan prompt siap tempel."
+          },
+          "sources": {
+            "en": "help/en/typst-ai-code.md",
+            "zh-CN": "help/zh-CN/typst-ai-code.md",
+            "id": "help/id/typst-ai-code.md"
+          },
+          "visibility": "public",
+          "availability": {
+            "project_types": [
+              "typst"
+            ]
+          }
         }
       ]
     }

@@ -20,6 +20,7 @@ Kode LaTeX ini akan dikompilasi dengan XeLaTeX di browser (TeX Live 2026, tanpa 
 3. Jangan memakai paket yang butuh shell escape (minted, svg, gnuplottex); untuk kode program pakai listings.
 4. Pakai babel dengan bahasa indonesian untuk dokumen berbahasa Indonesia.
 5. Gambar dirujuk dengan path relatif, misalnya \includegraphics{gambar/logo.png}.
+6. Untuk daftar pustaka pakai BibTeX (natbib atau \bibliographystyle) atau biblatex dengan backend=bibtex. Biber tidak tersedia.
 ```
 
 Kalau masih ada error, salin pesan error dari panel pratinjau ke AI yang sama dan sebutkan lagi bahwa kompilasinya memakai XeLaTeX di browser.

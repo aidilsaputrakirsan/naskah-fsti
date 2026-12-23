@@ -19,6 +19,7 @@ This LaTeX code will be compiled with XeLaTeX in a browser (TeX Live 2026, no sy
 2. Do not use LuaLaTeX-only features (\directlua, luacode, the babel option bidi=basic).
 3. Do not use packages that need shell escape (minted, svg, gnuplottex); use listings for source code.
 4. Refer to images with relative paths, for example \includegraphics{images/logo.png}.
+5. For the bibliography use BibTeX (natbib or \bibliographystyle) or biblatex with backend=bibtex. Biber is not available.
 ```
 
 如果仍有错误，请将预览面板中的错误信息复制到同一 AI 对话中，并再次说明编译使用浏览器中的 XeLaTeX。

@@ -20,6 +20,7 @@ This LaTeX code will be compiled with XeLaTeX in a browser (TeX Live 2026, no sy
 3. Do not use packages that need shell escape (minted, svg, gnuplottex); use listings for source code.
 4. Use babel with the indonesian language for documents written in Indonesian.
 5. Refer to images with relative paths, for example \includegraphics{gambar/logo.png}.
+6. For the bibliography use BibTeX (natbib or \bibliographystyle) or biblatex with backend=bibtex. Biber is not available.
 ```
 
 If an error remains, copy the error message from the preview panel into the same AI conversation and mention again that compilation uses XeLaTeX in the browser.
